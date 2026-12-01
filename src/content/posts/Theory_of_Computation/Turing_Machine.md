@@ -7,28 +7,28 @@ category: 笔记
 draft: false
 ---
 
-## Turing Machines
+## **Turing Machines（图灵机，TM）**
 
 ### From Finite Memory to an Unbounded Tape
 
-**图灵机（Turing Machine，TM）** 由有限控制器、读写头和向右无限延伸的纸带组成。读写头可以左右移动，也可以改写当前格的符号。
+**Turing Machine** 由有限控制器、读写头和向右无限延伸的纸带组成。读写头可以左右移动，也可以改写当前格的符号。
 
-- **确定性有限自动机（DFA）** 用有限个状态保存信息，输入带只读，读头向右移动。
-- **下推自动机（PDA）** 增加了可写的栈，但只能访问栈顶。
+- **Deterministic Finite Automaton（确定性有限自动机，DFA）** 用有限个状态保存信息，输入带只读，读头向右移动。
+- **Pushdown Automaton（下推自动机，PDA）** 增加了可写的栈，但只能访问栈顶。
 - **TM** 可以把中间结果写在纸带上，再移动读写头重新访问。
 
 纸带没有预设的容量上限；每次有限步计算只访问有限多个格子。**状态数和符号种类仍然有限，能够随计算增长的是纸带上的信息。**
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261123190143180.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-**可计算性（Computability）** 研究一个问题能否由算法解决。例如：
+**Computability（可计算性）** 研究一个问题能否由算法解决。例如：
 
-- 判断两个 DFA 是否等价、判断串是否属于给定的 **正则语言（Regular Language）**，都有算法。
-- 判断任意两份 **上下文无关文法（Context-free Grammar，CFG）** 是否等价，以及判断任意 **上下文无关语言（Context-free Language，CFL）** 的补集是否为空，都不存在通用的判定算法。后一个问题等价于问该 CFL 是否等于整个 $\Sigma^*$；判断 CFL 自身是否为空则有算法。
+- 判断两个 **DFA** 是否等价、判断串是否属于给定的 **Regular Language（正则语言）**，都有算法。
+- 判断任意两份 **Context-free Grammar（上下文无关文法，CFG）** 是否等价，以及判断任意 **Context-free Language（上下文无关语言，CFL）** 的补集是否为空，都不存在通用的判定算法。后一个问题等价于问该 **CFL** 是否等于整个 $\Sigma^*$；判断 **CFL** 自身是否为空则有算法。
 
 ### Formal Definition
 
-TM 是五元组
+**TM** 是五元组
 
 $$
 M=(K,\Sigma,\delta,s,H),
@@ -37,10 +37,10 @@ $$
 其中：
 
 - $K$：有限状态集。
-- $\Sigma$：**纸带字母表（Tape Alphabet）**，包含空白符 $\sqcup$ 和左端标记 $\triangleright$。
+- $\Sigma$：**Tape Alphabet（纸带字母表）**，包含空白符 $\sqcup$ 和左端标记 $\triangleright$。
 - $s\in K$：初态。
-- $H\subseteq K$：**停机状态（Halting State）** 的集合。
-- $\delta$：**转移函数（Transition Function）**，定义为
+- $H\subseteq K$：**Halting State（停机状态）** 的集合。
+- $\delta$：**Transition Function（转移函数）**，定义为
 
 $$
 \delta:(K-H)\times\Sigma
@@ -65,7 +65,7 @@ $$
 
 即读到 $\triangleright$ 时必须向右移动，也不能把任何格改写成 $\triangleright$。这样，纸带的左边界始终保留。
 
-$\delta$ 对每个非停机状态和每个纸带符号都有定义；进入 $H$ 后停止，$H$ 上没有后续转移。
+$\delta$ 对每个非 **Halting State** 和每个纸带符号都有定义；进入 $H$ 后停止，$H$ 上没有后续转移。
 
 ### Example
 
@@ -79,7 +79,7 @@ K=\{q_0,q_1,h\},\quad
 s=q_0,\quad H=\{h\},
 $$
 
-转移如下。这台 TM 会怎样运行？
+转移如下。这台 **TM** 会怎样运行？
 
 | 当前状态 | 当前符号 | 下一状态与动作 |
 | --- | --- | --- |
@@ -133,9 +133,9 @@ $$
 
 </details>
 
-### Configurations
+### **Configurations（格局）**
 
-**格局（Configuration）** 记录三个信息：当前状态、纸带内容、读写头位置。
+**Configuration** 记录三个信息：当前状态、纸带内容、读写头位置。
 
 采用三元组
 
@@ -145,7 +145,7 @@ $$
 
 其中 $x$ 包含从左端到当前格的全部符号，**$x$ 的最后一个符号就是当前读到的符号**；$y$ 是当前格右侧的有效内容。若右边全为空白，则 $y=e$。
 
-形式上，Configuration 属于
+形式上，**Configuration** 属于
 
 $$
 K\times\triangleright\Sigma^*
@@ -166,7 +166,7 @@ $$
 (q,w\underline a u),
 $$
 
-用下划线标出读写头。若 $q\in H$，称为 **停机格局（Halted Configuration）**。
+用下划线标出读写头。若 $q\in H$，称为 **Halted Configuration（停机格局）**。
 
 ### Example
 
@@ -211,7 +211,7 @@ $$
 C_1\vdash_M C_2
 $$
 
-表示 TM 从 $C_1$ 经过一步得到 $C_2$。三类动作如下。
+表示 **TM** 从 $C_1$ 经过一步得到 $C_2$。三类动作如下。
 
 **写入：** 若 $\delta(q,a)=(p,b)$，$b\in\Sigma$，则
 
@@ -251,11 +251,11 @@ $$
 
 有 $n$ 步，也记为 $C_0\vdash_M^n C_n$。**$n$ 步计算包含 $n+1$ 个 Configuration。**
 
-## A Notation for Turing Machines
+## A Notation for **Turing Machines**
 
 ### Basic Machines
 
-把常用的简单 TM 当作模块，可以直接用模块名描述复杂机器。
+把常用的简单 **TM** 当作模块，可以直接用模块名描述复杂机器。
 
 - $a$：在当前格写入符号 $a$，然后停止；$a\ne\triangleright$。
 - $L$：向左移动一格，然后停止。
@@ -278,7 +278,7 @@ $$
 
 ### Combining Machines
 
-图中的节点可以表示一整台 TM。对于
+图中的节点可以表示一整台 **TM**。对于
 
 $$
 M_1\xrightarrow{a}M_2,
@@ -336,9 +336,9 @@ $$
 
 </details>
 
-2. **The Copying Machine**
+2. **The Copying Machine（复制机器）**
 
-**复制机器（Copying Machine）** $C$ 完成
+**Copying Machine** $C$ 完成
 
 $$
 \underline{\sqcup}\,w\sqcup
@@ -367,7 +367,7 @@ $$
 
 当右移后读到原串末尾的分隔空白，执行一次 $R_{\sqcup}$，越过复制出的整串并停在其右侧空白。
 
-以 $w=\texttt{aab}$ 为例，完成各轮后的主要 Configuration 为
+以 $w=\texttt{aab}$ 为例，完成各轮后的主要 **Configuration** 为
 
 $$
 \begin{aligned}
@@ -387,9 +387,9 @@ $$
 
 </details>
 
-3. **The Left-Shifting Machine**
+3. **The Left-Shifting Machine（左移机器）**
 
-**左移机器（Left-Shifting Machine）** $S_{\leftarrow}$ 把非空白串 $w$ 整体左移一格：
+**Left-Shifting Machine** $S_{\leftarrow}$ 把非空白串 $w$ 整体左移一格：
 
 $$
 \sqcup w\underline{\sqcup}
@@ -437,17 +437,17 @@ $$
 
 </details>
 
-## Computing with Turing Machines
+## Computing with **Turing Machines**
 
 ### Input Convention
 
-设 **输入字母表（Input Alphabet）** 为
+设 **Input Alphabet（输入字母表）** 为
 
 $$
 \Sigma_0\subseteq\Sigma-\{\sqcup,\triangleright\}.
 $$
 
-输入 $w\in\Sigma_0^*$ 写在最左侧空白之后，初始 Configuration 为
+输入 $w\in\Sigma_0^*$ 写在最左侧空白之后，初始 **Configuration** 为
 
 $$
 \boxed{(s,\triangleright\underline{\sqcup}w)}.
@@ -459,13 +459,13 @@ $$
 
 ### Deciding Languages
 
-取 $H=\{y,n\}$，分别表示接受和拒绝：
+取 $H=\{y,n\}$，分别表示 **Accept（接受）** 和 **Reject（拒绝）**：
 
-- 从初始 Configuration 到达状态 $y$，称为 **接受（Accept）** $w$。
-- 到达状态 $n$，称为 **拒绝（Reject）** $w$。
+- 从初始 **Configuration** 到达状态 $y$，称为 **Accept** $w$。
+- 到达状态 $n$，称为 **Reject** $w$。
 - 始终不到达 $H$，则机器不停机。
 
-TM **判定（Decide）** 语言 $L\subseteq\Sigma_0^*$，要求对每个输入 $w$ 都满足
+**TM** **Decide（判定）** 语言 $L\subseteq\Sigma_0^*$，要求对每个输入 $w$ 都满足
 
 $$
 w\in L\Longrightarrow M\text{ 接受 }w,
@@ -473,13 +473,13 @@ w\in L\Longrightarrow M\text{ 接受 }w,
 w\notin L\Longrightarrow M\text{ 拒绝 }w.
 $$
 
-**Decide 要求所有输入都停机，并给出正确答案。** 这样的 TM 称为 **判定器（Decider）**。能被 TM Decide 的语言称为 **递归语言（Recursive Language）**。
+**Decide 要求所有输入都停机，并给出正确答案。** 这样的 **TM** 称为 **Decider（判定器）**。能被 **TM** **Decide** 的语言称为 **Recursive Language（递归语言）**。
 
 ### Example
 
 **Deciding Equal Numbers of a's, b's, and c's**
 
-构造 TM 判定
+构造 **TM** **Decide**
 
 $$
 L=\{a^nb^nc^n:n\ge0\}.
@@ -490,16 +490,16 @@ $$
 
 使用 $d,e,f$ 分别标记已经配对的 $a,b,c$。
 
-**第一步：检查顺序。** 从左到右确认输入属于 $a^*b^*c^*$，进入 $b$ 段后不能再出现 $a$，进入 $c$ 段后不能再出现 $a,b$。顺序不符就 Reject；空串直接 Accept。
+**第一步：检查顺序。** 从左到右确认输入属于 $a^*b^*c^*$，进入 $b$ 段后不能再出现 $a$，进入 $c$ 段后不能再出现 $a,b$。顺序不符就 **Reject**；空串直接 **Accept**。
 
 **第二步：每轮配对一个 $a,b,c$。**
 
 1. 回到输入左端，跳过 $d$，寻找第一个未标记的 $a$，把它改为 $d$。
-2. 向右跳过剩余的 $a$ 和已经标记的 $e$，寻找 $b$；找到后改为 $e$。若先遇到 $c,f$ 或末尾空白，Reject。
-3. 继续向右跳过剩余的 $b$ 和已经标记的 $f$，寻找 $c$；找到后改为 $f$。若先到末尾空白，Reject。
+2. 向右跳过剩余的 $a$ 和已经标记的 $e$，寻找 $b$；找到后改为 $e$。若先遇到 $c,f$ 或末尾空白，**Reject**。
+3. 继续向右跳过剩余的 $b$ 和已经标记的 $f$，寻找 $c$；找到后改为 $f$。若先到末尾空白，**Reject**。
 4. 返回输入左端，开始下一轮。
 
-若已找不到未标记的 $a$，检查剩余内容是否只含 $e^*f^*$：全部完成则 Accept，仍有未标记的 $b,c$ 则 Reject。
+若已找不到未标记的 $a$，检查剩余内容是否只含 $e^*f^*$：全部完成则 **Accept**，仍有未标记的 $b,c$ 则 **Reject**。
 
 例如
 
@@ -511,17 +511,17 @@ aaabbbccc
 \longmapsto y.
 $$
 
-`aabbbcc` 最终剩下一个未标记的 $b$，所以 Reject；`abcabc` 在顺序检查时就被 Reject。
+`aabbbcc` 最终剩下一个未标记的 $b$，所以 **Reject**；`abcabc` 在顺序检查时就被 **Reject**。
 
-**正确性：** 每轮恰好标记一个 $a$、一个 $b$、一个 $c$。通过顺序检查后，若最终所有字符都标记完，三个块的长度必然相等；若输入为 $a^nb^nc^n$，则恰好经过 $n$ 轮配对后 Accept。
+**正确性：** 每轮恰好标记一个 $a$、一个 $b$、一个 $c$。通过顺序检查后，若最终所有字符都标记完，三个块的长度必然相等；若输入为 $a^nb^nc^n$，则恰好经过 $n$ 轮配对后 **Accept**。
 
-**终止性：** 每轮至少减少一个未标记的 $a$，每次扫描的范围也有限。因此，机器对每个输入都会停机，满足 Decide 的要求。
+**终止性：** 每轮至少减少一个未标记的 $a$，每次扫描的范围也有限。因此，机器对每个输入都会停机，满足 **Decide** 的要求。
 
 </details>
 
 ### Computing String Functions
 
-TM 也可以把一串转换成另一串。设 $H=\{h\}$，若
+**TM** 也可以把一串转换成另一串。设 $H=\{h\}$，若
 
 $$
 (s,\triangleright\underline{\sqcup}w)
@@ -539,9 +539,9 @@ $$
 \forall w\in\Sigma_0^*,\qquad M(w)=f(w),
 $$
 
-则称 $M$ **计算（Compute）** $f$。存在这样的 TM 时，$f$ 称为 **递归函数（Recursive Function）**。
+则称 $M$ **Compute（计算）** $f$。存在这样的 **TM** 时，$f$ 称为 **Recursive Function（递归函数）**。
 
-这里 $f$ 的定义域是整个 $\Sigma_0^*$，因此 TM 必须对每个输入停机。
+这里 $f$ 的定义域是整个 $\Sigma_0^*$，因此 **TM** 必须对每个输入停机。
 
 ### Example
 
@@ -591,7 +591,7 @@ $$
 \{0\}\cup1\{0,1\}^*.
 $$
 
-多个参数用分隔符 `;` 连接。TM 计算 $f:\mathbb N^k\to\mathbb N$，表示对所有合法二进制输入都有
+多个参数用分隔符 `;` 连接。**TM** 计算 $f:\mathbb N^k\to\mathbb N$，表示对所有合法二进制输入都有
 
 $$
 \operatorname{num}\bigl(M(w_1;\cdots;w_k)\bigr)
@@ -600,9 +600,9 @@ $$
 
 ### Example
 
-**The Successor Function**
+**The Successor Function（后继函数）**
 
-构造 TM 计算 **后继函数（Successor Function）**
+构造 **TM** 计算 **Successor Function**
 
 $$
 \operatorname{succ}(n)=n+1.
@@ -635,13 +635,13 @@ $$
 
 ### Semideciding Languages
 
-TM **半判定（Semidecide）** $L\subseteq\Sigma_0^*$，定义为
+**TM** **Semidecide（半判定）** $L\subseteq\Sigma_0^*$，定义为
 
 $$
 \boxed{w\in L\iff M\text{ 在输入 }w\text{ 上停机}.}
 $$
 
-因此，成员输入最终停机，非成员输入必须一直运行。存在这种 TM 的语言称为 **递归可枚举语言（Recursively Enumerable Language，r.e.）**。
+因此，成员输入最终停机，非成员输入必须一直运行。存在这种 **TM** 的语言称为 **Recursively Enumerable Language（递归可枚举语言，r.e.）**。
 
 用 $M(w)\uparrow$ 表示不停机，则
 
@@ -654,8 +654,8 @@ $$
 
 | 用途 | 对成员输入 | 对非成员输入 |
 | --- | --- | --- |
-| Decide $L$ | 停机并 Accept | 停机并 Reject |
-| Semidecide $L$ | 停机 | 一直运行 |
+| **Decide** $L$ | 停机并 **Accept** | 停机并 **Reject** |
+| **Semidecide** $L$ | 停机 | 一直运行 |
 
 运行很久仍未停机时，无法据此判断输入不属于 $L$：它可能在更晚的时候停机。
 
@@ -670,7 +670,7 @@ L=\{w\in\{a,b\}^*:w\text{ 至少含有一个 }a\}.
 $$
 
 <details>
-<summary>展开半判定机器</summary>
+<summary>展开 <strong>Semidecide</strong> 机器</summary>
 
 从输入左侧的空白开始向右扫描，遇到 $a$ 就停机，读到其他符号就继续向右。
 
@@ -679,9 +679,9 @@ $$
 
 因此，机器恰好在 $L$ 中的输入上停机，Semidecides $L$。
 
-这个 $L$ 同时也是 Recursive Language：给扫描增加“遇到输入末尾空白就 Reject”的分支，便得到 Decider。
+这个 $L$ 同时也是 **Recursive Language**：给扫描增加“遇到输入末尾空白就 **Reject**”的分支，便得到 **Decider**。
 
-不停机还可以表现为原地循环，例如在普通符号 $a$ 上反复执行 $\delta(q,a)=(q,a)$；前面的往返左端机器则会反复经过两个 Configuration。
+不停机还可以表现为原地循环，例如在普通符号 $a$ 上反复执行 $\delta(q,a)=(q,a)$；前面的往返左端机器则会反复经过两个 **Configuration**。
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261123190233820.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
@@ -694,7 +694,7 @@ $$
 <details>
 <summary>展开构造</summary>
 
-设 $M$ Decide $L$。保留其接受分支，把拒绝状态改成永久循环：原来进入 $y$ 的输入仍停机，原来进入 $n$ 的输入一直运行。
+设 $M$ **Decide** $L$。保留其 **Accept** 分支，把 **Reject** 状态改成永久循环：原来进入 $y$ 的输入仍停机，原来进入 $n$ 的输入一直运行。
 
 具体可取 $H'=\{y\}$，保持原有转移，并增加
 
@@ -715,33 +715,33 @@ $$
 <details>
 <summary>展开构造与停机性</summary>
 
-**补集：** 设 $M$ Decide $L$，交换状态 $y,n$ 的名称，并同步替换初态和转移中的状态名，所有动作保持不变。原来接受的输入现在拒绝，原来拒绝的输入现在接受，便得到 $\Sigma_0^*-L$ 的 Decider。
+**补集：** 设 $M$ **Decide** $L$，交换状态 $y,n$ 的名称，并同步替换初态和转移中的状态名，所有动作保持不变。原来 **Accept** 的输入现在 **Reject**，原来 **Reject** 的输入现在 **Accept**，便得到 $\Sigma_0^*-L$ 的 **Decider**。
 
-**并集：** 保存原输入，分别运行 $L_1,L_2$ 的 Decider，至少一个 Accept 就 Accept，否则 Reject。
+**并集：** 保存原输入，分别运行 $L_1,L_2$ 的 **Decider**，至少一个 **Accept** 就 **Accept**，否则 **Reject**。
 
-**交集：** 两台 Decider 都 Accept 才 Accept，否则 Reject。
+**交集：** 两台 **Decider** 都 **Accept** 才 **Accept**，否则 **Reject**。
 
-两台机器都对所有输入停机，所以顺序运行它们也一定停机。输入需要保留，因为第一台 TM 可能改写自己的纸带。
+两台机器都对所有输入停机，所以顺序运行它们也一定停机。输入需要保留，因为第一台 **TM** 可能改写自己的纸带。
 
 </details>
 
-### Counting Recursive Languages
+### Counting **Recursive Languages**
 
-固定一个非空的有限 Input Alphabet，**Recursive Languages 有可数无穷多个。** 每台 TM 都有有限描述，因此 TM 及其能 Decide 的语言至多可数；另一方面，$\{a^n\}$（$n=0,1,2,\ldots$）给出了无穷多个不同的 Recursive Languages。
+固定一个非空的有限 **Input Alphabet**，**Recursive Languages 有可数无穷多个。** 每台 **TM** 都有有限描述，因此 **TM** 及其能 **Decide** 的语言至多可数；另一方面，$\{a^n\}$（$n=0,1,2,\ldots$）给出了无穷多个不同的 **Recursive Languages**。
 
-## Extensions of Turing Machines
+## Extensions of **Turing Machines**
 
 ### Equivalent Models
 
-TM 可以增加多带、双向无限带、多读写头、多维纸带或非确定性。这些扩展方便构造算法，计算能力仍与标准 TM 等价。
+**TM** 可以增加多带、**Two-way Infinite Tape（双向无限带）**、**Multiple Heads（多读写头）**、**Multidimensional Tape（多维纸带）** 或 **Nondeterminism（非确定性）**。这些扩展方便构造算法，计算能力仍与标准 **TM** 等价。
 
-这里的等价指：能够 Compute 相同的函数、Decide 相同的语言、Semidecide 相同的语言。运行时间可能不同。
+这里的等价指：能够 **Compute** 相同的函数、**Decide** 相同的语言、**Semidecide** 相同的语言。运行时间可能不同。
 
 ### Multiple Tapes
 
-**多带图灵机（Multi-tape Turing Machine）** 有固定的 $k$ 条纸带，每条带各有一个读写头，共用一个有限控制器。
+**Multi-tape Turing Machine（多带图灵机）** 有固定的 $k$ 条纸带，每条带各有一个读写头，共用一个有限控制器。
 
-其转移函数为
+其 **Transition Function** 为
 
 $$
 \delta:(K-H)\times\Sigma^k
@@ -757,7 +757,7 @@ $$
 
 则状态变为 $p$，第 $i$ 条带执行动作 $b_i$。每条带各自执行一次写入或移动，并遵守左端限制。
 
-Configuration 包含一个状态以及 $k$ 份“纸带内容与头位置”：
+**Configuration** 包含一个状态以及 $k$ 份“纸带内容与头位置”：
 
 $$
 \bigl(q,(x_1,y_1),\ldots,(x_k,y_k)\bigr).
@@ -851,7 +851,7 @@ $$
 O\bigl(t(|x|+t)\bigr)\qquad(t\ge1).
 $$
 
-模拟保留停机结果、停机状态以及第一条带上的输出。
+模拟保留停机结果、**Halting State** 以及第一条带上的输出。
 
 <details>
 <summary>展开编码、逐步模拟与时间分析</summary>
@@ -867,7 +867,7 @@ $$
 
 $a_i$ 表示第 $i$ 条带在这个位置的符号；$b_i=1$ 表示第 $i$ 个头正在这里。每一条头标记轨道恰好有一个 $1$。
 
-扩大的 Tape Alphabet 为
+扩大的 **Tape Alphabet** 为
 
 $$
 \Sigma'=\Sigma\cup(\Sigma\times\{0,1\})^k.
@@ -905,7 +905,7 @@ $$
 
 **4. 恢复输出。**
 
-原机器停机时，只提取第一条带的符号，清除其他轨道信息，恢复第一条带的头位置，最后进入相同的 Halting State。
+原机器停机时，只提取第一条带的符号，清除其他轨道信息，恢复第一条带的头位置，最后进入相同的 **Halting State**。
 
 **5. 分析时间。**
 
@@ -927,19 +927,19 @@ $$
 
 ### Other Extensions
 
-**双向无限带（Two-way Infinite Tape）：** 用两条单向带分别保存原点两侧的内容，左半部分按相反顺序保存；再用单带模拟这两条带。
+**Two-way Infinite Tape：** 用两条单向带分别保存原点两侧的内容，左半部分按相反顺序保存；再用单带模拟这两条带。
 
-**多读写头（Multiple Heads）：** 保存一份纸带内容，为每个头增加位置标记。扫描收集各头读到的符号，再统一修改内容和头位置。
+**Multiple Heads：** 保存一份纸带内容，为每个头增加位置标记。扫描收集各头读到的符号，再统一修改内容和头位置。
 
-**多维纸带（Multidimensional Tape）：** 把格子的坐标和内容编码在普通纸带上。每次移动先更新坐标，再查找或建立相应格子的记录。
+**Multidimensional Tape：** 把格子的坐标和内容编码在普通纸带上。每次移动先更新坐标，再查找或建立相应格子的记录。
 
-**非确定性（Nondeterminism）：** 同一个状态和读入符号可以有多个后继。确定性 TM 按层次枚举计算分支，能够找到任何有限的停机分支；这一方法会用于下面 Grammar 与 TM 的等价性证明。
+**Nondeterminism：** 同一个状态和读入符号可以有多个后继。确定性 **TM** 按层次枚举计算分支，能够找到任何有限的停机分支；这一方法会用于下面 Grammar 与 **TM** 的等价性证明。
 
 ## Grammars
 
 ### Unrestricted Rules
 
-**无限制文法（Unrestricted Grammar）** 允许规则左侧出现多个符号，只要求其中至少包含一个 **非终结符（Nonterminal）**。后面简称 **Grammar**。
+**Unrestricted Grammar（无限制文法）** 允许规则左侧出现多个符号，只要求其中至少包含一个 **Nonterminal（非终结符）**。后面简称 **Grammar**。
 
 例如，规则
 
@@ -947,7 +947,7 @@ $$
 AXY\to AYX
 $$
 
-其中 $A,X,Y$ 都是 Nonterminal，表示：当 $XY$ 的左边紧接着 $A$ 时，可以交换 $X,Y$，并保留 $A$。一次替换作用于整个左侧串，因此可以利用周围符号限制规则何时适用。
+其中 $A,X,Y$ 都是 **Nonterminal**，表示：当 $XY$ 的左边紧接着 $A$ 时，可以交换 $X,Y$，并保留 $A$。一次替换作用于整个左侧串，因此可以利用周围符号限制规则何时适用。
 
 ### Formal Definition
 
@@ -960,7 +960,7 @@ $$
 其中：
 
 - $V$ 是有限字母表。
-- $\Sigma\subseteq V$ 是 **终结符（Terminal）** 集，$V-\Sigma$ 是 **Nonterminal** 集。
+- $\Sigma\subseteq V$ 是 **Terminal（终结符）** 集，$V-\Sigma$ 是 **Nonterminal** 集。
 - $S\in V-\Sigma$ 是开始符号。
 - $R$ 是有限规则集，满足
   $$
@@ -983,7 +983,7 @@ $$
 L(G)=\{w\in\Sigma^*:S\Rightarrow_G^*w\}.
 $$
 
-序列 $w_0\Rightarrow_G w_1\Rightarrow_G\cdots\Rightarrow_G w_n$ 称为一个 **推导（Derivation）**，长度为 $n$。只有完全由 **Terminal** 组成的结果才属于 $L(G)$。
+序列 $w_0\Rightarrow_G w_1\Rightarrow_G\cdots\Rightarrow_G w_n$ 称为一个 **Derivation（推导）**，长度为 $n$。只有完全由 **Terminal** 组成的结果才属于 $L(G)$。
 
 **Context-free Grammar** 的每条规则左侧只有一个 **Nonterminal**，因此每个 **Context-free Grammar** 都是 **Grammar**。
 
@@ -994,7 +994,7 @@ $$
 构造 Grammar 生成 $L=\{a^nb^nc^n:n\ge1\}$。
 
 <details>
-<summary>展开规则、推导与正确性说明</summary>
+<summary>展开规则、<strong>Derivation</strong> 与正确性说明</summary>
 
 取
 
@@ -1044,16 +1044,16 @@ $$
 
 </details>
 
-### Grammars and Turing Machines
+### Grammars and **Turing Machines**
 
 **一个语言能由 Grammar 生成，当且仅当它是 r.e.。**
 
-两个方向分别把 **Derivation** 交给 TM 搜索，以及把 TM 的计算改写成 **Derivation**。
+两个方向分别把 **Derivation** 交给 **TM** 搜索，以及把 **TM** 的计算改写成 **Derivation**。
 
 <details>
-<summary>展开证明：Grammar → TM</summary>
+<summary>展开证明：Grammar → <strong>TM</strong></summary>
 
-给定 $G=(V,\Sigma,R,S)$，构造三带 **非确定性图灵机（Nondeterministic Turing Machine，NDTM）**：
+给定 $G=(V,\Sigma,R,S)$，构造三带 **Nondeterministic Turing Machine（非确定性图灵机，NDTM）**：
 
 1. 第一带保存输入 $w$，始终不改动。
 2. 第二带保存当前句型，初始为 $S$。
@@ -1071,7 +1071,7 @@ S\Rightarrow_G^*w
 \text{存在一个在输入 }w\text{ 上停机的分支}.
 $$
 
-**NDTM 可以由普通 TM 模拟。** 设每步最多有 $r$ 种选择，将每种有限计算记录为一个有限选择串。普通 TM 按长度递增、同长度内按字典序枚举这些串，每次从原输入重新开始，只模拟该选择串指定的有限步数。
+**NDTM 可以由普通 TM 模拟。** 设每步最多有 $r$ 种选择，将每种有限计算记录为一个有限选择串。普通 **TM** 按长度递增、同长度内按字典序枚举这些串，每次从原输入重新开始，只模拟该选择串指定的有限步数。
 
 因此，每条有限停机分支最终都会被检查到；某个无限分支不会阻塞其他分支。模拟机恰好在 $w\in L(G)$ 时停机，所以 $L(G)$ 是 **r.e.**。
 
@@ -1080,9 +1080,9 @@ $$
 </details>
 
 <details>
-<summary>展开证明：TM → Grammar</summary>
+<summary>展开证明：<strong>TM</strong> → Grammar</summary>
 
-设 $M=(K,\Sigma,\delta,s,\{h\})$ Semidecide $L\subseteq\Sigma_0^*$，其中 $\Sigma_0$ 是 Input Alphabet，$\Sigma$ 是 Tape Alphabet。
+设 $M=(K,\Sigma,\delta,s,\{h\})$ **Semidecide** $L\subseteq\Sigma_0^*$，其中 $\Sigma_0$ 是 **Input Alphabet**，$\Sigma$ 是 **Tape Alphabet**。
 
 先在停机前接上清理过程，使 $M$ 停机时总处于
 
@@ -1156,7 +1156,7 @@ S\to\triangleright\sqcup h\triangleleft,
 \triangleleft\to e.
 $$
 
-第一条从固定的 Halted Configuration 开始；后两条在还原出初始 Configuration 后，去掉输入两侧的辅助符号。
+第一条从固定的 **Halted Configuration** 开始；后两条在还原出初始 **Configuration** 后，去掉输入两侧的辅助符号。
 
 若 $M$ 在输入 $w$ 上停机，把这段计算逐步倒放，便得到
 
@@ -1170,7 +1170,7 @@ S
 \end{aligned}
 $$
 
-反过来，任何产生纯 **Terminal** 串 $w$ 的 **Derivation**，都必须用 $\triangleright\sqcup s\to e$ 消去唯一的状态符号。在此之前，每条模拟规则都对应 $M$ 的一步逆向操作，因此它还原了从输入 $w$ 到固定 Halted Configuration 的计算。结束标记的删除可以统一放到最后。
+反过来，任何产生纯 **Terminal** 串 $w$ 的 **Derivation**，都必须用 $\triangleright\sqcup s\to e$ 消去唯一的状态符号。在此之前，每条模拟规则都对应 $M$ 的一步逆向操作，因此它还原了从输入 $w$ 到固定 **Halted Configuration** 的计算。结束标记的删除可以统一放到最后。
 
 故
 
@@ -1184,7 +1184,7 @@ $$
 
 </details>
 
-### Grammatically Computable Functions
+### **Grammatically Computable Functions（文法可计算函数）**
 
 **Grammar** 也可以描述函数计算。给定 $G=(V,\Sigma,R,S)$ 与函数 $f:\Sigma^*\to\Sigma^*$，若对任意 $w,v\in\Sigma^*$ 都有
 
@@ -1192,7 +1192,7 @@ $$
 SwS\Rightarrow_G^*v\iff v=f(w),
 $$
 
-就说 $G$ 计算 $f$，并称 $f$ 为 **文法可计算函数（Grammatically Computable Function）**。
+就说 $G$ 计算 $f$，并称 $f$ 为 **Grammatically Computable Function**。
 
 输入 $w$ 被两个 $S$ 包围；它必须能够导出正确输出 $f(w)$，且不能导出其他纯 **Terminal** 串。多个不同的 **Derivation** 可以得到同一个输出。
 
@@ -1202,9 +1202,9 @@ $$
 <summary>展开两个方向的构造思路</summary>
 
 - **Grammar → TM：** 按长度逐层搜索从 $SwS$ 出发的有限 **Derivation**。由于 $f(w)$ 存在，最终必定找到一个纯 **Terminal** 串；根据定义，该串只能是 $f(w)$。
-- **TM → Grammar：** 用文法规则正向模拟 TM 的配置变化。由 $SwS$ 建立输入配置，到达停机配置后删除状态和工作符号，留下 $f(w)$。
+- **TM → Grammar：** 用文法规则正向模拟 **TM** 的 **Configuration** 变化。由 $SwS$ 建立输入 **Configuration**，到达 **Halted Configuration** 后删除状态和工作符号，留下 $f(w)$。
 
-前者保证每个输入都能结束搜索，后者保证得到的输出与 TM 的计算一致。
+前者保证每个输入都能结束搜索，后者保证得到的输出与 **TM** 的计算一致。
 
 </details>
 
@@ -1216,17 +1216,17 @@ $$
 f:\mathbb N^k\to\mathbb N,\qquad \mathbb N=\{0,1,2,\ldots\}.
 $$
 
-从几个简单函数出发，逐步加入复合、递归和搜索，可以得到与 TM 相同的计算能力。
+从几个简单函数出发，逐步加入 **Composition（复合）**、递归和搜索，可以得到与 **TM** 相同的计算能力。
 
-### Basic Functions
+### **Basic Functions（初始函数）**
 
-**初始函数（Basic Functions）** 包括三类：
+**Basic Functions** 包括三类：
 
-- **零函数（Zero Function）**：对任意 $k\ge0$，
+- **Zero Function（零函数）**：对任意 $k\ge0$，
   $$
   \operatorname{zero}_k(n_1,\ldots,n_k)=0.
   $$
-- **投影函数（Projection Function）**：对 $1\le j\le k$，
+- **Projection Function（投影函数）**：对 $1\le j\le k$，
   $$
   \operatorname{id}_{k,j}(n_1,\ldots,n_k)=n_j.
   $$
@@ -1237,9 +1237,9 @@ $$
 
 当 $k=0$ 时，函数没有输入，表示一个常量。
 
-### Composition and Primitive Recursion
+### **Composition** and **Primitive Recursion（原始递归）**
 
-**复合（Composition）**：设 $g$ 是 $k$ 元函数，$h_1,\ldots,h_k$ 都是 $\ell$ 元函数，则
+**Composition**：设 $g$ 是 $k$ 元函数，$h_1,\ldots,h_k$ 都是 $\ell$ 元函数，则
 
 $$
 f(n_1,\ldots,n_\ell)
@@ -1248,7 +1248,7 @@ $$
 
 先计算各个 $h_i$，再把结果作为 $g$ 的输入。
 
-**原始递归（Primitive Recursion）**：设 $g$ 是 $k$ 元函数，$h$ 是 $(k+2)$ 元函数，用它们定义 $(k+1)$ 元函数 $f$：
+**Primitive Recursion**：设 $g$ 是 $k$ 元函数，$h$ 是 $(k+2)$ 元函数，用它们定义 $(k+1)$ 元函数 $f$：
 
 $$
 \begin{aligned}
@@ -1261,7 +1261,7 @@ $$
 
 $g$ 给出初值；$h$ 根据原参数、当前递推次数和上一步结果计算下一步。计算 $f(\mathbf n,m)$ 只需从初值开始更新 $m$ 次。
 
-**原始递归函数（Primitive Recursive Function）** 是从 Basic Functions 出发，经过有限次 Composition 和 Primitive Recursion 得到的函数。
+**Primitive Recursive Function（原始递归函数）** 是从 **Basic Functions** 出发，经过有限次 **Composition** 和 **Primitive Recursion** 得到的函数。
 
 ### Example: Arithmetic Functions
 
@@ -1270,14 +1270,14 @@ $g$ 给出初值；$h$ 根据原参数、当前递推次数和上一步结果计
 <details>
 <summary>展开解析</summary>
 
-连续使用两次 Successor Function：
+连续使用两次 **Successor Function**：
 
 $$
 \operatorname{plus2}(n)
 =\operatorname{succ}\bigl(\operatorname{succ}(\operatorname{id}_{1,1}(n))\bigr).
 $$
 
-只用 Composition 即可构造。
+只用 **Composition** 即可构造。
 
 </details>
 
@@ -1317,11 +1317,11 @@ $$
 
 因此分别得到 $m+n$、$mn$、$m^n$。乘方的递推约定包含 $0^0=1$。
 
-后面直接使用 $+$、$\cdot$ 和幂记号。把这些函数继续复合，也仍然得到 Primitive Recursive Function。
+后面直接使用 $+$、$\cdot$ 和幂记号。把这些函数继续 **Composition**，也仍然得到 **Primitive Recursive Function**。
 
 </details>
 
-3. **证明所有常量函数与符号函数（Sign Function）$\operatorname{sgn}$ 都是 Primitive Recursive。**
+3. **证明所有常量函数与 Sign Function（符号函数）$\operatorname{sgn}$ 都是 Primitive Recursive。**
 
 $$
 \operatorname{sgn}(n)=
@@ -1334,13 +1334,13 @@ $$
 <details>
 <summary>展开解析</summary>
 
-对常量函数 $f(\mathbf n)=c$，从 Zero Function 出发复合 $c$ 次 Successor Function：
+对常量函数 $f(\mathbf n)=c$，从 **Zero Function** 出发 **Composition** $c$ 次 **Successor Function**：
 
 $$
 f(\mathbf n)=\operatorname{succ}^{\,c}(\operatorname{zero}_k(\mathbf n)).
 $$
 
-$\operatorname{sgn}$ 可用 Primitive Recursion 定义：
+$\operatorname{sgn}$ 可用 **Primitive Recursion** 定义：
 
 $$
 \operatorname{sgn}(0)=0,\qquad \operatorname{sgn}(n+1)=1.
@@ -1348,7 +1348,7 @@ $$
 
 </details>
 
-4. **证明前驱与截断减法（Truncated Subtraction）都是 Primitive Recursive。**
+4. **证明前驱与 Truncated Subtraction（截断减法） 都是 Primitive Recursive。**
 
 $$
 m\mathbin{\dot{-}} n=\max\{m-n,0\}.
@@ -1357,7 +1357,7 @@ $$
 <details>
 <summary>展开解析</summary>
 
-先定义 **前驱函数（Predecessor Function）**：
+先定义 **Predecessor Function（前驱函数）**：
 
 $$
 \operatorname{pred}(0)=0,\qquad \operatorname{pred}(n+1)=n.
@@ -1376,9 +1376,9 @@ $$
 
 </details>
 
-### Primitive Recursive Predicates
+### **Primitive Recursive Predicates（原始递归谓词）**
 
-**原始递归谓词（Primitive Recursive Predicate）** 是只取 $0,1$ 的 Primitive Recursive Function：$1$ 表示真，$0$ 表示假。
+**Primitive Recursive Predicate** 是只取 $0,1$ 的 **Primitive Recursive Function**：$1$ 表示真，$0$ 表示假。
 
 也用 $[P]$ 表示命题 $P$ 的真值。这样，比较、逻辑运算和分段定义都能转化成数值函数。
 
@@ -1433,13 +1433,13 @@ p\land q&=pq
 \end{aligned}
 $$
 
-这些表达式都由已有函数经过 Composition 得到。
+这些表达式都由已有函数经过 **Composition** 得到。
 
 </details>
 
 3. **证明分段定义保留 Primitive Recursive 性质。**
 
-设 $g,h$ 为 Primitive Recursive Functions，$p$ 为 Primitive Recursive Predicate，三者元数相同，定义
+设 $g,h$ 为 **Primitive Recursive Functions**，$p$ 为 **Primitive Recursive Predicate**，三者元数相同，定义
 
 $$
 f(\mathbf n)=
@@ -1496,7 +1496,7 @@ $$
 \end{cases}
 $$
 
-相等测试与分段定义均已构造，因此两个函数都是 Primitive Recursive。它们满足
+相等测试与分段定义均已构造，因此两个函数都是 **Primitive Recursive**。它们满足
 
 $$
 m=n\operatorname{div}(m,n)+\operatorname{rem}(m,n),
@@ -1537,7 +1537,7 @@ $$
 
 ### Bounded Operations
 
-Primitive Recursive Functions 对 **有限求和、有限乘积** 封闭。若 $f(\mathbf n,t)$ 是 Primitive Recursive，定义
+**Primitive Recursive Functions** 对 **有限求和、有限乘积** 封闭。若 $f(\mathbf n,t)$ 是 **Primitive Recursive**，定义
 
 $$
 \operatorname{sum}_f(\mathbf n,m)=\sum_{t=0}^{m}f(\mathbf n,t),\qquad
@@ -1547,7 +1547,7 @@ $$
 <details>
 <summary>展开证明</summary>
 
-分别对上界 $m$ 使用 Primitive Recursion：
+分别对上界 $m$ 使用 **Primitive Recursion**：
 
 $$
 \begin{aligned}
@@ -1565,11 +1565,11 @@ $$
 \end{aligned}
 $$
 
-若上界本身是 Primitive Recursive Function，再做一次 Composition 即可。
+若上界本身是 **Primitive Recursive Function**，再做一次 **Composition** 即可。
 
 </details>
 
-因此，**有界量词（Bounded Quantifier）** 也保留 Primitive Recursive 性质。设 $p(\mathbf n,t)$ 是 Primitive Recursive Predicate：
+因此，**Bounded Quantifier（有界量词）** 也保留 **Primitive Recursive** 性质。设 $p(\mathbf n,t)$ 是 **Primitive Recursive Predicate**：
 
 $$
 \begin{aligned}
@@ -1593,7 +1593,7 @@ $$
 y\mid x\iff\exists t\le x\;(yt=x).
 $$
 
-乘法、相等谓词与 Bounded Quantifier 都已构造，因此整除谓词是 Primitive Recursive。
+乘法、相等谓词与 **Bounded Quantifier** 都已构造，因此整除谓词是 **Primitive Recursive**。
 
 </details>
 
@@ -1610,20 +1610,20 @@ $$
 \bigl[\forall t<x\;(t=1\lor\neg(t\mid x))\bigr].
 $$
 
-等价地，逐个排除 $2,3,\ldots,x-1$ 作为因子。所有测试都有界，因此 $\operatorname{prime}$ 是 Primitive Recursive Predicate。
+等价地，逐个排除 $2,3,\ldots,x-1$ 作为因子。所有测试都有界，因此 $\operatorname{prime}$ 是 **Primitive Recursive Predicate**。
 
 </details>
 
-### Beyond Primitive Recursion
+### Beyond **Primitive Recursion**
 
 **每个 Primitive Recursive Function 都可计算，但可计算函数中还有超出这一类的函数。**
 
-**Example：用对角化（Diagonalization）构造一个可计算、但非 Primitive Recursive 的函数。**
+**Example：用 Diagonalization（对角化） 构造一个可计算、但非 Primitive Recursive 的函数。**
 
 <details>
 <summary>展开解析</summary>
 
-每个 Primitive Recursive Function 都有一个有限定义，只需要记录 Basic Functions、Composition、Primitive Recursion、括号和参数索引。
+每个 **Primitive Recursive Function** 都有一个有限定义，只需要记录 **Basic Functions**、**Composition**、**Primitive Recursion**、括号和参数索引。
 
 按长度优先、同长度按字典序枚举这些字符串，保留合法的一元函数定义，得到
 
@@ -1631,7 +1631,7 @@ $$
 f_0,f_1,f_2,\ldots.
 $$
 
-同一个函数可以通过不同定义重复出现；每个一元 Primitive Recursive Function 至少出现一次。
+同一个函数可以通过不同定义重复出现；每个一元 **Primitive Recursive Function** 至少出现一次。
 
 定义
 
@@ -1639,9 +1639,9 @@ $$
 g(n)=f_n(n)+1.
 $$
 
-输入 $n$ 后，先找到第 $n$ 个定义，再按定义计算 $f_n(n)$，最后加一。每个 Primitive Recursive Function 都在有限步内得到结果，所以 $g$ 可计算。
+输入 $n$ 后，先找到第 $n$ 个定义，再按定义计算 $f_n(n)$，最后加一。每个 **Primitive Recursive Function** 都在有限步内得到结果，所以 $g$ 可计算。
 
-若 $g$ 也是 Primitive Recursive，则存在 $m$ 使 $g=f_m$。代入 $m$：
+若 $g$ 也是 **Primitive Recursive**，则存在 $m$ 使 $g=f_m$。代入 $m$：
 
 $$
 f_m(m)=g(m)=f_m(m)+1,
@@ -1657,9 +1657,9 @@ $$
 
 </details>
 
-### Minimalization
+### **Minimalization（极小化）**
 
-**极小化（Minimalization）** 为函数加入逐个搜索自然数的能力。对 $(k+1)$ 元函数 $g$，定义
+**Minimalization** 为函数加入逐个搜索自然数的能力。对 $(k+1)$ 元函数 $g$，定义
 
 $$
 \mu m\,[g(\mathbf n,m)=1]
@@ -1686,13 +1686,13 @@ $$
 \exists m\in\mathbb N,\quad g(\mathbf n,m)=1.
 $$
 
-满足这一条件的函数称为 **可极小化的（Minimalizable）**。
+满足这一条件的函数称为 **Minimalizable（可极小化的）**。
 
-**$\mu$ 递归函数（$\mu$-Recursive Function）** 是从 Basic Functions 出发，经过有限次 Composition、Primitive Recursion，以及对 Minimalizable Functions 的 Minimalization 得到的函数。
+**$\mu$-Recursive Function（$\mu$ 递归函数）** 是从 **Basic Functions** 出发，经过有限次 **Composition**、**Primitive Recursion**，以及对 **Minimalizable Functions** 的 **Minimalization** 得到的函数。
 
-Primitive Recursion 的更新次数由参数给定；Minimalization 允许一直搜索到满足条件的值，Minimalizable 条件保证搜索终止。
+**Primitive Recursion** 的更新次数由参数给定；**Minimalization** 允许一直搜索到满足条件的值，**Minimalizable** 条件保证搜索终止。
 
-前面的 Diagonalization 不能直接套用于 $\mu$-Recursive Functions：检查一个表达式的语法，无法同时确认其中每次 Minimalization 都满足 $\forall\mathbf n\exists m$ 的要求，因此不能照搬筛选合法定义的枚举过程。
+前面的 **Diagonalization** 不能直接套用于 **$\mu$-Recursive Functions**：检查一个表达式的语法，无法同时确认其中每次 **Minimalization** 都满足 $\forall\mathbf n\exists m$ 的要求，因此不能照搬筛选合法定义的枚举过程。
 
 ### Example: An Integer Logarithm
 
@@ -1713,7 +1713,7 @@ $$
 =\left\lceil\log_{m+2}(n+1)\right\rceil.
 $$
 
-底数 $m+2\ge2$，幂会不断增大，因此对每个 $m,n$ 都存在符合条件的 $p$，所用谓词是 Minimalizable 的。
+底数 $m+2\ge2$，幂会不断增大，因此对每个 $m,n$ 都存在符合条件的 $p$，所用谓词是 **Minimalizable** 的。
 
 例如
 
@@ -1723,15 +1723,15 @@ $$
 
 因为 $2^2<5\le2^3$。取 $m+2$ 和 $n+1$ 保证底数至少为 2、真数至少为 1。
 
-这个例子也可以用有界搜索构造；这里用它说明 Minimalization 的写法。
+这个例子也可以用有界搜索构造；这里用它说明 **Minimalization** 的写法。
 
 </details>
 
-### Equivalence with Turing Machines
+### Equivalence with **Turing Machines**
 
 **Theorem：$f:\mathbb N^k\to\mathbb N$ 是 $\mu$-Recursive，当且仅当 $f$ 可以由 TM 计算。**
 
-结合前面的 Diagonalization 结果：
+结合前面的 **Diagonalization** 结果：
 
 $$
 \text{Primitive Recursive}
@@ -1745,7 +1745,7 @@ $$
 
 按函数的构造过程归纳。
 
-1. **Basic Functions。** Zero Function 输出 0；Projection Function 保留指定输入；Successor Function 对输入加一。这些都能由 TM 完成。
+1. **Basic Functions。** **Zero Function** 输出 0；**Projection Function** 保留指定输入；**Successor Function** 对输入加一。这些都能由 **TM** 完成。
 2. **Composition。** 先依次计算各个 $h_i(\mathbf n)$ 并保存结果，再计算 $g(h_1(\mathbf n),\ldots,h_\ell(\mathbf n))$。
 3. **Primitive Recursion。** 先算初值，再执行有限次更新：
 
@@ -1756,16 +1756,16 @@ $$
    return v
    ```
 
-4. **Minimalization。** 从 0 开始逐个计算 $g(\mathbf n,m)$，在第一次得到 1 时输出 $m$。每次子计算都停机，Minimalizable 条件保证最终能找到这样的 $m$。
+4. **Minimalization。** 从 0 开始逐个计算 $g(\mathbf n,m)$，在第一次得到 1 时输出 $m$。每次子计算都停机，**Minimalizable** 条件保证最终能找到这样的 $m$。
 
-因此每次构造都保留 TM 可计算性，所有 $\mu$-Recursive Functions 都能由 TM 计算。
+因此每次构造都保留 **TM** **Computability**，所有 **$\mu$-Recursive Functions** 都能由 **TM** 计算。
 
 </details>
 
 <details>
 <summary>展开证明：TM-Computable ⇒ μ-Recursive</summary>
 
-以一元函数 $f:\mathbb N\to\mathbb N$ 为例。设 $M=(K,\Sigma,\delta,s,\{h\})$ 计算 $f$，输入、输出均用二进制表示。把 TM 的有限运行编码为一个自然数，然后用数值函数检查和读取这个编码。
+以一元函数 $f:\mathbb N\to\mathbb N$ 为例。设 $M=(K,\Sigma,\delta,s,\{h\})$ 计算 $f$，输入、输出均用二进制表示。把 **TM** 的有限运行编码为一个自然数，然后用数值函数检查和读取这个编码。
 
 **1. 把 Configuration 编码成自然数。**
 
@@ -1782,7 +1782,7 @@ E:K\cup\Sigma\to\{0,1,\ldots,b-1\},
 \qquad E(0)=0,\quad E(1)=1.
 $$
 
-对于 Configuration
+对于 **Configuration**
 
 $$
 (q,a_1\cdots\underline{a_k}\cdots a_r),
@@ -1804,7 +1804,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261123190319994.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-把各个 Configuration 的编码串依次拼接，就得到一段运行的编码。每个 Configuration 以 $\triangleright$ 开头，可以用它划分相邻 Configuration；$E(\triangleright)\ne0$，因此最左端不会因整数编码而丢失。
+把各个 **Configuration** 的编码串依次拼接，就得到一段运行的编码。每个 **Configuration** 以 $\triangleright$ 开头，可以用它划分相邻 **Configuration**；$E(\triangleright)\ne0$，因此最左端不会因整数编码而丢失。
 
 记 $c$ 的 $b$ 进制长度为
 
@@ -1818,17 +1818,17 @@ $$
 \ell_b(c)=\sum_{j=0}^{c}[b^j\le c],
 $$
 
-所以 $\ell_b$ 是 Primitive Recursive。
+所以 $\ell_b$ 是 **Primitive Recursive**。
 
 **2. 检查一个数是否编码了合法运行。**
 
 定义谓词 $\operatorname{iscomp}(c,n)$，检查 $c$ 是否满足：
 
-- 每一段都是合法的 Configuration 编码；
-- 第一段是输入 $n$ 的初始 Configuration，即 $\triangleright\sqcup s w$，其中 $w$ 为 $n$ 的二进制表示；
-- 每对相邻 Configuration 都符合 $\delta$ 中的一条转移。
+- 每一段都是合法的 **Configuration** 编码；
+- 第一段是输入 $n$ 的初始 **Configuration**，即 $\triangleright\sqcup s w$，其中 $w$ 为 $n$ 的二进制表示；
+- 每对相邻 **Configuration** 都符合 $\delta$ 中的一条转移。
 
-固定 TM 的转移表有限，整个编码也只有 $\ell_b(c)$ 位。利用 `digit` 读取符号，再用比较、逻辑运算和 Bounded Quantifiers 检查上述条件，便得到 Primitive Recursive Predicate。
+固定 **TM** 的转移表有限，整个编码也只有 $\ell_b(c)$ 位。利用 `digit` 读取符号，再用比较、逻辑运算和 **Bounded Quantifiers** 检查上述条件，便得到 **Primitive Recursive Predicate**。
 
 最后一段从最右侧的 $\triangleright$ 开始。定义
 
@@ -1843,9 +1843,9 @@ $$
 =\operatorname{rem}\bigl(c,b^{\operatorname{lastpos}(c)}\bigr).
 $$
 
-位置从最低位的 1 开始数，最先找到的 $\triangleright$ 恰好属于最后一个 Configuration。条件 $i=\ell_b(c)$ 使这个辅助搜索对任意输入都有结果。
+位置从最低位的 1 开始数，最先找到的 $\triangleright$ 恰好属于最后一个 **Configuration**。条件 $i=\ell_b(c)$ 使这个辅助搜索对任意输入都有结果。
 
-再定义 $\operatorname{halted}(d)$：当 $d$ 是合法且状态为 $h$ 的 Configuration 编码时取 $1$，否则取 $0$。这同样只需读取和比较编码中的符号。
+再定义 $\operatorname{halted}(d)$：当 $d$ 是合法且状态为 $h$ 的 **Configuration** 编码时取 $1$，否则取 $0$。这同样只需读取和比较编码中的符号。
 
 **3. 搜索完整的停机运行。**
 
@@ -1855,11 +1855,11 @@ $$
 \land\operatorname{halted}(\operatorname{last}(c))].
 $$
 
-$M$ 计算函数 $f$，所以每个输入 $n$ 都有一段有限停机运行。它的编码就是上述搜索的一个见证，因此这里的 Minimalization 满足 Minimalizable 条件。
+$M$ 计算函数 $f$，所以每个输入 $n$ 都有一段有限停机运行。它的编码就是上述搜索的一个见证，因此这里的 **Minimalization** 满足 **Minimalizable** 条件。
 
 **4. 从停机 Configuration 读出输出。**
 
-停机 Configuration 的编码串为 $\triangleright\sqcup h w'$。去掉前 3 个符号：
+停机 **Configuration** 的编码串为 $\triangleright\sqcup h w'$。去掉前 3 个符号：
 
 $$
 \operatorname{output}(d)
@@ -1885,6 +1885,6 @@ f(n)=\operatorname{num}\bigl(
 }
 $$
 
-这些辅助函数均可由 Basic Functions、Composition、Primitive Recursion 和合法的 Minimalization 构造，所以 $f$ 是 $\mu$-Recursive。多元函数只需在初始 Configuration 中编码多个输入，其余步骤相同。
+这些辅助函数均可由 **Basic Functions**、**Composition**、**Primitive Recursion** 和合法的 **Minimalization** 构造，所以 $f$ 是 **$\mu$-Recursive**。多元函数只需在初始 **Configuration** 中编码多个输入，其余步骤相同。
 
 </details>
