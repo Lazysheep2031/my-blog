@@ -414,7 +414,7 @@ $$
 
 **TCP** 连接是 **Full-Duplex（全双工）、Point-to-Point（点到点）** 的：两个方向都可以传输数据，双方拥有独立的序号空间。**TCP** 不提供广播或组播连接。
 
-### **Sockets（套接字）** and Connections
+### **Sockets** and Connections
 
 **Socket** 是应用使用传输服务的通信端点。网络中的一个 **TCP** 端点由下列地址标识：
 
@@ -493,7 +493,7 @@ $$
 
 **TCP** 可能立即发送应用交来的数据，也可能先缓存、合并后发送。应用消息、**TCP** 报文段和一次读取之间没有固定的一一对应关系。
 
-### Segments, **Maximum Segment Size（最大报文段大小，MSS）**, and **Maximum Transmission Unit（最大传输单元，MTU）**
+### Segments, **Maximum Segment Size**, and **Maximum Transmission Unit**
 
 一个 **TCP** 报文段由以下部分组成：
 
@@ -1066,7 +1066,7 @@ $$
 
 </details>
 
-### **Four-Way Handshake（四次挥手）**
+### **Four-Way Handshake**
 
 **TCP** 的两个发送方向分别关闭。**FIN 表示本端发送完毕，ACK 表示对已收到内容的确认。**
 
