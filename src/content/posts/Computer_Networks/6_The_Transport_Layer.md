@@ -7,7 +7,7 @@ category: 笔记
 draft: false
 ---
 
-## The **Transport Layer（传输层）**
+## The **Transport Layer**
 
 **Transport Layer** 为不同主机上的应用进程提供端到端通信。网络层把分组送到目的主机，**Transport Layer** 再利用端口号把数据交给相应的应用。
 
@@ -26,7 +26,7 @@ IP 可能丢包、损坏、重复或打乱分组顺序。**Transport Layer** 可
 
 **Transmission Control Protocol（传输控制协议，TCP）** 提供可靠、按序的字节流，并进行 **Flow Control（流量控制）** 和 **Congestion Control（拥塞控制）**。**User Datagram Protocol（用户数据报协议，UDP）** 提供较轻量的数据报服务，保留应用对发送时机和恢复策略的控制。
 
-### Encapsulation and **Demultiplexing（分用）**
+### Encapsulation and **Demultiplexing**
 
 数据向下经过协议栈时，每层加入自己的控制信息；接收端按相反顺序解析。
 
@@ -137,7 +137,7 @@ $$
 
 把 IP 地址纳入校验，可以帮助发现数据报被送往错误主机、或被交给错误上层协议的情况。这也使 **Transport Layer** 校验依赖了部分网络层信息。
 
-#### **One's Complement Arithmetic（反码加法）**
+#### **One's Complement Arithmetic**
 
 计算单位是 **16 bit，即 2 B**。**One's Complement Arithmetic** 的特点是：**最高位溢出的进位要加回最低位**。
 
@@ -275,7 +275,7 @@ $$
 
 </details>
 
-## **RTP** and **Real-time Transport Control Protocol（实时传输控制协议，RTCP）**
+## **RTP** and **Real-time Transport Control Protocol**
 
 ### Real-Time Transport
 
@@ -882,7 +882,7 @@ $$
 
 #### Example: Sequence Space and Window Size
 
-**复习：若链路层序号字段为 3 bit，Go-Back-N（回退 N 帧，GBN） 和 Selective Repeat（选择重传，SR） 的窗口最多可以多大？**
+**若链路层序号字段为 3 bit，Go-Back-N（回退 N 帧，GBN） 和 Selective Repeat（选择重传，SR） 的窗口最多可以多大？**
 
 <details>
 <summary>展开解答</summary>
@@ -1213,7 +1213,7 @@ $$
 
 </details>
 
-## **TCP** **Sliding Window（滑动窗口）**
+## **TCP** **Sliding Window**
 
 ### Dynamic **Receive Window**
 

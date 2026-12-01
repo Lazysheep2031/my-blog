@@ -7,7 +7,7 @@ category: 笔记
 draft: false
 ---
 
-## **Turing Machines（图灵机，TM）**
+## **Turing Machines**
 
 ### From Finite Memory to an Unbounded Tape
 
@@ -1184,7 +1184,7 @@ $$
 
 </details>
 
-### **Grammatically Computable Functions（文法可计算函数）**
+### **Grammatically Computable Functions**
 
 **Grammar** 也可以描述函数计算。给定 $G=(V,\Sigma,R,S)$ 与函数 $f:\Sigma^*\to\Sigma^*$，若对任意 $w,v\in\Sigma^*$ 都有
 
@@ -1218,7 +1218,7 @@ $$
 
 从几个简单函数出发，逐步加入 **Composition（复合）**、递归和搜索，可以得到与 **TM** 相同的计算能力。
 
-### **Basic Functions（初始函数）**
+### **Basic Functions`**
 
 **Basic Functions** 包括三类：
 
@@ -1237,7 +1237,7 @@ $$
 
 当 $k=0$ 时，函数没有输入，表示一个常量。
 
-### **Composition** and **Primitive Recursion（原始递归）**
+### **Composition** and **Primitive Recursion**
 
 **Composition**：设 $g$ 是 $k$ 元函数，$h_1,\ldots,h_k$ 都是 $\ell$ 元函数，则
 
@@ -1376,7 +1376,7 @@ $$
 
 </details>
 
-### **Primitive Recursive Predicates（原始递归谓词）**
+### **Primitive Recursive Predicates**
 
 **Primitive Recursive Predicate** 是只取 $0,1$ 的 **Primitive Recursive Function**：$1$ 表示真，$0$ 表示假。
 
@@ -1657,7 +1657,7 @@ $$
 
 </details>
 
-### **Minimalization（极小化）**
+### **Minimalization**
 
 **Minimalization** 为函数加入逐个搜索自然数的能力。对 $(k+1)$ 元函数 $g$，定义
 
