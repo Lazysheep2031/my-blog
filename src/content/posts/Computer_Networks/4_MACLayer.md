@@ -9,7 +9,7 @@ draft: false
 ---
 
 
-## The Key Issue
+## Sharing a Broadcast Channel
 
 **Medium Access Control（介质访问控制子层，MAC）** 属于数据链路层，处理的问题是：
 
@@ -35,9 +35,9 @@ CSMA：发送前侦听；CSMA/CD：发送时检测冲突
 二层互联：地址学习、生成树与 VLAN
 ```
 
-## The Channel Allocation Problem
+### The Channel Allocation Problem
 
-### **Static Channel Allocation（静态信道分配）**
+#### **Static Channel Allocation（静态信道分配）**
 
 **Static Channel Allocation** 预先为用户划出固定份额。以 **Frequency-Division Multiple Access（频分多址，FDMA）** 为例，若共有 $N$ 个用户，总容量为 $C$，则每个用户固定获得 $C/N$。
 
@@ -47,9 +47,9 @@ CSMA：发送前侦听；CSMA/CD：发送时检测冲突
 
 **Dynamic Channel Allocation（动态信道分配）** 通过 **Statistical Multiplexing（统计复用）**，按实际需求共享资源。但按需共享还需要解决多个站点同时请求访问时的协调问题。
 
-### Preliminary Queueing Theory
+#### Preliminary Queueing Theory
 
-#### Arrival and Service Processes
+##### Arrival and Service Processes
 
 把信道看成一个服务台，把等待发送的帧看成顾客。排队来自两种随机性：**顾客何时到达**，以及 **每个顾客需要服务多久**。即使平均需求低于平均处理能力，短时间的集中到达或较长服务仍会产生排队。
 
@@ -88,7 +88,7 @@ $$
 
 这里 $A,B$ 是累积分布函数，$a,b$ 是相应概率密度。
 
-#### Queueing Models
+##### Queueing Models
 
 排队系统用 **$A/B/m$** 表示：前两项分别描述到达间隔、服务时间的分布，$m$ 表示服务台数量。
 
@@ -105,7 +105,7 @@ $$
 
 </details>
 
-#### Utilization and Little’s Result
+##### Utilization and Little’s Result
 
 **利用率（Utilization）** 表示服务能力的平均占用比例。单服务台时：
 
@@ -140,7 +140,7 @@ $$
 
 队列过长可能导致丢包，增大缓冲区又有成本。
 
-#### Poisson Arrivals
+##### Poisson Arrivals
 
 泊松分布描述一个时间区间内的到达数量。设 $A_t$ 表示长度为 $t$ 的区间内到达的帧数，则：
 
@@ -239,7 +239,7 @@ $$
 
 </details>
 
-#### The M/M/1 Queue
+##### The M/M/1 Queue
 
 设 $P_k(t)$ 表示时刻 $t$ 系统内恰有 $k$ 帧的概率；稳态下记作 $p_k$。
 
@@ -353,7 +353,7 @@ $$
 
 </details>
 
-### The Performance of Static **Frequency-Division Multiplexing（频分复用，FDM）**
+#### The Performance of Static **Frequency-Division Multiplexing（频分复用，FDM）**
 
 设总 **Channel Capacity（信道容量）** 为 $C$ bit/s，帧的总到达率为 $\lambda$ 帧/s，平均帧长为 $1/\mu$ bit。
 
@@ -432,7 +432,7 @@ $$
 
 </details>
 
-### Key Assumptions of **Dynamic Channel Allocation**
+#### Key Assumptions of **Dynamic Channel Allocation**
 
 研究动态分配之前，需要说明模型的边界。
 
@@ -444,11 +444,13 @@ $$
 
 ## Multiple Access Protocols
 
-### ALOHA
+### Random Access with ALOHA and CSMA
+
+#### ALOHA
 
 **Pure ALOHA（纯 ALOHA）** 与 **Slotted ALOHA（时隙 ALOHA）**，区别在于能否任意时刻开始发送。
 
-#### Frame Time, Offered Load, and Throughput
+##### Frame Time, Offered Load, and Throughput
 
 以下分析假设 **固定帧长**。用 $T_f$ 表示发送一帧所需的时间，区别于前面排队论的平均总时间 $T$：
 
@@ -475,7 +477,7 @@ $$
 
 在忽略额外开销、所有帧等长的模型中，实际成功帧率为 $S/T_f$，相应帧比特吞吐量为 $SR$。
 
-#### **Pure ALOHA**
+##### **Pure ALOHA**
 
 **规则：有数据就发送，不预先侦听，也不等待时隙；失败后随机等待，再重传。**
 
@@ -542,7 +544,7 @@ $$
 
 吞吐量随负载先上升后下降：尝试太少会闲置信道；尝试过多又会增加碰撞与重传。当 $G\to\infty$ 时，$Ge^{-2G}\to0$。
 
-#### **Slotted ALOHA**
+##### **Slotted ALOHA**
 
 **Slotted ALOHA** 把时间划成长度为 $T_f$ 的时隙，只允许在时隙起点发送，要求站点同步。
 
@@ -605,7 +607,7 @@ $$
 
 **例子：** $G=1$ 时，约 36.8% 的时隙空闲、36.8% 成功、26.4% 冲突；但单次尝试碰撞的概率约为 63.2%。碰撞时隙包含多次失败尝试。
 
-#### Expected Number of Transmissions
+##### Expected Number of Transmissions
 
 研究成功交付一帧所需的发送尝试次数。设每次尝试独立，成功概率保持为：
 
@@ -681,7 +683,7 @@ $$
 
 </details>
 
-#### Pure vs. **Slotted ALOHA**
+##### Pure vs. **Slotted ALOHA**
 
 | 比较项 | **Pure ALOHA** | **Slotted ALOHA** |
 | --- | --- | --- |
@@ -693,13 +695,13 @@ $$
 | 吞吐量 | $Ge^{-2G}$ | $Ge^{-G}$ |
 | 最优 $G$ 与最大吞吐量 | $G=1/2$，$1/(2e)$ | $G=1$，$1/e$ |
 
-### **Carrier Sense Multiple Access（载波侦听多路访问，CSMA）** Protocols
+#### **Carrier Sense Multiple Access（载波侦听多路访问，CSMA）** Protocols
 
 **CSMA**：发送前先判断信道是否正在被使用，再根据侦听结果行动。ALOHA 缺少这一信息，因此容易干扰已经开始的传输。
 
 **Carrier Sense（载波侦听）** 仍不能保证无冲突：**信号到达其他站点需要时间**；多个站点也可能同时等待一帧结束，在同一时刻抢占刚空闲的信道。
 
-#### 1-persistent **CSMA**
+##### 1-persistent **CSMA**
 
 **空闲立即发，忙碌持续听。**
 
@@ -707,7 +709,7 @@ $$
 
 “1”表示空闲条件下的发送概率，不表示成功概率。优点是空闲时不额外等待；缺点是多个站点等待同一帧结束时，容易集中发送并碰撞。
 
-#### Nonpersistent **CSMA**
+##### Nonpersistent **CSMA**
 
 **空闲立即发，忙碌则随机等待后重新侦听。**
 
@@ -715,7 +717,7 @@ $$
 
 **随机等待后必须重新侦听。** 等待到期并不自动获得发送许可。
 
-#### p-persistent **CSMA**
+##### p-persistent **CSMA**
 
 适用于 **时隙信道**。检测到空闲时：
 
@@ -745,7 +747,7 @@ $$
 
 </details>
 
-#### Performance Comparison
+##### Performance Comparison
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261026152703.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
@@ -755,7 +757,7 @@ $$
 
 **对照侦听后的动作：** 忙时持续听是 1-坚持型；忙时随机等待是非坚持型；空闲时仍按概率选择发送是 $p$-坚持型。
 
-#### **CSMA with Collision Detection（带冲突检测的 CSMA，CSMA/CD）**
+##### **CSMA with Collision Detection（带冲突检测的 CSMA，CSMA/CD）**
 
 **CSMA/CD** 在发送期间监测信道，一旦发现冲突，提前中止已无法正常完成的传输，避免继续浪费整帧发送时间。它是经典共享介质以太网的基础。
 
@@ -855,13 +857,15 @@ $$
 
 </details>
 
-### **Collision-Free Protocols（无冲突协议）**
+### Collision-Free and Limited-Contention Access
+
+#### **Collision-Free Protocols（无冲突协议）**
 
 **CSMA/CD** 能减少碰撞造成的浪费，但竞争阶段仍有冲突，发送等待时间也会变化。 **Propagation Delay** 较长、帧较短时，竞争开销尤其明显；实时业务也不希望遇到难以预测的等待。
 
 **Collision-Free Protocol** 通过事先协调发送权，避免正常竞争过程中的碰撞。
 
-#### A **Bit-Map Protocol（位图协议）**
+##### A **Bit-Map Protocol（位图协议）**
 
 **Bit-Map Protocol** 也称预约协议：**先逐站预约，再按编号发送。**
 
@@ -901,7 +905,7 @@ $$
 
 </details>
 
-#### **Token Passing（令牌传递）**
+##### **Token Passing（令牌传递）**
 
 **Token Passing** 用一个小控制消息表示发送许可。令牌按预先规定的顺序传递：持有者有帧就先发一帧，再交给下一站；没有帧就直接传递。
 
@@ -913,7 +917,7 @@ $$
 
 **Token Passing** 避免随机碰撞，但仍有传递开销与等待轮转的时间。
 
-#### **Binary Countdown（二进制倒计数）**
+##### **Binary Countdown（二进制倒计数）**
 
 **Binary Countdown** 通过地址逐位仲裁，减少逐站预约的开销。
 
@@ -958,7 +962,7 @@ $$
 
 </details>
 
-### **Limited-Contention Protocols（有限竞争协议）**
+#### **Limited-Contention Protocols（有限竞争协议）**
 
 **Limited-Contention Protocol** 希望兼顾两个指标：低负载时的访问时延，以及高负载时的信道效率。
 
@@ -966,7 +970,7 @@ $$
 
 **设计思路：低负载时允许大组竞争，高负载时缩小每次允许竞争的组。**
 
-#### Optimal Transmission Probability
+##### Optimal Transmission Probability
 
 设当前有 $k$ 个准备发送的站点，每个站点独立地以概率 $p$ 尝试发送。恰好一个站点发送才成功：
 
@@ -1021,13 +1025,13 @@ $$
 
 这里的 $1/e$ 是 **一个竞争槽中恰好一个发送者获胜的概率极限**。
 
-#### Grouping Stations
+##### Grouping Stations
 
 将站点分组：某个槽只允许指定组的成员竞争。组可以重叠，并不要求互不相交。
 
 极端情况下，每组只有一个站点，就不会发生组内碰撞，但轮询空组的开销可能很大；所有站点都在同一组，则回到大范围随机竞争。协议需要按负载在这两端之间调整。
 
-#### The **Adaptive Tree Walk Protocol（自适应树遍历协议）**
+##### The **Adaptive Tree Walk Protocol（自适应树遍历协议）**
 
 **Adaptive Tree Walk Protocol** 用二叉树组织竞争集合：叶子代表实际站点，内部节点代表其子树包含的一组站点。树是逻辑分组结构，不要求物理网络真的连接成二叉树。
 
@@ -1073,7 +1077,7 @@ $$
 
 </details>
 
-#### Choosing the Starting Level
+##### Choosing the Starting Level
 
 高负载时，从根开始往往连续碰撞，因此可以从更深层的小组开始搜索。
 
@@ -1233,7 +1237,7 @@ RTS/CTS **不能彻底消除碰撞**。例如两个隐藏站点同时向同一�
 
 ## Ethernet
 
-### Ethernet (IEEE 802.3)
+### Ethernet Services and Frame Format
 
 **以太网（Ethernet）** 同时规定数据链路层的帧格式、介质访问规则，以及物理层的传输方式。
 
@@ -1259,7 +1263,7 @@ RTS/CTS **不能彻底消除碰撞**。例如两个隐藏站点同时向同一�
 
 **CSMA/CD** 中的重传针对发送期间检测到的碰撞。即使发送方没有检测到碰撞，也不能据此保证接收方一定正确收到数据。
 
-### Ethernet Frame Structure
+#### Ethernet Frame Structure
 
 **Ethernet II（DIX）** 使用 Type 字段，早期 **IEEE 802.3** 格式在同一位置使用 Length 字段。
 
@@ -1273,7 +1277,7 @@ RTS/CTS **不能彻底消除碰撞**。例如两个隐藏站点同时向同一�
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261104201112.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### **Preamble（前导码）** and Start of Frame Delimiter
+##### **Preamble（前导码）** and Start of Frame Delimiter
 
 **Preamble** 用有规律的交替比特帮助接收端同步； **Start Frame Delimiter（帧开始定界符，SFD）** 标明其后进入 **MAC** 帧。
 
@@ -1287,7 +1291,7 @@ $$
 
 接收端先利用这些跳变调整采样节奏，再读取后面的地址和数据。
 
-#### Destination and Source Addresses
+##### Destination and Source Addresses
 
 目的地址和源地址都是 **6 字节，即 48 bit 的 MAC 地址**。常用六组十六进制数表示，例如 `02:11:22:33:44:55`。
 
@@ -1303,7 +1307,7 @@ FF:FF:FF:FF:FF:FF
 
 厂商分配方式为：前 3 字节是 IEEE 分配的 **Organizationally Unique Identifier（组织唯一标识符，OUI）**，后 3 字节由厂商分配给接口，形成完整地址。
 
-#### Type or Length
+##### Type or Length
 
 **Type 字段把帧内的数据交给相应的上层协议处理。** 它识别 IPv4、ARP、IPv6 等协议，不区分某个应用程序的端口。
 
@@ -1326,7 +1330,7 @@ $$
 
 1501–1535 不属于这两类正常取值。
 
-#### Data and Padding
+##### Data and Padding
 
 基本以太网格式中，**数据与填充合计为 46–1500 字节**。数据可以承载 IP 分组，也可以承载 ARP 等消息。
 
@@ -1356,13 +1360,13 @@ $$
 
 **填充不增加上层真正要传递的信息，只用于满足链路层的最小长度。**
 
-#### **Frame Check Sequence**
+##### **Frame Check Sequence**
 
 帧尾的 **FCS** 长 4 字节，采用 32 位 **CRC**。它用于检验地址、类型／长度、数据与填充等 **MAC** 帧内容是否在传输中出错。
 
 接收端发现 **CRC** 错误便丢弃该帧； **CRC** 本身不负责修复错误，也不等同于收到帧后的确认。
 
-#### Example: Reading an Ethernet Frame
+##### Example: Reading an Ethernet Frame
 
 **按帧格式练习：** 从目的地址开始，一帧的开头如下。上层数据有 28 字节，没有 **VLAN** 标签。
 
@@ -1402,7 +1406,9 @@ $$
 
 </details>
 
-### Minimum Frame Size and Round-Trip Time
+### Collision Handling and Shared Ethernet Performance
+
+#### Minimum Frame Size and Round-Trip Time
 
 前面 **CSMA/CD** 已经得到：最远端 B 可能在 A 的首个信号到达前一瞬间才开始发送，A 最晚要接近 $2\tau$ 才能发现碰撞。
 
@@ -1418,7 +1424,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261104201249.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### Estimating the 50 μs Budget
+##### Estimating the 50 μs Budget
 
 以经典 10 Mbps 网络为例：最远路径 2500 m，经过 4 个中继器，电缆内传播速度约为 $2\times10^8$ m/s。
 
@@ -1465,7 +1471,7 @@ $$
 
 </details>
 
-### **CSMA/CD** with **Binary Exponential Backoff（二进制指数退避）**
+#### **CSMA/CD** with **Binary Exponential Backoff（二进制指数退避）**
 
 经典以太网采用 **1-坚持型 CSMA/CD**：有帧时先侦听，信道空闲便发送，发送期间检测冲突；发生碰撞后发出短阻塞信号、中止当前帧，并随机退避后重试。
 
@@ -1545,11 +1551,11 @@ $$
 
 </details>
 
-### Ethernet Performance
+#### Ethernet Performance
 
 下面按简化模型分析 **经典共享介质以太网**：始终有 $k$ 个站点准备发送，每个站点在一个竞争槽中独立地以固定概率 $p$ 尝试。
 
-#### Acquisition Probability
+##### Acquisition Probability
 
 一个竞争槽中恰好一个站点发送，才能成功取得信道：
 
@@ -1572,7 +1578,7 @@ $$
 
 **$A$ 表示竞争成功的概率。取得信道后，还可以继续发送整个数据帧，因此它与信道效率属于不同指标。**
 
-#### Mean Contention Time
+##### Mean Contention Time
 
 设 $J$ 是直到成功取得信道所用的竞争槽数，包含最后的成功槽。假设各槽成功概率均为 $A$：
 
@@ -1619,7 +1625,7 @@ $$
 \boxed{w\approx2e\tau\approx5.44\tau}.
 $$
 
-#### Channel Efficiency
+##### Channel Efficiency
 
 设发送一帧平均需要 $P$ 秒。按“平均竞争时间＋成功帧发送时间”的计算模型：
 
@@ -1672,7 +1678,7 @@ $$
 
 </details>
 
-### Switched Ethernet
+### Switched Ethernet and Link Speeds
 
 集线器只是把几段线路接成一个共享介质，增加端口并不会使它们各自获得一份独立的总容量。交换机内部有高速 **Backplane（背板）** 或交换结构，将不同输入与输出连接起来。
 
@@ -1690,11 +1696,11 @@ $$
 
 交换也有排队：两个输入端口同时要发往同一个输出端口时，需要按顺序发送；缓冲区满了仍可能丢帧。 **Full-Duplex** 消除共享介质碰撞，不会消除输出端口的容量限制。
 
-### Ethernet Technologies
+#### Ethernet Technologies
 
 以 `1000BASE-T` 为例：`1000` 表示 1000 Mbps，`BASE` 表示 **Baseband Transmission（基带传输）**，`T` 表示 **Twisted Pair（双绞线）**。其他后缀区分光纤、距离范围和具体物理层方案。
 
-#### Fast Ethernet
+##### Fast Ethernet
 
 **快速以太网** 的速率为 100 Mbps，可以使用 Hub 或 Switch。保留 64 字节最小 **MAC** 帧长时，发送时间缩短为：
 
@@ -1715,7 +1721,7 @@ $$
 
 </details>
 
-#### Gigabit Ethernet
+##### Gigabit Ethernet
 
 **千兆以太网** 的速率为 1 Gbps，各条物理连接为点到点链路。
 
@@ -1749,7 +1755,7 @@ $$
 
 </details>
 
-#### 10-Gigabit Ethernet
+##### 10-Gigabit Ethernet
 
 **万兆以太网只支持Full-Duplex，CSMA/CD 不再属于其工作机制。** 设计重点转向高速物理层传输，继续沿用以太网帧和寻址方式。
 
@@ -1768,7 +1774,7 @@ $$
 
 </details>
 
-## Wireless LANS (802.11 WiFi)
+## Wireless LANs (IEEE 802.11)
 
 ### The 802.11 Architecture and Protocol Stack
 
@@ -1796,9 +1802,9 @@ MAC：协调发送、组织帧、处理确认与重传
 
 **LLC** 用于隐藏不同 802 网络的差别； **MAC** 负责介质访问。不同物理层可以在下方采用不同的调制、编码和速率。
 
-### The 802.11 Physical Layer
+#### The 802.11 Physical Layer
 
-#### 802.11b
+##### 802.11b
 
 802.11b 工作在 2.4 GHz，支持 **1、2、5.5、11 Mbps**。
 
@@ -1810,7 +1816,7 @@ MAC：协调发送、组织帧、处理确认与重传
 
 前两种方式的 **Chip Rate（码片率）** 均为 11 Mchip/s。例如 2 Mbps 下，每组承载 2 bit，所以每秒需要 $10^6$ 组，每组 11 个 **Chip**。
 
-#### 802.11a
+##### 802.11a
 
 802.11a 工作在 5 GHz，使用 **Orthogonal Frequency-Division Multiplexing（正交频分复用，OFDM）**，支持 **6–54 Mbps**。
 
@@ -1851,7 +1857,7 @@ $$
 
 </details>
 
-#### 802.11g and 802.11n
+##### 802.11g and 802.11n
 
 **802.11g** 将 802.11a 的 **OFDM** 方法用于 2.4 GHz，与 802.11b 共存，提供同样的 6–54 Mbps 速率范围。
 
@@ -1966,9 +1972,9 @@ $$
 
 RTS/CTS 自身仍可能碰撞。它通过短控制帧协调长数据帧的发送，降低某些冲突的浪费，同时也带来额外握手开销。
 
-### Improving Performance
+#### Improving Performance
 
-#### Reliability and Fragmentation
+##### Reliability and Fragmentation
 
 无线信道条件较差时，可以 **降低传输速率**，换取更稳健的接收；也可以把较长帧拆成多个 **分片（Fragment）**。
 
@@ -2003,7 +2009,7 @@ $$
 
 </details>
 
-#### Power Management
+##### Power Management
 
 **AP** 周期性发送 **Beacon（信标帧）**，宣布网络标识、时间、能力与相关状态。教材给出的典型例子是约每 100 ms 一次。
 
@@ -2011,7 +2017,7 @@ $$
 
 **AP 暂存数据＋站点定期醒来检查**，可以减少接收电路持续开启的时间。帧中的电源管理位帮助双方维持一致状态。
 
-#### **Quality of Service（服务质量，QoS）** and Interframe Spacing
+##### **Quality of Service（服务质量，QoS）** and Interframe Spacing
 
 信道刚变为空闲时，不同种类的帧不必等待同样长的时间。**等待间隔较短的帧先得到发送机会**，可以保护当前交换，也可以区分业务优先级。
 
@@ -2035,11 +2041,13 @@ $$
 
 EIFS 是本地等待时间；它给可能仍在进行的确认留下机会，不表示发送一帧“错误报告”。
 
-### The 802.11 Frame Structure
+### Wi-Fi Frames and Services
+
+#### The 802.11 Frame Structure
 
 802.11 将无线帧分为三类：**数据帧、控制帧、管理帧**。Figure 4-29 先展示普通数据帧。
 
-#### Data Frame Fields
+##### Data Frame Fields
 
 | 字段 | 字节数 | 作用 |
 | --- | --- | --- |
@@ -2056,7 +2064,7 @@ EIFS 是本地等待时间；它给可能仍在进行的确认留下机会，不
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261104202023.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### Frame Control
+##### Frame Control
 
 Frame Control 共 16 bit，先用 **2 bit 版本、2 bit 类型、4 bit 子类型** 描述帧类别，再用 8 个单比特标志描述控制信息。
 
@@ -2070,7 +2078,7 @@ Frame Control 共 16 bit，先用 **2 bit 版本、2 bit 类型、4 bit 子类�
 
 **Protected Frame / Order。** 前者表示帧受到安全保护；
 
-#### Address Fields and the Distribution System
+##### Address Fields and the Distribution System
 
 无线帧经过 **AP** 转发时，**这一跳的发送者与整次通信的原始发送者可能不同**，因此只放一对源、目的地址往往不够。
 
@@ -2112,7 +2120,7 @@ Address 3 = H
 
 </details>
 
-#### Duration and Sequence Control
+##### Duration and Sequence Control
 
 Duration 反映后续交换所需的信道占用时间，旁站用它设置 **NAV**；数据帧和相应控制帧都可能携带这类时间信息。
 
@@ -2124,7 +2132,7 @@ $$
 
 同一帧拆出的各片用分片号区分，帧序号用于识别所属帧，并与 Retry 等信息共同处理重传和重复接收。
 
-#### Control and Management Frames
+##### Control and Management Frames
 
 **控制帧** 协调一次传输，例如 RTS、CTS、ACK。它们较短，按用途包含一个或两个地址，没有普通数据帧中的 Data 与 Sequence Control 字段。
 
@@ -2132,7 +2140,7 @@ $$
 
 **收到 CTS 只表示允许开始发送；收到数据之后的 ACK 才用于确认这次数据交换。**
 
-### Services
+#### Services
 
 802.11 除了发送数据，还要管理站点加入网络、移动和安全。
 
@@ -2152,7 +2160,7 @@ $$
 
 **AP** 将帧送往自己的无线小区，或通过分布系统继续转发；与以太网互通时，还需要把相应链路层封装转换为对方网络的格式。
 
-### Cellular Network vs. Wireless **LAN**
+#### Cellular Network vs. Wireless **LAN**
 
 蜂窝网络的典型集中调度与传统 Wi-Fi 的分布式竞争作比较：前者由基站分配时频资源，后者主要由各站点通过 **CSMA/CA** 争取发送机会。
 
@@ -2160,7 +2168,9 @@ $$
 
 ## Data Link Layer Switching
 
-### Uses of Bridges
+### Bridging, Switching, and Loop Prevention
+
+#### Uses of Bridges
 
 **网桥（Bridge）** 工作在数据链路层，根据 **MAC** 地址决定帧是否需要转发，以及从哪个端口转发。以太网中的交换机可以看作多端口网桥。
 
@@ -2170,9 +2180,9 @@ $$
 
 网桥的基本转发不依赖帧内承载的是 IPv4、IPv6 还是其他网络层协议，因此能为不同上层协议提供相同的二层转发服务。
 
-### Learning Bridge
+#### Learning Bridge
 
-#### Collision Domains
+##### Collision Domains
 
 **Collision Domain** 描述可能在共享介质上相互碰撞的范围。集线器连接的多个站点仍处在一个 **Collision Domain**；网桥或交换机将不同端口隔开。
 
@@ -2199,7 +2209,7 @@ B1 与 B2 之间的同一条链路只数一次。H1 是集线器，B2 的端口 
 
 </details>
 
-#### **Backward Learning（逆向学习）**
+##### **Backward Learning（逆向学习）**
 
 网桥需要维护一张转发表，记录：
 
@@ -2215,7 +2225,7 @@ MAC 地址 → 可到达该地址的端口、最近学习时间
 
 网桥接口以 **Promiscuous Mode（混杂模式）** 接收所在链路上的帧，不能像普通终端那样，仅保留目的地址等于自身的帧，否则无法替其他站点转发。
 
-#### Forwarding, Filtering, and Flooding
+##### Forwarding, Filtering, and Flooding
 
 每收到一帧，先学习源地址，再检查目的地址：
 
@@ -2229,7 +2239,7 @@ MAC 地址 → 可到达该地址的端口、最近学习时间
 
 “同端口则过滤”有实际意义：如果发送者与接收者本来就在同一共享网段，接收者已经能够在该段收到原帧，再转发到其他网段没有必要。
 
-#### Example
+##### Example
 
 **Learning from C to F**
 
@@ -2272,7 +2282,7 @@ E、F 都接在 H1 上。H1 已把 E 的帧送给 F，同时也送到 B2 的端�
 
 </details>
 
-#### Aging and Topology Changes
+##### Aging and Topology Changes
 
 主机可能关机、移动或换端口，因此学习结果不能永久保留。每次从某源地址收到帧，更新其端口与时间；定期删除长时间没有刷新的表项，称为 **老化（Aging）**。
 
@@ -2280,7 +2290,7 @@ E、F 都接在 H1 上。H1 已把 E 的帧送给 F，同时也送到 B2 的端�
 
 表项老化后，下一次发往该地址的帧可能重新泛洪；当该站点再次发送，网桥便重新学到位置。
 
-### Protocol Processing at a Bridge
+#### Protocol Processing at a Bridge
 
 从协议栈看，帧经过网桥的路径为：
 
@@ -2298,9 +2308,9 @@ E、F 都接在 H1 上。H1 已把 E 的帧送给 F，同时也送到 B2 的端�
 
 **Cut-through Switching（直通转发）**：收到目的地址并能确定输出端口后，可以在整帧尚未收齐时开始转发，减少等待完整帧的延迟。完整帧的校验值位于末尾， **Cut-through Switching** 因此无法总在开始转发前完成整帧 **CRC** 检查。
 
-### **Spanning Tree（生成树）** Bridges
+#### **Spanning Tree（生成树）** Bridges
 
-#### Why Loops Are a Problem
+##### Why Loops Are a Problem
 
 两台交换机之间增加冗余线路，可以在一条线路失效时保持连通，但也会形成二层回路。
 
@@ -2316,7 +2326,7 @@ E、F 都接在 H1 上。H1 已把 E 的帧送给 F，同时也送到 B2 的端�
 
 **只规定“不要从入端口原路发回”仍不能消除回路。** 副本可以沿另一条路径绕回来。
 
-#### **Spanning Tree**
+##### **Spanning Tree**
 
 **Spanning Tree** 从物理连接中选出一组用于转发的边，使所有交换机仍然连通，同时没有环路。
 
@@ -2326,7 +2336,7 @@ E、F 都接在 H1 上。H1 已把 E 的帧送给 F，同时也送到 B2 的端�
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261104202405.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### **Spanning Tree** Algorithm
+##### **Spanning Tree** Algorithm
 
 用一个分布式算法说明 **Spanning Tree** 怎样形成。每台交换机维护三项信息：
 
@@ -2348,7 +2358,7 @@ $$
 
 确定到根的路径后，将未入树的冗余连接置为不转发状态。算法还会持续运行，通过信息超时和新配置适应故障与拓扑改变。
 
-#### **Spanning Tree** Example
+##### **Spanning Tree** Example
 
 使用 A、B、C、D、E、F 六台交换机，约定：
 
@@ -2406,7 +2416,7 @@ A
 
 **Spanning Tree** 形成后并不停止维护。课件举例：若 A 失效，相关信息超时，剩余交换机会重新选择；在该例的剩余连通网络中，B 将成为新的最小根。
 
-#### Forwarding on the **Spanning Tree**
+##### Forwarding on the **Spanning Tree**
 
 **Spanning Tree** 只限定 **哪些端口可以参与转发**。在这些端口上，交换机继续执行原来的源地址学习、已知单播转发与未知目的泛洪。
 
@@ -2436,7 +2446,7 @@ F → B → C → D
 
 </details>
 
-### Repeaters, Hubs, Bridges, Switches, Routers, and Gateways
+#### Repeaters, Hubs, Bridges, Switches, Routers, and Gateways
 
 **区分设备时，先看它在哪一层作决定，以及它读取哪一层的信息。**
 
@@ -2458,7 +2468,7 @@ F → B → C → D
 
 **网关** 在本节设备分类中指传输层或应用层的转换设备。日常配置中的“默认网关”通常指本地网络的下一跳路由器。
 
-### Virtual LANs
+### Virtual LANs and IEEE 802.1Q
 
 #### Logical Grouping
 
@@ -2532,9 +2542,9 @@ VLAN 20 主机 ─┘                       └─ VLAN 20 主机
 
 **VLAN ID 标识二层归属，IP 地址用于网络层寻址。** 二者在配置中常配合使用，但承担不同功能。
 
-### The 802.1Q Frame Format
+#### The 802.1Q Frame Format
 
-#### Adding and Removing Tags
+##### Adding and Removing Tags
 
 交换机间需要传递 **VLAN** 归属，因此 IEEE 802.1Q 在以太网帧中加入 **4 字节 VLAN 标签**，位置在源 **MAC** 地址之后、原来的 Type/Length 之前。
 
@@ -2559,7 +2569,7 @@ VLAN 20 主机 ─┘                       └─ VLAN 20 主机
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261104202727.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### Tag Fields
+##### Tag Fields
 
 **VLAN** Tag 由两个 2 字节字段组成：
 
@@ -2576,7 +2586,7 @@ VLAN 20 主机 ─┘                       └─ VLAN 20 主机
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261104202742.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### Frame Length with a **VLAN** Tag
+##### Frame Length with a **VLAN** Tag
 
 增加 4 字节标签后，基本最大 **MAC** 帧长变为：
 
@@ -2611,7 +2621,7 @@ $$
 
 </details>
 
-#### Example
+##### Example
 
 **Reading a Tagged Frame**
 

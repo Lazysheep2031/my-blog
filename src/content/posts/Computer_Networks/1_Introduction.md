@@ -7,9 +7,11 @@ category: 笔记
 draft: false
 ---
 
-## Uses of Computer Networks
+## Network Applications and Technologies
 
-### What Is a Computer Network?
+### Uses of Computer Networks
+
+#### What Is a Computer Network?
 
 **计算机网络（Computer Network）** 是相互连接、能够交换信息的自主计算设备的集合。
 
@@ -27,7 +29,7 @@ draft: false
 | 娱乐 | 基于 IP 的网络电视（IPTV）、音视频流媒体、多人游戏、共享虚拟世界 |
 | 物联网 | 环境监测、智能家居、联网传感器、停车管理 |
 
-### Client–Server and Peer-to-Peer Communication
+#### Client–Server and Peer-to-Peer Communication
 
 **客户端—服务器模型（Client–Server，C/S）** ：客户端主动请求信息或服务，服务器接收请求、处理后返回结果。
 
@@ -48,9 +50,9 @@ draft: false
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260914152245.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-## Types of Computer Networks
+### Types of Computer Networks
 
-### Network Roles
+#### Network Roles
 
 | 类型 | 主要职责 | 典型场景 |
 | --- | --- | --- |
@@ -61,7 +63,7 @@ draft: false
 
 一次访问可能依次经过“接入网络 → **Transit Network** → 内容提供商网络”，也可能通过直接互联省去部分中转环节。
 
-### Broadband Access and Network Value
+#### Broadband Access and Network Value
 
 **Metcalfe's Law（梅特卡夫定律）** 用网络规模解释网络价值：用户越多，潜在的交流与资源连接越多。教材将它明确表述为一种假说，即网络价值大致与用户数的平方成正比：
 
@@ -71,7 +73,7 @@ $$
 
 一个直观解释是，$n$ 个用户之间可能形成 $n(n-1)/2$ 对联系。
 
-### Wireless and Mobile Networks
+#### Wireless and Mobile Networks
 
 **无线** 描述通信链路使用的介质； **移动** 描述设备或用户的使用方式。
 
@@ -86,7 +88,7 @@ $$
 
 移动设备还支持定位和移动业务：GPS 用于定位；地理标记把拍摄位置附在照片、视频上；移动商务通过手机完成交易； **Near Field Communication（近场通信，NFC）** 让设备与附近读卡器交互，课上用手机靠近读卡设备完成支付来说明。
 
-### Example
+##### Example
 
 **停车服务** ：
 
@@ -110,7 +112,7 @@ $$
 
 **传感器负责取得物理状态，网络负责送达信息，应用系统负责解释信息并执行业务。**
 
-### Data Centers and Content Delivery Networks
+#### Data Centers and Content Delivery Networks
 
 数据中心网络连接大量服务器，既要承载服务器之间的数据交换，也要承载数据中心与外部互联网之间的流量。
 
@@ -119,7 +121,7 @@ $$
 **Content Delivery Network（内容分发网络，CDN）** 通过地理上分布的服务器，把内容放到更靠近用户的位置。
 
 
-### Transit and Enterprise Networks
+#### Transit and Enterprise Networks
 
 当内容提供商与用户所在的接入网络没有直接连接时， **Transit Network** 可以代为承载流量，并按商业安排提供服务。
 
@@ -128,9 +130,9 @@ $$
 企业或校园网络支持共享设备和信息、网络语音（VoIP）、远程桌面及电子业务。跨地区的组织可使用 **Virtual Private Network（虚拟专用网络，VPN）** ，把分散地点连接成一个逻辑网络。
 能够 **跨越实际地理距离，保持组织内部的逻辑连通性** 。
 
-## Network Technology: from local to global
+### Network Technology: from local to global
 
-### Broadcast and Point-to-Point Links
+#### Broadcast and Point-to-Point Links
 
 网络硬件的两个重要分类维度是 **传输技术** 与 **规模** 。
 
@@ -151,7 +153,7 @@ $$
 
 > 前面的 P2P 描述应用参与者的角色；这里的“点到点链路”描述链路连接两个端点。
 
-### Networks by Scale
+#### Networks by Scale
 
 | 类型 | 名称 | 典型量级与场景 |
 | --- | --- | --- |
@@ -162,7 +164,7 @@ $$
 | 互联网络 | 多个网络互相连接形成的网络 | 全球互联网是典型例子，图中列在约 10,000 km 的量级 |
 
 
-### Transmission Media, Bit Rate, and Bit Duration
+#### Transmission Media, Bit Rate, and Bit Duration
 
 常见通信介质有： **Twisted Pair（双绞线）** ，用于电话线等连接； **Coaxial Cable（同轴电缆）** ，用于有线电视； **光纤** ，用于高速骨干等连接； **无线电频谱** ，用于移动通信等无线链路。
 
@@ -174,7 +176,7 @@ $$
 
 $1\,\text{Mbps}=10^6\,\text{bit/s}$，$1\,\text{Gbps}=10^9\,\text{bit/s}$，$1\,\text{ms}=10^{-3}\,\text{s}$。速率与时间互为倒数。
 
-#### Example
+##### Example
 
 **持续 10 ms 的噪声最多影响多少比特？**
 
@@ -189,7 +191,7 @@ $1\,\text{Mbps}=10^6\,\text{bit/s}$，$1\,\text{Gbps}=10^9\,\text{bit/s}$，$1\,
 
 例如，第一条链路上，噪声在某个比特开始后的 0.5 ms 出现，到 10.5 ms 时结束。它触及开头半个比特、中间 9 个完整比特和结尾半个比特，共 11 个比特区间。第二条链路上，10 ms 的干扰也可能跨过两个相邻比特区间。
 
-### Personal Area Networks
+#### Personal Area Networks
 
 **蓝牙外设** ：
 
@@ -204,11 +206,11 @@ $1\,\text{Mbps}=10^6\,\text{bit/s}$，$1\,\text{Gbps}=10^9\,\text{bit/s}$，$1\,
 两者通常都工作在 2.4 GHz ISM 频段，但“2.4G 无线鼠标”一般使用厂商自定义的无线协议，需要专用 USB 接收器；蓝牙鼠标使用标准化的 Bluetooth 协议栈，可以直接和电脑自带的蓝牙模块通信。
 :::
 
-### Local Area Networks
+#### Local Area Networks
 
 按 **信道分配方式** 区分静态设计与动态设计。
 
-#### Static Allocation
+##### Static Allocation
 
 **预先划出使用份额**
 
@@ -217,7 +219,7 @@ $1\,\text{Mbps}=10^6\,\text{bit/s}$，$1\,\text{Gbps}=10^9\,\text{bit/s}$，$1\,
 
 对应到网络，问题是： **某个使用者暂时无数据，预留给它的资源仍可能闲置。** 当流量突发、各用户需求不均匀时，这种浪费尤其值得注意。而其静态分配的优点则是规则和份额明确。
 
-#### Dynamic Allocation
+##### Dynamic Allocation
 
 **根据实际需求安排发送**
 
@@ -228,13 +230,13 @@ $1\,\text{Mbps}=10^6\,\text{bit/s}$，$1\,\text{Gbps}=10^9\,\text{bit/s}$，$1\,
 
 **冲突（Collision）** 是共享信道中需要处理的问题：多个设备在相互干扰的条件下同时发送，接收可能失败。
 
-### Metropolitan and Wide Area Networks
+#### Metropolitan and Wide Area Networks
 
 **MAN** 覆盖城市。
 
 **WAN** 的典型通信子网由两类部分构成： **传输线路** 负责在节点间传递数据， **交换设备** 负责把数据从一条线路转向另一条线路。
 
-#### Site-to-Site Connectivity
+##### Site-to-Site Connectivity
 
 **专用资源与共享互联网** ：
 
@@ -252,7 +254,7 @@ $1\,\text{Mbps}=10^6\,\text{bit/s}$，$1\,\text{Gbps}=10^9\,\text{bit/s}$，$1\,
 
 **逻辑上的专用网络与底层物理资源是否独占，是两个需要分别检查的问题。** **VPN** 描述逻辑连接方式，ISP 描述网络服务的提供者，二者并不互斥；运营商也可以提供 **VPN** 服务。
 
-#### Routing and Forwarding
+##### Routing and Forwarding
 
 | 概念 | 作用 | 观察层次 |
 | --- | --- | --- |
@@ -261,7 +263,7 @@ $1\,\text{Mbps}=10^6\,\text{bit/s}$，$1\,\text{Gbps}=10^9\,\text{bit/s}$，$1\,
 
 点到点链路组成的网络可能提供多条路径；路由形成路径选择，沿途设备逐跳执行转发。
 
-### Internetworks, Gateways, and the Internet
+#### Internetworks, Gateways, and the Internet
 
 **互联网络（Internetwork）** ：由多个相互连接的网络构成。这些网络可能分别管理，也可能采用不同技术，例如把 **LAN** 连接到 **WAN**，或连接两个 **LAN**。
 **网关（Gateway）** ：连接不同网络、完成必要适配的设备。
@@ -269,9 +271,9 @@ $1\,\text{Mbps}=10^6\,\text{bit/s}$，$1\,\text{Gbps}=10^9\,\text{bit/s}$，$1\,
 
 **互联网（Internet）是网络的网络，并向分布式应用提供通信服务。**
 
-## Examples of Networks
+### Examples of Networks
 
-### The Internet
+#### The Internet
 
 *从早期研究网络到多网络互联*
 
@@ -279,7 +281,7 @@ $1\,\text{Mbps}=10^6\,\text{bit/s}$，$1\,\text{Gbps}=10^9\,\text{bit/s}$，$1\,
 
 **互联网与万维网** ：互联网提供基础连通能力；万维网是利用这种能力组织和访问网页的一类应用。
 
-#### Distributed Topology
+##### Distributed Topology
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260914160223.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
@@ -289,7 +291,7 @@ $1\,\text{Mbps}=10^6\,\text{bit/s}$，$1\,\text{Gbps}=10^9\,\text{bit/s}$，$1\,
 
 在层次式结构中，很多通信依赖少数关键交换节点，关键节点故障可能切断大片区域的联系。在分布式结构中，同一对端点之间可能存在多条路径，部分线路或设备故障后，可以尝试其他路径。 **冗余连接提供替代路径，路由负责找到仍可用的路径** 。
 
-#### ARPANET Hosts and Communication Subnet
+##### ARPANET Hosts and Communication Subnet
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260914160406.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
@@ -304,7 +306,7 @@ $1\,\text{Mbps}=10^6\,\text{bit/s}$，$1\,\text{Gbps}=10^9\,\text{bit/s}$，$1\,
 源 IMP 到目的 IMP 的协议用于提高传输可靠性。 **同一次通信需要不同范围的规则协作** 。
 
 
-#### Home Internet Access
+##### Home Internet Access
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260914160528.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
@@ -330,7 +332,7 @@ $1\,\text{Mbps}=10^6\,\text{bit/s}$，$1\,\text{Gbps}=10^9\,\text{bit/s}$，$1\,
 分组数据传输使用 **Data Over Cable Service Interface Specification（有线电缆数据服务接口规范，DOCSIS）** ；
 用户家中使用 cable **modem**，前端使用 **CMTS** 。一套接入基础设施可以承载电视、数据与语音等不同业务。
 
-#### POPs, IXPs, **Peering（对等互联）**, and Transit
+##### POPs, IXPs, **Peering（对等互联）**, and Transit
 
 | 术语 | 含义 | 细节 |
 | --- | --- | --- |
@@ -343,7 +345,7 @@ $1\,\text{Mbps}=10^6\,\text{bit/s}$，$1\,\text{Gbps}=10^9\,\text{bit/s}$，$1\,
 
 **Tier-1 ISP** 的核心特征是无需向其他网络购买中转服务，依靠自己的网络和互联关系获得全网可达性。
 
-#### From Hierarchical to Flat Networks
+##### From Hierarchical to Flat Networks
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260914160819.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
@@ -355,11 +357,11 @@ $1\,\text{Mbps}=10^6\,\text{bit/s}$，$1\,\text{Gbps}=10^9\,\text{bit/s}$，$1\,
 
 **扁平化** ：通信不必总是逐级上升到最高层再逐级下降。网络间互联更加密集，内容部署也更靠近用户。
 
-### Mobile Networks
+#### Mobile Networks
 
 *无线接入、核心网与蜂窝设计*
 
-#### Mobile Network Architecture
+##### Mobile Network Architecture
 
 **手机接入是无线的，整条端到端路径通常还包括有线骨干，无线往往只是基站到手机这最后一跳的过程。**
 
@@ -385,7 +387,7 @@ $1\,\text{Mbps}=10^6\,\text{bit/s}$，$1\,\text{Gbps}=10^9\,\text{bit/s}$，$1\,
 手机在当地连接访问网络；访问网络需要与归属网络配合，确认用户身份和使用资格。 **在回传归属网络的路径中** ，数据再经国内的网关接入互联网。因此，设备所处的国家、当前连接的基站所在地，以及互联网数据出口所在地，可以不同。
 :::
 
-#### Cellular **Frequency Reuse（频率复用）**
+##### Cellular **Frequency Reuse（频率复用）**
 
 移动通信需要使用无线电频谱，而可使用的频谱有限。
 
@@ -403,7 +405,7 @@ $1\,\text{Mbps}=10^6\,\text{bit/s}$，$1\,\text{Gbps}=10^9\,\text{bit/s}$，$1\,
 
 >在 3G 系统中，各小区可以使用全部频率，同时把相邻小区的干扰控制到可接受水平。
 
-#### Handover and SIM
+##### Handover and SIM
 
 设备从一个小区移向另一个小区时，需要进行 **切换（Handover）** ，把服务关系转移到新的基站。
 
@@ -415,7 +417,7 @@ $1\,\text{Mbps}=10^6\,\text{bit/s}$，$1\,\text{Gbps}=10^9\,\text{bit/s}$，$1\,
 
 **用户身份模块（SIM）** ：把用户身份和账户信息与手机设备分开。把 SIM 换到另一部手机，仍可使用相应用户身份；这些信息也是认证与通信安全的基础。
 
-#### From 1G to 5G
+##### From 1G to 5G
 
 | 代际 | 主要业务 | 代表技术 | 语音与数据的交换方式 |
 | --- | --- | --- | --- |
@@ -425,7 +427,7 @@ $1\,\text{Mbps}=10^6\,\text{bit/s}$，$1\,\text{Gbps}=10^9\,\text{bit/s}$，$1\,
 | 4G | 高速上网、视频与多媒体 | LTE、OFDMA、 **Multiple Input Multiple Output（多输入多输出，MIMO）**、全 IP 核心网 | **Packet Switching**；VoLTE 承载语音 |
 | 5G | 高速移动宽带、大规模物联网、低时延与工业应用 | 5G NR、大规模 **MIMO**、波束成形、灵活 **Orthogonal Frequency-Division Multiplexing（正交频分复用，OFDM）** | 全 IP／ **Packet Switching**；课件以 VoNR 说明语音承载 |
 
-#### **Packet Switching** and **Circuit Switching**
+##### **Packet Switching** and **Circuit Switching**
 
 | 比较项 | 数据报式 **Packet Switching** | **Circuit Switching** |
 | --- | --- | --- |
@@ -435,9 +437,9 @@ $1\,\text{Mbps}=10^6\,\text{bit/s}$，$1\,\text{Gbps}=10^9\,\text{bit/s}$，$1\,
 | 故障影响 | 有可用替代路径时，可重新选择路径 | 原通路故障会影响相应连接 |
 | **QoS** | 需要面对共享资源下的竞争 | 较容易为已接通的通信提供稳定资源 |
 
-### Wireless LANs: 802.11
+#### Wireless LANs: 802.11
 
-#### Standards, Shared Spectrum, and Access Points
+##### Standards, Shared Spectrum, and Access Points
 
 早期无线 **LAN** 产品互不兼容，促使业界制定共同标准。 **IEEE 802.11（Wi-Fi）**
 
@@ -457,13 +459,13 @@ Wi-Fi 到 **AP** 的一段是无线链路，后续路径可以由有线网络继
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260914161638.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### **Multipath Fading（多径衰落）**
+##### **Multipath Fading（多径衰落）**
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260914161741.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
 **Multipath Fading** ：无线信号可经直接路径和反射路径到达接收机。不同路径的距离与到达时间不同，收到的信号叠加时，可能相互增强，也可能相互抵消，导致接收强度明显波动。
 
-#### Diversity
+##### Diversity
 
 **Path Diversity（路径分集）** ：利用多条不同、尽量独立的路径或传输机会，降低信息全部落在较差信道条件下的可能性。
 
@@ -474,7 +476,7 @@ Wi-Fi 到 **AP** 的一段是无线链路，后续路径可以由有线网络继
 | 时间 | 在不同时刻重复传送有关信息 | 避开某一时刻的不利条件 |
 
 
-#### Channel Sensing, Backoff, and Collisions
+##### Channel Sensing, Backoff, and Collisions
 
 **Carrier Sense Multiple Access（载波侦听多路访问，CSMA）** 的基本思想是发送前先听信道：发现别人正在发送，就推迟自己的发送；设备使用随机等待，冲突后再随机延迟并重传。
 
@@ -483,7 +485,7 @@ Wi-Fi 到 **AP** 的一段是无线链路，后续路径可以由有线网络继
 **A 和 C 可能互相听不到，但它们的信号都能到达 B。**
 于是，两者各自在本地听到“空闲”，仍可能在 B 处造成相互干扰。仅凭发送者自己没有听见别人，不能保证接收端没有冲突。
 
-#### Mobility and Security
+##### Mobility and Security
 
 多个 **AP** 及连接它们的分布系统，可以组成多个小区，支持用户从一个位置移动到另一个位置时继续接入网络。
 
@@ -529,7 +531,7 @@ Wi-Fi 到 **AP** 的一段是无线链路，后续路径可以由有线网络继
 | 网络体系结构 | 一组层及相应协议的组织方式 |
 | 协议栈（Protocol Stack） | 某个系统实际采用的各层协议的组合 |
 
-### Logical Communication and Actual Data Flow
+#### Logical Communication and Actual Data Flow
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260914162300.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
@@ -549,13 +551,13 @@ Wi-Fi 到 **AP** 的一段是无线链路，后续路径可以由有线网络继
 
 因此， **对等层的逻辑通信依赖下层服务实现** 。第 4 层不会绕过第 3、2、1 层，直接把数据“跳送”到另一台机器的第 4 层。
 
-### Encapsulation, Fragmentation, and Reassembly
+#### Encapsulation, Fragmentation, and Reassembly
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260914162402.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
 记 $M$ 为上层消息，$H_i$ 为第 $i$ 层添加的头部，$T_2$ 为第 2 层的尾部。
 
-#### Sending a Message
+##### Sending a Message
 
 **第 5 层产生消息 $M$。** 交给第 4 层后，第 4 层加上自己的控制头部，形成 $[H_4\mid M]$。
 
@@ -576,13 +578,15 @@ Wi-Fi 到 **AP** 的一段是无线链路，后续路径可以由有线网络继
 **第 2 层再封装。** 给每一份分别加上 $H_2$ 和 $T_2$，构成可以在相应链路上传送的单位。尾部可以承载差错检测所需的信息；具体字段取决于协议。
 
 
-#### Reconstructing a Message
+##### Reconstructing a Message
 
 接收端从低层往高层处理：第 2 层解释自己的头尾并完成相应检查，把内部数据交给第 3 层；第 3 层依据其规则识别、组织和重组各部分，恢复第 4 层交付的整体；第 4 层解释并移除自己的控制头部，最后向第 5 层交付 $M$。
 
 **封装** 关注添加本层控制信息； **分片** 关注把过大的数据单位拆成较小单位； **重组** 则恢复拆分前的整体。它们需要区分，且并非每次经过一层都必须同时发生。
 
-### Connection-Oriented and Connectionless Services
+### Network Services and Switching
+
+#### Connection-Oriented and Connectionless Services
 
 分层体系中，一层可以向上层提供不同形式的服务。
 
@@ -607,7 +611,7 @@ Wi-Fi 到 **AP** 的一段是无线链路，后续路径可以由有线网络继
 
 可靠传递需要付出代价，例如确认、检测和重传带来的开销与等待。文件传输通常要求内容完整正确；实时语音则可能更难容忍等待过久。
 
-#### Example
+##### Example
 
 **消息流与字节流的边界**
 
@@ -619,7 +623,7 @@ Wi-Fi 到 **AP** 的一段是无线链路，后续路径可以由有线网络继
 
 因此，消息边界属于服务语义。逐页处理的书页可能需要保留边界，下载电影则更关注字节内容及顺序。
 
-### **Store-and-Forward（存储转发）** and **Cut-Through Switching（直通转发）**
+#### **Store-and-Forward（存储转发）** and **Cut-Through Switching（直通转发）**
 
 **中间节点收到多少数据以后，开始向下一跳发送？**
 
@@ -634,7 +638,7 @@ Wi-Fi 到 **AP** 的一段是无线链路，后续路径可以由有线网络继
 | 可靠性 | 高 | 较低 |
 | 性能 | 稍慢 | 极快 |
 
-### Service Primitives
+#### Service Primitives
 
 **Service Primitive（服务原语）** ：是用户进程访问某项服务时可调用的基本操作。
 
@@ -649,7 +653,7 @@ Wi-Fi 到 **AP** 的一段是无线链路，后续路径可以由有线网络继
 | `SEND` | 向对端发送消息 |
 | `DISCONNECT` | 终止连接 |
 
-#### Request–Reply Sequence Diagram
+##### Request–Reply Sequence Diagram
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260914163144.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
@@ -667,7 +671,7 @@ Wi-Fi 到 **AP** 的一段是无线链路，后续路径可以由有线网络继
 **某层呈现的服务形式，不必与其下层使用的传递方式相同。**
 
 
-### Services and Protocols
+#### Services and Protocols
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260914163317.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
@@ -704,7 +708,7 @@ Wi-Fi 到 **AP** 的一段是无线链路，后续路径可以由有线网络继
 **物理层传比特，数据链路层组织帧，网络层处理分组。**
 OSI 模型本身没有规定各层必须采用的具体服务和协议，因此不是一套完整的网络体系结构。
 
-### End-to-End and Hop-by-Hop Processing
+#### End-to-End and Hop-by-Hop Processing
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260914163513.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
@@ -726,7 +730,7 @@ OSI 模型本身没有规定各层必须采用的具体服务和协议，因此�
 
 
 
-### Physical Layer
+#### Physical Layer
 
 **物理层（Physical Layer）** 负责在通信信道上传输原始比特，是上层网络功能的基础。它需要约定：用什么信号表示 0 和 1、每个比特持续多长时间、通信能否同时双向进行，以及连接器和线路如何连接等。
 
@@ -737,7 +741,7 @@ Physical media 分为三类：
 2. Unguided media：无线传输介质，例如电磁波、红外线。
 3. Satellite：卫星通信，通常使用微波频段。
 
-### Data Link Layer
+#### Data Link Layer
 
 **数据链路层（Data Link Layer）** 负责在相邻节点之间可靠传输帧，处理物理层可能出现的误码、丢帧等问题。
 
@@ -755,7 +759,7 @@ Physical media 分为三类：
 一帧因噪声或干扰受损，要求重传后，新的一次传输仍可能受损。若编码能在一定差错范围内恢复原信息，就可以减少依赖重传的次数。
 :::
 
-#### **Medium Access Control（介质访问控制，MAC）**
+##### **Medium Access Control（介质访问控制，MAC）**
 
 广播网络还多出一个问题： **多台设备共享同一个信道，谁可以在什么时候发送？**
 
@@ -771,7 +775,7 @@ Physical media 分为三类：
 典型链路层协议有 **Ethernet、Wi-Fi、Point-to-Point Protocol（点对点协议，PPP）**
 
 
-### Network Layer
+#### Network Layer
 
 **网络层（Network Layer）** 负责让分组从源端到达目的端。它要把多条链路连接成完整路径，并处理不同网络之间的互联问题。
 
@@ -785,7 +789,7 @@ Physical media 分为三类：
 
 网络层还需要面对 **Congestion Control、QoS与异构网络互联** ：即使找到一条可达路径，也要考虑这条路径能否承载流量，以及不同网络的地址、分组大小等条件是否兼容。
 
-###  Transportation Layer
+#### Transport Layer
 
 **传输层（Transport Layer，亦称运输层）是本章分层模型中最低的端到端层。** 源主机与目的主机中的对等实体通过协议进行通信，下方的网络层负责让分组经过沿途节点。
 
@@ -797,7 +801,7 @@ Connection-oriented transport protocols（面向连接的运输协议）如 TCP 
  
 Connectionless transport protocols（无连接的运输协议）如 UDP 提供不可靠的数据报服务.
 
-### Session Layer and Presentation Layer
+#### Session Layer and Presentation Layer
 
 **会话层（Session Layer）** 为不同机器上的用户建立会话，并提供以下服务：
 
@@ -811,7 +815,7 @@ Connectionless transport protocols（无连接的运输协议）如 UDP 提供�
 
 **会话层协调一次交互如何进行，表征层处理信息如何表示和解释。** 
 
-### Application Layer
+#### Application Layer
 
 **应用层（Application Layer）** 包含用户应用所需的网络协议。浏览器、电子邮件、文件传输等业务利用下层的通信能力，按照各自的应用协议交换信息。
 
@@ -865,7 +869,9 @@ UDP 则为不需要 TCP 这套服务保证、或希望自行处理相关问题�
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260921151333.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### The Model Used in This Book
+### Model Comparisons and Standards
+
+#### The Model Used in This Book
 
 **五层混合模型** ，保留物理层与数据链路层的区分，同时把上层应用相关功能集中到应用层：
 
@@ -881,7 +887,7 @@ UDP 则为不需要 TCP 这套服务保证、或希望自行处理相关问题�
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260921151359.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### The OSI vs. TCP/IP
+#### The OSI vs. TCP/IP
 
 **OSI 七层，TCP/IP 四层，教材五层。**
 
@@ -905,7 +911,7 @@ TCP 属于传输层。它使用下层 IP 的分组传递能力，再通过自身
 
 </details>
 
-## Standardization
+#### Standardization
 
 
 | 编号 | 主题 |
@@ -924,9 +930,11 @@ TCP 属于传输层。它使用下层 IP 的分组传递能力，再通过自身
 
 </details>
 
-## Metric Units
+## Units and Network Performance
 
-### Bits, Bytes, and Prefixes
+### Metric Units
+
+#### Bits, Bytes, and Prefixes
 
 $$
 1\ \text{byte}=8\ \text{bit}
@@ -961,7 +969,7 @@ $$
 
 </details>
 
-### The Textbook's Unit Convention
+#### The Textbook's Unit Convention
 
 $$
 1\ \mathrm{KB}=2^{10}\ \mathrm{byte},\qquad
@@ -975,13 +983,13 @@ $$
 
 通信速率的 kbps、Mbps、Gbps、Tbps 采用 $10^3$、$10^6$、$10^9$、$10^{12}$ bit/s。
 
-## Quantitative Metrics of the Performance of Packet-Switching Networks
+### Packet-Switching Performance
 
 **时延（Delay）、丢包（Loss）、吞吐量（Throughput）** 。
 
 **时延回答“要等多久”，丢包回答“有没有未能继续传送的数据”，吞吐量回答“单位时间实际传了多少数据”。**
 
-### Four Types of Delay
+#### Four Types of Delay
 
 | 时延 | 发生在什么阶段 | 主要取决于什么 |
 | --- | --- | --- |
@@ -1007,15 +1015,15 @@ $$
 
 $L$ 用 bit，$R$ 用 bit/s；$d$ 用 m，$v$ 用 m/s。
 
-#### **Processing Delay**
+##### **Processing Delay**
 
 **Processing Delay** 包括检查分组首部中的有关字段，以及决定从哪个输出接口继续发送。
 
-#### **Queuing Delay**
+##### **Queuing Delay**
 
 **Queuing Delay** 是等待其他分组先被处理或发送的时间。它受当时的队列情况影响，不能只根据链路距离计算。
 
-#### **Transmission Delay**
+##### **Transmission Delay**
 
 **Transmission Delay是把整个分组送上链路所需的时间。**
 
@@ -1023,11 +1031,11 @@ $L$ 用 bit，$R$ 用 bit/s；$d$ 用 m，$v$ 用 m/s。
 
 因此， **分组越长，Transmission Delay越大；链路速率越高，Transmission Delay越小。** 这一项与链路的地理长度没有直接关系。
 
-#### **Propagation Delay**
+##### **Propagation Delay**
 
 **Propagation Delay是信号从链路一端到另一端所需的时间。**
 
-#### Transmission vs. Propagation
+##### Transmission vs. Propagation
 
 | 改变的条件 | **Transmission Delay** $L/R$ | **Propagation Delay** $d/v$ |
 | --- | --- | --- |
@@ -1051,7 +1059,7 @@ $L$ 用 bit，$R$ 用 bit/s；$d$ 用 m，$v$ 用 m/s。
 
 </details>
 
-### End-to-End Delay
+#### End-to-End Delay
 
 在 **单个分组、逐跳Store-and-Forward、各段分组长度不变** 的简化模型中，端到端时延可写为：
 
@@ -1067,7 +1075,7 @@ $$
           三条链路、两个中间路由器
 ```
 
-### Packet Loss
+#### Packet Loss
 
 **链路前的队列容量有限。** 当新分组到达时，如果相关缓冲区已经满了，就没有空间继续存放它，可能发生丢包。
 
@@ -1077,7 +1085,7 @@ $$
 到达负载较大 → 队列积压 → 缓冲区用满 → 新到达的分组被丢弃
 ```
 
-### Throughput and the **Bottleneck Link（瓶颈链路）**
+#### Throughput and the **Bottleneck Link（瓶颈链路）**
 
 **吞吐量** 描述单位时间内实际传送的数据量，常用 bit/s。它受路径上的 **Bottleneck Link** 限制。
 

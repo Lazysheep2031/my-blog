@@ -7,7 +7,7 @@ category: 笔记
 draft: false
 ---
 
-## The Physical Layer
+## Physical Layer Fundamentals
 
 **物理层（Physical Layer）** 是协议模型的最低层，规定比特如何表示为物理信号，以及这些信号如何通过信道传送。
 
@@ -15,13 +15,13 @@ draft: false
 发送端比特 → 电压／电流／光脉冲等信号 → 物理信道 → 接收信号 → 恢复比特
 ```
 
-## The theoretical basis for data communication
+### Signals, Spectra, and Bandwidth
 
-### Fourier Series
+#### Fourier Series
 
 **傅里叶级数（Fourier Series）** 把一个满足相应条件的周期信号，写成不同频率的正弦、余弦或复指数信号的加权和。
 
-#### Signals, Periods, and Frequencies
+##### Signals, Periods, and Frequencies
 
 周期信号满足：
 
@@ -38,7 +38,7 @@ $$
 第 $n$ 次 **Harmonic（谐波）** 的频率为 $nf_0$。
 例如，若 $T_0=8$ 个时间单位，则 $f_0=1/8$； **Harmonic** 频率依次为 $1/8,2/8,3/8,\ldots$。
 
-#### Complex Form and Projection
+##### Complex Form and Projection
 
 复指数形式为：
 
@@ -78,7 +78,7 @@ $$
 
 </details>
 
-#### Real Form and Fourier Coefficients
+##### Real Form and Fourier Coefficients
 
 对于实信号，正、负频率的系数满足：
 
@@ -149,7 +149,7 @@ $$
 
 </details>
 
-#### Example: The Bit Pattern 01100010
+##### Example: The Bit Pattern 01100010
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260921153435.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
@@ -202,7 +202,7 @@ $$
 
 </details>
 
-#### Reconstruction from Harmonics
+##### Reconstruction from Harmonics
 
 
 $$
@@ -213,7 +213,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260921153706.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### Example
+##### Example
 
 **Finding Frequencies in Noise**
 
@@ -228,9 +228,9 @@ $$
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260921153804.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
 
-### Bandwidth-limited Signals
+#### Bandwidth-limited Signals
 
-#### Attenuation and Distortion
+##### Attenuation and Distortion
 
 实际信道传输信号时会有能量损失，即 **衰减（Attenuation）** 。更关键的问题是，信道对不同频率成分的影响往往不同。
 
@@ -240,7 +240,7 @@ $$
 | 不同频率成分衰减程度不同 | 各成分的相对比例改变，重构后的波形失真 |
 | 高频成分被强烈衰减 | 原本陡峭的边沿难以保持，波形变得平滑或展宽 |
 
-#### Bandwidth and **Cutoff Frequency（截止频率）**
+##### Bandwidth and **Cutoff Frequency（截止频率）**
 
 **带宽（Bandwidth）** 是一个频率范围的宽度，单位为 **Hz** 。
 
@@ -252,7 +252,7 @@ $$
 
 对于低通信道近似，信号从 0 到 **Cutoff Frequency** $f_c$ 基本通过，更高的频率被明显衰减，因此 $B=f_c$。
 
-#### Periodic and Non-periodic Spectra
+##### Periodic and Non-periodic Spectra
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260921175144.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
@@ -269,7 +269,7 @@ $$
 
 **频谱是否连续，与带宽如何计算是两个问题。**
 
-#### Baseband and Passband Signals
+##### Baseband and Passband Signals
 
 **Baseband Signal（基带信号）** 的频率范围从零附近延伸至某个最高频率；
 **Passband Signal（带通信号）** 占据较高的一段频率范围。
@@ -323,7 +323,7 @@ $$
 
 </details>
 
-#### Bandwidth and Data Rate
+##### Bandwidth and Data Rate
 
 模拟带宽 ：可使用的频率范围有多宽 (Hz)
 网络中所说的数字带宽 ：信道能够支持的最大数据传输速率 (bit/s)
@@ -1035,7 +1035,9 @@ $$
 
 **复用（Multiplexing）** 让多路信号共享同一条物理信道。
 
-### **Baseband Transmission（基带传输）**
+### Line Coding and Carrier Modulation
+
+#### **Baseband Transmission（基带传输）**
 
 **Baseband Transmission** 直接用电平、脉冲等表示数据，信号的有效频带从低频延伸到由 **Symbol Rate**、脉冲形状等决定的上限。
 
@@ -1043,7 +1045,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260928145511.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### **Non-Return-to-Zero（不归零编码，NRZ）** and **Symbol Rate**
+##### **Non-Return-to-Zero（不归零编码，NRZ）** and **Symbol Rate**
 
 **NRZ** 的基本约定是：用正电压表示 `1`，负电压表示 `0`，每个比特期间维持对应电平。接收端在规定时刻采样，根据阈值或最近电平判决。信号经过信道会衰减、失真并叠加噪声，因此接收波形通常与发送波形不同。
 
@@ -1076,7 +1078,7 @@ $$
 
 </details>
 
-#### **Manchester Encoding（曼彻斯特编码）**
+##### **Manchester Encoding（曼彻斯特编码）**
 
 **Manchester Encoding** 在每个比特中间安排一次跳变，用跳变方向表示数据。
 
@@ -1092,7 +1094,7 @@ $$
 **代价是带宽开销** ：一个数据比特需要两个半比特信号单元，所需带宽约为 **NRZ** 的两倍。数据率为 $R_b$ 时，这些半比特信号单元的速率为 $2R_b$；有效数据率仍为 $R_b$。
 
 
-#### **Non-Return-to-Zero Inverted（反向不归零编码，NRZI）** and 4B/5B
+##### **Non-Return-to-Zero Inverted（反向不归零编码，NRZI）** and 4B/5B
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260928151051.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
@@ -1145,7 +1147,7 @@ $$
 
 </details>
 
-#### **Scrambling（扰码）** and Balanced Signals
+##### **Scrambling（扰码）** and Balanced Signals
 
 **Scrambling** 在发送前将数据与伪随机序列异或，使输出更接近随机序列，减少长时间重复模式以及集中的频谱峰值。接收端使用同样的序列和对齐状态再次异或，就能恢复原数据。
 
@@ -1188,7 +1190,7 @@ AMI：        +  0  0  0  0  −  0  +  −  +  −
 
 </details>
 
-### **Passband Transmission（带通传输）**
+#### **Passband Transmission（带通传输）**
 
 **Passband Transmission** 把数据调制到指定的非零频率范围。接收端经过解调，可以重新得到对应的 **Baseband Signal**。
 
@@ -1196,7 +1198,7 @@ AMI：        +  0  0  0  0  −  0  +  −  +  −
 
 频谱搬移改变信号所处的位置；所需带宽还取决于具体调制与滤波方式。
 
-#### **Amplitude-Shift Keying（振幅键控，ASK）**, **Frequency-Shift Keying（频移键控，FSK）**, and **Phase-Shift Keying（相移键控，PSK）**
+##### **Amplitude-Shift Keying（振幅键控，ASK）**, **Frequency-Shift Keying（频移键控，FSK）**, and **Phase-Shift Keying（相移键控，PSK）**
 
 可通过载波的振幅、频率或相位承载数据：
 
@@ -1209,7 +1211,7 @@ AMI：        +  0  0  0  0  −  0  +  −  +  −
 
 例如， **ASK** 可写为 $s_m(t)=A_mg(t)\cos(2\pi f_ct)$：$A_m$ 决定所发送的幅度状态，$g(t)$ 为脉冲形状，$f_c$ 为 **Carrier Frequency**。BPSK 则可以固定振幅，改变余弦中的相位项。
 
-#### Constellation Diagrams and **Quadrature Amplitude Modulation（正交幅度调制，QAM）**
+##### Constellation Diagrams and **Quadrature Amplitude Modulation（正交幅度调制，QAM）**
 
 **Constellation Diagram（星座图）** 把每个合法 **Symbol** 表示为平面上的一个点：
 
@@ -1242,7 +1244,7 @@ $$
 
 </details>
 
-#### **Gray Code（格雷码）**
+##### **Gray Code（格雷码）**
 
 星座点确定后，还要决定每个点对应哪一组比特。 **Gray Code** 让相邻点的标签尽量只相差一位，以减少符号误判造成的比特错误数。
 
@@ -1267,7 +1269,9 @@ $$
 
 </details>
 
-### **Frequency-Division Multiplexing（频分复用，FDM）**
+### Multiplexing Techniques
+
+#### **Frequency-Division Multiplexing（频分复用，FDM）**
 
 **FDM** 把可用频谱划分成多个频带，每路信号占用其中一段，各路可以同时发送。发送端将不同信号搬移到不同频段后合成，接收端选择所需频带并解调。
 
@@ -1296,7 +1300,7 @@ $$
 
 </details>
 
-### **Orthogonal Frequency-Division Multiplexing（正交频分复用，OFDM）**
+#### **Orthogonal Frequency-Division Multiplexing（正交频分复用，OFDM）**
 
 **OFDM** 把宽信道划分为许多子载波，每个子载波独立携带一部分数据，例如使用 **QAM**。一条高速数据流可以拆成多条低速流，在子载波上并行发送。
 
@@ -1324,7 +1328,7 @@ $$
 
 实际系统常在符号前添加 **Cyclic Prefix（循环前缀）** ，即复制符号末尾的一段作为保护时间，以缓解多径引起的相邻符号干扰，并在条件满足时保持有效区间中的子载波正交。它会消耗时间开销。
 
-### **Time-Division Multiplexing（时分复用，TDM）**
+#### **Time-Division Multiplexing（时分复用，TDM）**
 
 **TDM** 把时间划分成 **时隙（Time Slot）** ，让各路信号按固定次序轮流使用链路。某一路在分给自己的时隙内使用整个传输频带，其他路等待各自时隙。
 
@@ -1347,11 +1351,11 @@ $$
 
 </details>
 
-### **Code-Division Multiplexing（码分复用，CDM）**
+#### **Code-Division Multiplexing（码分复用，CDM）**
 
 **CDM** 用不同的编码序列区分共享信道的信号；用于多个用户接入时称为 **CDMA** 。各站可以在同一时间使用同一频带，接收端利用对应序列提取目标站的数据。
 
-#### Chips and Spreading
+##### Chips and Spreading
 
 把一个数据比特的时间划分为 $m$ 个更短的 **Chip（码片）** 。每个站拥有一个长度为 $m$ 的 **Chip** 序列，通常以 $+1、-1$ 表示；典型扩频长度为 64 或 128。
 
@@ -1395,7 +1399,7 @@ $$
 
 </details>
 
-#### Orthogonality and Correlation
+##### Orthogonality and Correlation
 
 理想同步模型为不同站分配相互正交的 **Chip** 序列。约定这里的“点积”包含归一化：
 
@@ -1448,7 +1452,7 @@ $$
 
 结果 $+1$ 表示 $C$ 发送 `1`，$-1$ 表示发送 `0`，$0$ 表示静默。这三个精确值对应无噪声、 **Chip** 同步、码序列正交且幅度归一化的课堂模型。
 
-#### Example
+##### Example
 
 **Four Stations**
 
@@ -1524,7 +1528,7 @@ $$
 
 </details>
 
-#### Practical Limitations
+##### Practical Limitations
 
 模型把不同用户完全分开的关键前提，是各 **Chip** 在接收端对齐且码序列正交。实际异步到达、多径、噪声及接收功率差异都会削弱分离效果；
 
@@ -1534,11 +1538,11 @@ Walsh 码可构造正交序列，但固定长度为 $m$ 时，$m$ 维空间中�
 
 因此， **CDMA** 容量受多用户干扰限制，应理解为： **在给定扩频带宽和系统参数下，可同时可靠服务的用户数量受到干扰水平的约束** 。
 
-## Three examples of communication examples
+## Telephone, Cellular, and Cable Networks
 
 前面的调制、编码与复用技术，会组合成实际的通信系统。
 
-### Public Switch Telephone Network
+### Public Switched Telephone Network
 
 **Public Switched Telephone Network（公共交换电话网，PSTN）** 最初服务于语音通信。
 

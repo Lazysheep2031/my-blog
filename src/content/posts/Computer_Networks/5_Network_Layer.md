@@ -40,7 +40,7 @@ $$
 
 表项会随路由更新而改变。对某个分组执行转发时，使用当前已经得到的转发信息。
 
-### **Store-and-Forward Packet Switching**
+#### **Store-and-Forward Packet Switching**
 
 **Store-and-Forward**：先接收完整分组，完成相应检查；检测出错误则丢弃，通过检查后再向下一跳发送。分组接收需要时间，输出链路忙时还要在缓冲区等待。
 
@@ -64,13 +64,13 @@ $$
 
 网络层可以提供 **无连接服务** 或 **面向连接服务**，相应的典型实现是 **Datagram Network** 和 **Virtual-Circuit Network**。
 
-### Connectionless Service
+#### Connectionless Service
 
 **Datagram Network** 中，发送前无须建立网络层连接。每个分组携带目的地址，路由器按当前转发表独立处理。
 
 同一通信中的分组可以经过不同路径；转发表保持不变时，也可以连续经过同一路径。
 
-#### Example
+##### Example
 
 **Routing in a Datagram Network**
 
@@ -101,7 +101,7 @@ $$
 
 </details>
 
-### Connection-Oriented Service
+#### Connection-Oriented Service
 
 **Virtual-Circuit Network** 先建立一条逻辑路径，沿途路由器保存连接状态；数据分组随后沿这条路径传送，通信结束后释放状态。
 
@@ -119,7 +119,7 @@ $$
 
 标识只需在相应的链路或接口范围内区分连接，经过路由器时可以更换。
 
-#### Example
+##### Example
 
 **Two Connections on the Same Route**
 
@@ -150,7 +150,7 @@ E： (C, 1) → (F, 1)       (C, 2) → (F, 2)
 
 </details>
 
-### Virtual-Circuit and Datagram Networks
+#### Virtual-Circuit and Datagram Networks
 
 | 比较项 | **Datagram Network** | **Virtual-Circuit Network** |
 | --- | --- | --- |
@@ -177,7 +177,7 @@ $$
 
 “最短”取决于代价的定义，可以使用跳数、时延、物理距离、通信费用或负载。带宽也可以转换为代价：**高带宽链路通常对应较低代价，不能直接把带宽越小理解为路径越好。**
 
-### Classification of Routing Algorithms
+### Unicast Routing Algorithms
 
 **按掌握的信息分类：**
 
@@ -193,11 +193,11 @@ $$
 
 网络扩大后，完整拓扑的维护成本会上升，距离向量的传播与收敛也会变得困难，因此还需要 **Hierarchical Routing（层次路由）**。
 
-### **Static Routing**
+#### **Static Routing**
 
 **Static Routing** 由管理员指定“到某个目的网络，应从哪个接口或经过哪个下一跳发送”。小型、稳定的网络比较容易管理；路径变化后需要检查并调整有关路由。
 
-### **Link-State Routing**
+#### **Link-State Routing**
 
 **LS**：每台路由器通告自己的邻居及链路代价；链路状态信息传播后，各路由器构建网络拓扑，再独立计算最短路径。
 
@@ -215,7 +215,7 @@ $$
 
 **一致的是拓扑信息；各路由器以自身为源计算，得到的转发表可以不同。** **Open Shortest Path First（开放最短路径优先，OSPF）** 使用这一类方法。
 
-### The Optimality Principle
+##### The Optimality Principle
 
 **最优性原理（Optimality Principle）**：如果 J 位于 I 到 K 的一条最优路径上，那么这条路径中 J 到 K 的部分也是最优路径。
 
@@ -244,13 +244,13 @@ $$
 
 </details>
 
-### Sink Trees
+##### Sink Trees
 
 固定一个目的节点，为各节点选择通向它的最短路径，可以形成以该目的节点为根的 **Sink Tree（汇聚树）**。沿树中的下一跳持续转发，就能到达目的地。
 
 与之对应， **Source Tree（源树）** 固定一个出发点，表示从该点到其他节点的路径。
 
-#### Example
+###### Example
 
 **A Sink Tree for E**
 
@@ -309,7 +309,7 @@ $$
 
 </details>
 
-### Dijkstra's Algorithm
+##### Dijkstra's Algorithm
 
 Dijkstra 算法解决 **非负边权图上的单源最短路径问题**，可以用于有向图或无向图，采用贪心策略。
 
@@ -320,7 +320,7 @@ Dijkstra 算法解决 **非负边权图上的单源最短路径问题**，可以
 - 已确定节点：最短距离已经固定。
 - 未确定节点：距离仍可能更新。
 
-#### Initialization and Relaxation
+###### Initialization and Relaxation
 
 初始化：
 
@@ -370,7 +370,7 @@ $$
 
 </details>
 
-#### Example
+###### Example
 
 **Shortest Paths from A**
 
@@ -466,7 +466,7 @@ $$
 
 </details>
 
-#### Implementation and Complexity
+###### Implementation and Complexity
 
 实现中，每个节点保存 `predecessor`、`length`、`label`，分别对应前驱、距离和暂定／永久标记。
 
@@ -491,11 +491,11 @@ $$
 \boxed{O(n^2)}.
 $$
 
-### **Oscillation** in **Link-State Routing**
+##### **Oscillation** in **Link-State Routing**
 
 如果链路代价随流量变化，选路会改变流量，变化后的流量又会改变下一轮选路，可能形成 **Routing Oscillation**。
 
-#### Example
+###### Example
 
 **Clockwise and Counterclockwise Routes**
 
@@ -554,7 +554,7 @@ $$
 
 </details>
 
-### **Distance-Vector Routing**
+#### **Distance-Vector Routing**
 
 **DV** 让节点与直接邻居交换“到各个目的地的距离”，再利用邻居的结果更新自己的距离。
 
@@ -566,7 +566,7 @@ $$
 
 **LS** 使用完整拓扑计算； **DV** 使用“本地链路代价＋邻居通告的距离”计算。**Routing Information Protocol（路由信息协议，RIP）** 是 **DV** 的应用；**Border Gateway Protocol（边界网关协议，BGP）** 采用相关的 **Path Vector（路径向量）** 思想，后续再讨论它携带的路径信息。
 
-#### Bellman-Ford Equation
+##### Bellman-Ford Equation
 
 设 $d_x(y)$ 是从节点 $x$ 到节点 $y$ 的最小路径代价，$N(x)$ 为 $x$ 的邻居集合，$c(x,v)$ 为直连链路的代价。
 
@@ -580,7 +580,7 @@ $$
 
 这个式子把一条路径分成两部分：**先走到某个邻居，再从该邻居走到目的地。** 枚举所有可能的第一跳，取总成本最小者。
 
-#### Example
+###### Example
 
 **The Least-Cost Path from u to z**
 
@@ -626,7 +626,7 @@ $$
 
 </details>
 
-#### Distance Estimates and Local State
+##### Distance Estimates and Local State
 
 算法运行过程中，节点掌握的是当前估计值，用大写 $D$ 表示：
 
@@ -644,7 +644,7 @@ $$
 
 节点 x 需要维护：自己与各邻居之间的链路代价、自己的距离向量，以及各邻居最近通告的距离向量。还要记录每个目的地对应的下一跳，才能用于转发。
 
-#### Initialization and Updates
+##### Initialization and Updates
 
 初始化时：
 
@@ -687,7 +687,7 @@ $$
 
 没有新变化需要传播时，算法进入 **Quiescent State（静止状态）**。节点仍然保留对后续事件的响应能力。
 
-#### Example
+###### Example
 
 **A Three-Node Network**
 
@@ -787,11 +787,11 @@ $$
 
 </details>
 
-### The **Count-to-Infinity** Problem
+##### The **Count-to-Infinity** Problem
 
 **DV** 的一个重要问题是 **坏消息可能传播很慢**。邻居通告一个距离时，通常不附带完整路径，接收方无法直接知道自己是否位于这条路径上。
 
-#### Example
+###### Example
 
 **A Chain of Five Routers**
 
@@ -866,7 +866,7 @@ $$
 
 </details>
 
-### **Link-State** and **Distance-Vector** Compared
+#### **Link-State** and **Distance-Vector** Compared
 
 | 比较项 | **LS** | **DV** |
 | --- | --- | --- |
@@ -881,13 +881,13 @@ $$
 
 二者都需要处理错误信息。 **LS** 的 $O(n^2)$ 是本地计算复杂度，$O(nE)$ 是消息数量级，不能混为同一个指标。
 
-### **Hierarchical Routing**
+#### **Hierarchical Routing**
 
 当网络很大时，每台路由器都保存每个远端节点的详细信息，会使路由表和更新开销不断扩大。
 
 **Hierarchical Routing** 把网络划分成区域：本区域内部保留详细路由；对外部区域只保留汇总后的到达方式。进一步扩大时，还可以把区域组成更高层的簇。
 
-#### Example
+##### Example
 
 **Five Regions**
 
@@ -943,7 +943,7 @@ $$
 
 </details>
 
-#### **Autonomous Systems（自治系统，AS）** and Gateway Routers
+##### **Autonomous Systems（自治系统，AS）** and Gateway Routers
 
 **Autonomous System** 可以作为互联网路由的分层单位。 **AS** 内部运行内部路由协议，不同 **AS** 可以采用不同的内部协议。
 
@@ -953,11 +953,13 @@ $$
 
 在 **Hierarchical Routing** 的理想模型中，最优层次数约为 $\ln N$，每台路由器约需 $e\ln N$ 个表项。其意义是：网络规模增加时，多级汇总能显著减缓路由表的增长。
 
-### Broadcast Routing
+### Broadcast, Multicast, and Anycast Routing
+
+#### Broadcast Routing
 
 **广播（Broadcast）** 要把源节点发出的分组送到指定网络范围内的所有其他节点。关键问题是：既要覆盖全部节点，又要避免同一个分组被不断复制。
 
-#### Multiple Unicasts and Flooding
+##### Multiple Unicasts and Flooding
 
 一种直接办法是由源节点 **给每个目的地分别发送一个单播副本**。它不要求网络提供专门的广播机制，但源节点需要知道全部目的地，而且公共路径上会重复传送相同内容。
 
@@ -975,7 +977,7 @@ $$
 
 **逐目的地单播要求源知道接收者列表；泛洪只要求各节点知道自己的邻居。** 两者都会产生冗余，但复制发生的位置不同。
 
-#### Sequence-Number-Controlled Flooding
+##### Sequence-Number-Controlled Flooding
 
 为每个广播分组附加：
 
@@ -989,7 +991,7 @@ $$
 
 这种方法使每个节点对同一个广播只执行一次复制，阻止无限传播。**重复副本仍可能抵达节点，只是不会再被继续转发。**
 
-#### **Reverse Path Forwarding (RPF)**
+##### **Reverse Path Forwarding (RPF)**
 
 **RPF** 利用现有单播路由判断广播分组的到达方向。
 
@@ -1006,7 +1008,7 @@ $$
 
 好处是可以复用单播路由信息，无须为每个广播分组保存已经见过的序号记录。判据基于接口方向，不能简单用“第一个到达的副本”代替。
 
-#### Example
+###### Example
 
 **A Broadcast from A**
 
@@ -1049,7 +1051,7 @@ G 接受来自 D 的分组，已经没有其他邻居需要转发。
 
 </details>
 
-#### Spanning-Tree Broadcast
+##### Spanning-Tree Broadcast
 
 **Spanning Tree（生成树）** 包含网络中的全部节点且没有环路。若广播只沿树边传播，每个节点就能收到一份分组，无须在其他边上发送副本。
 
@@ -1063,13 +1065,13 @@ $$
 
 各节点无须保存整棵树，只需知道自己的哪些接口属于树。主要开销转移到 **Spanning Tree的建立与维护**。
 
-#### Center-Based Tree Construction
+##### Center-Based Tree Construction
 
 **基于中心的建树方法** 先选择一个中心节点，也称 **Rendezvous Point（会合点）** 或核心（Core）。
 
 希望加入的节点向中心发送单播 `Tree-Join` 消息，沿已有单播路由前进。消息到达中心，或到达已经属于树的节点时，便把此次经过的路径接到树上，称为 **嫁接（Grafting）**。
 
-#### Example
+###### Example
 
 **Building a Tree Rooted at E**
 
@@ -1108,7 +1110,7 @@ $$
 
 </details>
 
-### Multicast Routing
+#### Multicast Routing
 
 **多播／组播（Multicast）** 把分组发送给某个指定接收组的成员。例如 Web 缓存更新和交互式游戏中，只需要让相关节点接收数据。
 
@@ -1116,7 +1118,7 @@ $$
 
 共享路径上的分组可以先只传一份，在不同接收分支分开的位置再复制。多播路由负责建立连接发送者与接收者的分发结构。
 
-#### Source-Based Trees
+##### Source-Based Trees
 
 **Source-Based Tree（基于源的树）** 为每个发送源分别建立分发树。不同源到各接收者的路径可能不同，因此树也可能不同。
 
@@ -1124,7 +1126,7 @@ $$
 
 这种方法能够围绕各个源选择路径；发送源增多时，需要维护更多树状态。
 
-#### Group-Shared Trees
+##### Group-Shared Trees
 
 **Group-Shared Tree（组共享树）** 让同一多播组共享一棵树，通常围绕选定中心建立。
 
@@ -1134,7 +1136,7 @@ $$
 
 **Source Tree按发送源区分；共享树按接收组共享。**
 
-#### Group Membership and Multicast Routing
+##### Group Membership and Multicast Routing
 
 IPv4 使用 D 类多播地址标识接收组。互联网多播由两个部分配合完成：
 
@@ -1150,7 +1152,7 @@ IGMP 消息封装在 IP 数据报中，对应的 IP Protocol 值为 **2**。在�
 
 这里按功能理解查询、报告和离开，具体报文类型取决于 IGMP 版本。
 
-#### **Distance Vector Multicast Routing Protocol (DVMRP)** and **Protocol Independent Multicast (PIM)**
+##### **Distance Vector Multicast Routing Protocol (DVMRP)** and **Protocol Independent Multicast (PIM)**
 
 **DVMRP** 使用 **Source-Based Tree**，结合 **RPF** 与剪枝，把没有接收者的分支去掉。
 
@@ -1160,7 +1162,7 @@ IGMP 消息封装在 IP 数据报中，对应的 IP Protocol 值为 **2**。在�
 
 **稀疏模式（Sparse Mode）**：接收者分布较稀疏，使用 **Rendezvous Point** 组织分发树，让需要接收的分支加入。
 
-### Anycast Routing
+#### Anycast Routing
 
 **任播（Anycast）** 让多个服务实例使用同一个服务地址。发往这个地址的分组，由路由系统送到其中一个合适的实例。
 
@@ -1173,7 +1175,7 @@ IGMP 消息封装在 IP 数据报中，对应的 IP Protocol 值为 **2**。在�
 
 任播适合“获得所需服务即可，不要求由某一台特定机器提供”的情形，例如时间服务、**Domain Name System（域名系统，DNS）** 和内容分发。
 
-#### Example
+##### Example
 
 **Multiple Destinations Named 1**
 
@@ -1206,7 +1208,9 @@ $$
 
 ## The Network Layer in the Internet
 
-### A Common Internetwork Layer
+### Internet Protocol and IPv4 Datagrams
+
+#### A Common Internetwork Layer
 
 不同网络的帧格式、地址和传输方式可能不同。连接它们有两种基本思路：
 
@@ -1224,7 +1228,7 @@ IP 采用共同层的思路，提供路由器可以识别的统一数据报格�
 
 IP 有 IPv4、IPv6 两个版本；同时实现两套协议的节点具有 **Dual Stack（双协议栈）**。
 
-### Internet Network-Layer Components
+#### Internet Network-Layer Components
 
 互联网网络层相关机制分成三组：
 
@@ -1236,7 +1240,7 @@ IP 有 IPv4、IPv6 两个版本；同时实现两套协议的节点具有 **Dual
 
 前面的最短路径算法解释了路径如何计算；接下来需要读懂真正沿这些路径传输的 IP 数据报。
 
-### The IPv4 Datagram
+#### The IPv4 Datagram
 
 **IPv4 数据报由首部和数据部分组成。首部有 20 字节固定部分，以及可变长度的可选部分。** 图中每行宽 32 bit，即 4 字节。
 
@@ -1248,7 +1252,7 @@ IPv4 数据报 = 固定首部 20 B + 可选部分 + 数据部分
 
 网络字节序采用 **Big-Endian（大端序）**：多字节数值的高位字节在前。阅读首部图时按从左到右、从上到下的顺序对应字段。
 
-#### Version and Header Length
+##### Version and Header Length
 
 **Version** 占 4 bit，指出 IP 版本；IPv4 的值为 4。
 
@@ -1262,7 +1266,7 @@ IHL = 5 对应 20 字节，表示只有固定首部；IHL > 5 表示还包含可
 
 **读取十六进制首部时，要区分字段的数值与字段所用的单位。** IHL 的单位是 4 字节。
 
-#### Differentiated Services and Total Length
+##### Differentiated Services and Total Length
 
 **Differentiated Services** 用于标记分组所需的服务处理。
 
@@ -1274,19 +1278,19 @@ $$
 
 这里的“数据部分”是交给上层处理的内容，其中可以包含 TCP 或 UDP 首部。
 
-#### Fragmentation-Related Fields
+##### Fragmentation-Related Fields
 
 第二行的 **Identification、DF、MF、Fragment Offset** 与分片有关，分别涉及原始数据报的识别、是否允许分片、后续是否还有分片，以及分片在原始数据中的位置。
 
 读图时先把这几个字段归为同一组，区分它们与总长度、首部长度的作用。
 
-#### **Time to Live (TTL)**
+##### **Time to Live (TTL)**
 
 **TTL** 限制分组在网络中的持续转发。每经过一台路由器， **TTL** 减 1；减到 0 时，路由器丢弃分组，并向源端报告相应错误。
 
 因此，即使出现路由环路，分组也不会一直绕圈。沿途路由器返回的 **ICMP** 错误信息，也是 traceroute／tracert 探测路径所利用的机制。
 
-#### Protocol
+##### Protocol
 
 **Protocol** 标识数据部分应该交给哪一种上层协议处理。例如：
 
@@ -1300,7 +1304,7 @@ $$
 
 **Protocol 区分 IP 所承载的协议；TCP／UDP 的端口号进一步区分应用端点。**
 
-#### **Header Checksum** and Addresses
+##### **Header Checksum** and Addresses
 
 **Header Checksum** 用于检查 IPv4 首部。路由器转发时会修改 **TTL**，因此必须相应更新 **Header Checksum**。
 
@@ -1308,7 +1312,7 @@ $$
 
 读一段 IPv4 首部时，重点是把字段解释连起来：从 Version 判断版本，从 IHL 找到数据开始的位置，从 Total Length 算出数据大小，从 Protocol 判断承载的协议，再结合 **TTL** 和 **Checksum（校验和）** 理解沿途路由器的处理。
 
-#### Header Limits and Service Marking
+##### Header Limits and Service Marking
 
 IHL 的最大值为 $2^4-1=15$，因此首部最长为 $15\times4=60$ B，可选部分最多为 $60-20=40$ B。
 
@@ -1328,7 +1332,7 @@ $$
 
 区分服务字段共 8 bit：高 6 位标记服务类别，低 2 位用于 **Explicit Congestion Notification（显式拥塞通知，ECN）**。实时语音关心较低时延，文件传输更关心完整交付，可以采用不同的服务处理。
 
-#### Computing the **Header Checksum**
+##### Computing the **Header Checksum**
 
 **Header Checksum** 占 16 bit，只检查 IPv4 首部。计算时，将 **Checksum** 字段暂置为 0，把首部按 16 bit 分组，使用反码加法求和，再按位取反。
 
@@ -1344,7 +1348,7 @@ $$
 
 **“校验结果为 0”与“首部中的Checksum字段为 0”是两件事。** 转发时 **TTL** 改变，需要更新 **Checksum**；可选字段发生变化时也一样。
 
-#### Options
+##### Options
 
 可选部分放在固定首部之后，并填充到 4 B 的整数倍。几种典型选项的用途为：
 
@@ -1358,7 +1362,7 @@ $$
 
 可选部分结束后，就是 IPv4 的数据部分；没有可选部分时，数据紧接在 20 B 固定首部之后。
 
-### Packet Fragmentation
+#### Packet Fragmentation
 
 不同链路允许承载的最大分组长度不同。 **MTU** 限制一个网络层分组在该链路上能有多大。
 
@@ -1366,7 +1370,7 @@ $$
 
 有两种处理思路：**源端先获知路径允许的大小，发送合适长度的分组；或在必要时将分组拆成多个分片。** 每个分片都携带自己的 IP 首部，独立进行转发。
 
-#### Transparent and **Nontransparent Fragmentation**
+##### Transparent and **Nontransparent Fragmentation**
 
 **Transparent Fragmentation（透明分片）**：分组进入某个网络时被分片，离开该网络前重新组装。下一段网络需要时，再重新分片。
 
@@ -1383,7 +1387,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261116154233.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### Identification, Flags, and Offset
+##### Identification, Flags, and Offset
 
 **Identification** 占 16 bit。同一原始数据报产生的分片使用相同标识，帮助接收方把分片归组。
 
@@ -1402,7 +1406,7 @@ $$
 
 13 位偏移可表示 $0\sim8191$，共 8192 个偏移单位位置。实际分片数量还受原始数据长度与分片大小约束。
 
-#### Fragment Size Calculation
+##### Fragment Size Calculation
 
 设下一条链路的 **MTU** 为 $M$，每片首部长度为 $H$，原始数据报总长为 $T$。原始数据长度为：
 
@@ -1418,7 +1422,7 @@ $$
 
 先减首部，再向下取到 8 的倍数。第 $i$ 片的偏移为它前面所有 **数据字节数之和除以 8**；每片总长度则是本片数据长度加本片首部。
 
-#### Example
+###### Example
 
 **Fragmenting a 4000-Byte Datagram**
 
@@ -1475,13 +1479,13 @@ $$
 
 </details>
 
-#### Path **MTU** Discovery
+##### Path **MTU** Discovery
 
 **路径 MTU（Path MTU）** 是整条路径上各链路 **MTU** 的最小值，决定一个分组在该路径上不分片时的最大长度。
 
 IPv4 路径 **MTU** 发现利用 DF：源端发送禁止分片的数据报；某台路由器发现它超过输出链路的 **MTU**，就丢弃并返回 **ICMP** 差错，源端再调整发送大小。
 
-#### Example
+###### Example
 
 **From 1400 Bytes to 900 Bytes**
 
@@ -1508,7 +1512,7 @@ $$
 
 </details>
 
-### IPv4 Addressing
+### IPv4 Addressing and Configuration
 
 IPv4 地址长 **32 bit**，用于标识网络接口。一个路由器连接多个子网，其相应接口需要配置各自的地址。
 
@@ -1518,7 +1522,7 @@ IP 地址具有层次结构：高位是 **网络前缀**，低位是 **主机部
 
 点分十进制把 32 bit 分成四个 8-bit 组，每组写成 $0\sim255$ 的十进制数。十六进制则用两个数字表示一个字节。
 
-#### Example
+##### Example
 
 **Converting 128.208.2.151**
 
@@ -1562,7 +1566,7 @@ $$
 
 例如，`/24` 的掩码为 `255.255.255.0`。前缀越长，地址块越小，表示的范围越具体；前缀越短，覆盖的地址越多。
 
-#### Example
+##### Example
 
 **The Prefix 128.13.0.0/16**
 
@@ -1595,13 +1599,13 @@ $$
 
 </details>
 
-### Subnets and **Subnetting**
+#### Subnets and **Subnetting**
 
 **子网（Subnet）** 是主机和路由器接口所在的一个网络范围。识别拓扑中的子网时，可以把路由器各接口从路由器本体上拆开，看形成多少个相互隔离的“岛”。
 
 同一个岛上的接口共享相应的网络前缀。路由器连接这些不同的岛，并在它们之间转发分组。
 
-#### Example
+##### Example
 
 **Counting Six Subnets**
 
@@ -1650,13 +1654,13 @@ $$
 
 </details>
 
-#### Splitting an Address Block
+##### Splitting an Address Block
 
 **Subnetting** 把一个较大的地址块分成多个更小的块，供组织内部的不同网络使用；外部仍可以用一个较短前缀表示整个组织。
 
 内部子网不必一样大。每个子网都需要满足地址块大小与边界对齐要求，且分配范围不能重叠。
 
-#### Example
+###### Example
 
 **Three Departments in 128.208.0.0/16**
 
@@ -1695,7 +1699,7 @@ $$
 
 </details>
 
-#### Selecting a Subnet with a Mask
+##### Selecting a Subnet with a Mask
 
 路由器收到分组后，对目的地址应用各条路由的掩码，检查结果是否等于对应的网络地址：
 
@@ -1728,9 +1732,9 @@ $$
 
 </details>
 
-### Classful Addressing and Address Allocation
+#### Classful Addressing and Address Allocation
 
-#### Historical Address Classes
+##### Historical Address Classes
 
 早期分类地址把单播网络的前缀长度限制为 `/8`、`/16`、`/24`。类别由地址的高位确定：
 
@@ -1746,13 +1750,13 @@ A、B、C 的类别标志也属于前缀，因此剩余的网络编号位分别�
 
 固定块大小会造成浪费：C 类容量较小，B 类又可能远超需求。使用可变长度前缀后，可以按所需地址数量选择块大小。
 
-#### Hierarchical Allocation
+##### Hierarchical Allocation
 
 公网地址按层次分配：全球协调（ICANN）→ 区域互联网注册机构 → ISP／组织 → 网络接口。区域机构的例子包括 ARIN、RIPE NCC、APNIC 和 LACNIC。
 
 组织取得地址块后，再划分内部子网，并为接口分配地址；主机地址还可以由 **DHCP** 自动配置。**给组织分配一块地址，与给一台主机分配地址，是不同层次的工作。**
 
-### **Classless Inter-Domain Routing (CIDR)** and **Route Aggregation**
+#### **Classless Inter-Domain Routing (CIDR)** and **Route Aggregation**
 
 **CIDR** 使用 `地址/前缀长度` 描述网络，不再由 A、B、C 类固定前缀长度。
 
@@ -1763,7 +1767,7 @@ A、B、C 的类别标志也属于前缀，因此剩余的网络编号位分别�
 
 **Route Aggregation** 让远端路由器用一个汇总表项表示多个朝同一方向转发的网络，减少路由表项和通告量。靠近目的地的路由器仍保留区分各子网的详细表项。
 
-#### Example
+##### Example
 
 **Cambridge, Edinburgh, and Oxford**
 
@@ -1811,13 +1815,13 @@ London 要区分三个大学，保留三个具体前缀；New York 到这些地�
 
 </details>
 
-#### Longest Prefix Matching
+##### Longest Prefix Matching
 
 路由表中的前缀允许包含关系。目的地址同时匹配多条路由时，选择 **Longest Prefix Match（最长匹配前缀）**，也就是覆盖范围最具体的一条。
 
 检查顺序是：**先确认匹配，再在匹配项中比较长度。** 一个很长但不匹配的前缀不能被选中。
 
-#### Example
+###### Example
 
 **London or San Francisco?**
 
@@ -1843,7 +1847,7 @@ London 要区分三个大学，保留三个具体前缀；New York 到这些地�
 
 </details>
 
-#### Example
+##### Example
 
 **Allocating Addresses to Four Organizations**
 
@@ -1919,7 +1923,7 @@ $$
 
 </details>
 
-### Special IPv4 Addresses
+#### Special IPv4 Addresses
 
 几个特殊地址有固定用途：
 
@@ -1933,7 +1937,7 @@ $$
 
 `255.255.255.255` 与某个子网的广播地址也要区分。例如 `128.13.255.255` 的含义由 `128.13.0.0/16` 决定，它的 **主机部分** 为全 1。
 
-### **Network Address Translation (NAT)**
+#### **Network Address Translation (NAT)**
 
 **NAT** 在内部网络和外部网络之间修改地址，使许多内部主机共享较少的外部 IPv4 地址。
 
@@ -1957,7 +1961,7 @@ $$
 
 外部服务器把回复送到公网地址和端口， **NAT** 查表后恢复内部目的端点。 **NAT** 常与防火墙集成；防火墙负责允许或拒绝流量，地址转换负责改写与映射。
 
-#### Example
+##### Example
 
 **A Web Request through NAT**
 
@@ -1991,7 +1995,7 @@ $$
 
 </details>
 
-#### Example
+##### Example
 
 **Three Internal Endpoints, One Public Address**
 
@@ -2015,7 +2019,7 @@ $$
 
 </details>
 
-#### State and Layering
+##### State and Layering
 
 **NAT** 节约地址，同时引入几方面的依赖：
 
@@ -2025,7 +2029,7 @@ $$
 
 **依赖映射状态。** **NAT** 的映射表丢失后，原有通信的返回包可能无法交给正确的内部端点。中间设备因此保存了与通信有关的状态，增加了故障恢复的要求。
 
-### **Dynamic Host Configuration Protocol**
+#### **Dynamic Host Configuration Protocol**
 
 **DHCP** 为主机自动提供 IP 地址、 **Subnet Mask**、**Default Gateway** 和 **DNS** 服务器等配置。
 
@@ -2033,7 +2037,7 @@ $$
 
 例如 11:45 获得租约、12:45 到期，对应租期为 1 小时。网络配置详情中，可以一起查看地址、掩码、网关、 **DHCP** 服务器、**DNS** 服务器和租约时间。
 
-#### Discover, Offer, Request, and ACK
+##### Discover, Offer, Request, and ACK
 
 新客户端初次获取地址，采用四步交互：
 
@@ -2052,7 +2056,7 @@ $$
 
 **DHCP** 使用 UDP：**服务器端口为 67，客户端端口为 68。**
 
-#### Example
+###### Example
 
 **Leasing 223.1.2.4**
 
@@ -2082,11 +2086,11 @@ $$
 
 </details>
 
-#### **DHCP** Relay
+##### **DHCP** Relay
 
 本地广播不能直接穿过普通路由器到达另一个子网。 **DHCP** 服务器位于远端时，需要 **DHCP 中继代理（DHCP Relay Agent）**：接收本地请求，携带客户端所属网络的信息转交给服务器，再把服务器的回答送回客户端网络。
 
-#### Example
+###### Example
 
 **A DHCP Server in Another Subnet**
 
@@ -2120,7 +2124,7 @@ PC1  ←─ ACK            ── R1 ←─ 确认租约 ── DHCP Server
 
 </details>
 
-#### Broadcast Domains
+##### Broadcast Domains
 
 理解 **DHCP** Relay，需要把 **广播域** 和 **Collision Domain（冲突域）** 分开：
 
@@ -2182,7 +2186,7 @@ $$
 
 可使用两种压缩：省略一组内部的 **前导 0**；用 `::` 代替连续的全零组。一个地址最多使用一次 `::`，才能唯一确定需要补回多少组。
 
-#### Example
+##### Example
 
 **Compressing and Expanding an IPv6 Address**
 
@@ -2261,11 +2265,11 @@ IPv6 固定首部 → 扩展首部 1 → 扩展首部 2 → TCP／UDP → 上层
 
 选项类型中的高 2 位还规定不认识该选项时的动作：跳过；丢弃；丢弃并报告 **ICMP** 错误；或根据目的地址是否为多播决定是否报告。这样可以在扩展功能时保留明确的处理规则。
 
-### Transition from IPv4 to IPv6
+#### Transition from IPv4 to IPv6
 
 IPv4 与 IPv6 需要逐步共存，主要理解 **Dual Stack** 与 **隧道**。
 
-#### **Dual Stack**
+##### **Dual Stack**
 
 **Dual Stack** 表示同一设备完整实现 IPv4 和 IPv6，两套协议分别处理相应报文。
 
@@ -2276,7 +2280,7 @@ IPv6 报文 → IPv6 协议栈与转发处理
 
 双栈提供两种处理能力；在 IPv4、IPv6 报文格式之间互相转换，还需要额外的转换机制。
 
-#### Example
+###### Example
 
 **What Happens to the Flow Label?**
 
@@ -2295,7 +2299,7 @@ A 发出的 IPv6 报文包含 Flow Label = X。IPv4 首部没有对应的 Flow L
 
 </details>
 
-#### Tunneling
+##### Tunneling
 
 **隧道（Tunneling）** 把整个 IPv6 数据报放入 IPv4 的数据部分，让中间 IPv4 网络负责承载：
 
@@ -2306,7 +2310,7 @@ A 发出的 IPv6 报文包含 Flow Label = X。IPv4 首部没有对应的 Flow L
 
 入口封装，出口解封装。中间节点按外层地址转发，内层 IPv6 地址与协议特有信息可以保留下来。
 
-#### Example
+###### Example
 
 **An IPv6 Tunnel from B to E**
 
@@ -2338,7 +2342,7 @@ C、D 只需识别外层 IPv4 首部，把分组送到 E，无须理解里面的
 
 </details>
 
-#### Example
+###### Example
 
 **Paris to London**
 
@@ -2364,7 +2368,7 @@ Paris 主机      隧道入口       IPv4 中间网络       隧道出口      L
 
 IP 负责数据传送，配套的控制与辅助协议承担错误报告、地址配置和地址解析。IPv4 中包括 **ICMP、DHCP、ARP**；IPv6 中也有相应的 **ICMP**、 **DHCP** 机制，并用邻居发现协议 NDP 完成相关链路上的发现与解析。
 
-### **ICMP**
+#### **ICMP**
 
 **ICMP** 用于报告 IP 分组处理中的异常，也用于网络诊断。例如，路由器无法找到目的网络，或转发时 **TTL** 耗尽，就可以向源主机发送相应的 **ICMP** 报文。
 
@@ -2376,7 +2380,7 @@ IP 负责数据传送，配套的控制与辅助协议承担错误报告、地�
 
 **ICMP** 首部中的 **Type** 指定消息类别，**Code** 进一步说明该类别中的具体情况。它还包含自己的 **Checksum**，用于检查 **ICMP** 报文。
 
-#### Message Types
+##### Message Types
 
 | Type | Code | 含义 |
 | --- | --- | --- |
@@ -2392,7 +2396,7 @@ IP 负责数据传送，配套的控制与辅助协议承担错误报告、地�
 
 重点记住四组：**请求 `(8,0)`、应答 `(0,0)`、TTL 到期 `(11,0)`、端口不可达 `(3,3)`**。Source Quench 属于早期的拥塞通知机制。
 
-#### Quoting the Original Datagram
+##### Quoting the Original Datagram
 
 **差错报告需要指出：哪个原始分组出了什么问题。** 因此， **ICMP** 差错报文中会带回触发错误的原始 IPv4 首部和数据开头的一部分。经典格式至少包含原始数据部分的前 8 字节，实际抓包中也可能带回更多内容。
 
@@ -2407,7 +2411,7 @@ IP 负责数据传送，配套的控制与辅助协议承担错误报告、地�
 
 Echo Request／Reply 用于回显测试，其内容包含标识、序号与测试数据，与这里的差错引用格式不同。
 
-### Ping
+##### Ping
 
 `ping` 向目标发送 **Echo Request（Type 8，Code 0）**；目标收到后返回 **Echo Reply（Type 0，Code 0）**。
 
@@ -2424,7 +2428,7 @@ $$
 
 收到正确应答说明这次探测成功往返；没有收到应答，也可能与报文丢失或过滤有关。
 
-#### Example
+###### Example
 
 1. **Matching an Echo Request and Reply**
 
@@ -2518,11 +2522,11 @@ $$
 
 </details>
 
-### Traceroute and Tracert
+##### Traceroute and Tracert
 
 **路由追踪** 通过逐步增加探测报文的 **TTL**，找到沿途返回 **ICMP** 报告的路由器。
 
-#### Increasing the **TTL**
+###### Increasing the **TTL**
 
 假设路径为：
 
@@ -2543,7 +2547,7 @@ TTL = 4：探测报文到达目的主机
 
 每次探测都以最终主机为目的 IP，只改变起始 **TTL**。记录发送与响应时刻，可以计算 **源主机到该响应节点再返回的 RTT**；相邻两行 RTT 的差值不能直接当作两台路由器之间的链路时延。
 
-#### Recognizing the Destination
+###### Recognizing the Destination
 
 中间路由器通过 `(11,0)` 报告 **TTL** 到期；到达目的主机时，结束标志取决于探测方式。
 
@@ -2556,7 +2560,7 @@ TTL = 4：探测报文到达目的主机
 | UDP traceroute | UDP 数据报 | **ICMP** `(11,0)` | **ICMP** `(3,3)` |
 | Windows tracert | **ICMP** Echo Request `(8,0)` | **ICMP** `(11,0)` | **ICMP** Echo Reply `(0,0)` |
 
-#### Example
+###### Example
 
 1. **Reading a Tracert Result**
 
@@ -2740,7 +2744,7 @@ $$
 </details>
 
 
-### **Address Resolution Protocol**
+#### **Address Resolution Protocol**
 
 **Address Resolution Protocol** 根据同一链路上的 IPv4 地址，查询对应的 MAC 地址。以太网使用 48 bit 的 MAC 地址标识帧的发送者和接收者。
 
@@ -2751,7 +2755,7 @@ $$
 
 **IP 地址用于跨网络寻址和路由；MAC 地址用于当前链路上的帧交付。** 路由器先确定从哪个接口、向哪个下一跳转发，**ARP** 再补齐发送帧需要的地址。
 
-#### Requests and Replies
+##### Requests and Replies
 
 发送方先查 **ARP 缓存**。没有可用映射时，在本地链路广播请求：“谁拥有这个 IP 地址？请告诉我你的 MAC 地址。”
 
@@ -2763,7 +2767,7 @@ $$
 
 **ARP** 直接封装在以太网帧中，EtherType 为 `0x0806`；其外面没有 IPv4 首部。
 
-#### Example
+###### Example
 
 1. **Two Hosts on the CS Network**
 
@@ -2832,7 +2836,7 @@ $$
 
 </details>
 
-#### **ARP** Cache and **Gratuitous ARP（免费 ARP）**
+##### **ARP** Cache and **Gratuitous ARP（免费 ARP）**
 
 主机和路由器都维护 **ARP** 缓存，保存 **IP 地址、MAC 地址及老化时间**。再次向同一邻居发送时，可以直接使用缓存中的映射；表项老化后重新解析，以适应设备和地址的变化。
 
@@ -2846,7 +2850,7 @@ $$
 - **更新邻居缓存**：地址配置变化后，及时通告新的映射。
 - **主备切换**：备用设备接管相同 IP 后，通告新的 MAC，使后续帧转向接管设备。
 
-#### Example
+###### Example
 
 **A Gratuitous ARP Reply**
 
@@ -2881,7 +2885,7 @@ Sender IP 与 Target IP 相同，表示这次通告针对发送者自己的地�
 
 </details>
 
-#### The **Default Gateway**
+##### The **Default Gateway**
 
 目的主机位于其他子网时，主机按路由表选择下一跳。**Default Gateway** 提供没有更具体路由时的转发出口，其地址是连接本地子网的路由器接口地址。
 
@@ -2889,7 +2893,7 @@ Sender IP 与 Target IP 相同，表示这次通告针对发送者自己的地�
 
 路由器直接管理自身各接口的地址。分组在其内部从输入接口转到输出接口，由路由表和转发逻辑完成；准备从以太网接口发出时，才需要取得相 **Adjacency** 收方的 MAC。
 
-#### Example
+###### Example
 
 1. **From the CS Network to the EE Network**
 
@@ -2976,11 +2980,11 @@ $$
 
 </details>
 
-#### **Proxy ARP（代理 ARP）**
+##### **Proxy ARP（代理 ARP）**
 
 **Proxy ARP** 由路由器代替远端主机回应 **ARP** 查询，向请求方提供自己在本地链路上的 MAC。请求方随后把帧交给该路由器，路由器再按目的 IP 转发。
 
-#### Example
+###### Example
 
 **Answering for Host 4**
 
@@ -3003,7 +3007,7 @@ Host 1 发出的帧采用 `E1 → E3`，内部 IP 数据报仍为 `192.32.65.7 �
 
 </details>
 
-#### **DNS** and **ARP**
+##### **DNS** and **ARP**
 
 **Domain Name System** 把主机名解析为 IP 地址，查询对象可以位于远端网络。例如执行 `nslookup www.baidu.com`，可以查询该域名对应的 IP 地址。
 
@@ -3037,7 +3041,7 @@ Host 1 发出的帧采用 `E1 → E3`，内部 IP 数据报仍为 `192.32.65.7 �
 
 Internet 的主要骨干包括 **Tier-1 网络**，它们使用高速链路和路由器，与区域网、ISP、数据中心等互联；家庭、学校、企业和移动网络再接入这些网络。网络之间也可以直接互联，因此整体包含多种层次和横向连接。**IP 为这些不同网络提供共同的数据报格式和寻址方式。**
 
-### Devices and Forwarding
+#### Devices and Forwarding
 
 不同设备处理的对象和转发依据不同：
 
@@ -3046,7 +3050,9 @@ Internet 的主要骨干包括 **Tier-1 网络**，它们使用高速链路和�
 - **路由器** 工作在网络层，从帧中取出 IP 分组，根据目的 IP 查表，再按输出链路重新封装。
 - **高层网关** 可以在运输层或应用层进行协议转换。
 
-### **Routing Information Protocol**
+### Intra-AS Routing with RIP and OSPF
+
+#### **Routing Information Protocol**
 
 **[Routing Information Protocol](https://www.rfc-editor.org/rfc/rfc2453.html)** 使用距离向量算法，以 **跳数** 衡量路径代价。每个路由器维护目的子网、下一跳和距离，并与邻居交换到各个子网的距离。
 
@@ -3065,7 +3071,7 @@ $$
 
 **RIP** 的更新依赖邻居逐步传播，因此仍需处理距离向量算法中的无穷计数与收敛问题。**RIP 服务于网络层路由，协议处理可以由应用进程实现，通过 UDP 交换报文。** 得到的路由用于指导 IP 分组转发。
 
-#### Example
+##### Example
 
 1. **Counting Hops to Six Subnets**
 
@@ -3129,7 +3135,7 @@ A 自己到 z 的下一跳是 C；D 先把分组交给 A，所以 **D 的下一�
 
 </details>
 
-### **Open Shortest Path First**
+#### **Open Shortest Path First**
 
 **[Open Shortest Path First](https://www.rfc-editor.org/rfc/rfc2328.html)** 使用链路状态算法。路由器发布相邻链路及其代价，通过洪泛交换信息，建立 **Link-State Database（链路状态数据库，LSDB）**，再以自己为根运行 Dijkstra 算法。
 
@@ -3137,7 +3143,7 @@ A 自己到 z 的下一跳是 C；D 先把分组交给 A，所以 **D 的下一�
 
 **链路状态变化会触发更新；即使内容没有变化，自生成的 Link-State Advertisement（链路状态通告，LSA） 也会在 30 分钟时刷新。** **OSPF** 报文直接封装在 IP 中，IPv4 首部的 **Protocol = 89**。
 
-#### Link Costs and Equal-Cost Paths
+##### Link Costs and Equal-Cost Paths
 
 **OSPF** 将路由器和网络抽象成带权有向图。一条路径的代价是沿途输出接口代价之和：
 
@@ -3149,7 +3155,7 @@ $$
 
 如果到同一目的地存在多条最短路径，**OSPF** 可以保留这些路径并分担流量，这称为 **Equal-Cost Multipath（等价多路径，ECMP）**。比较的是完整路径的总代价。
 
-#### Example
+###### Example
 
 1. **Representing an AS as a Directed Graph**
 
@@ -3214,7 +3220,7 @@ $$
 
 </details>
 
-#### Areas and Router Roles
+##### Areas and Router Roles
 
 **OSPF** 可以把一个 **AS** 划分为多个 **区域（Area）**。各区域内部维护详细拓扑，向外提供目的网络及到达代价，减少拓扑信息的传播和计算范围。
 
@@ -3233,7 +3239,7 @@ $$
 
 **Stub Area（末梢区域）** 可以通过配置阻止 **AS** 外部 **LSA** 进入，访问 **AS** 外部目的地时使用 **ABR** 提供的默认路由，从而减小区域内的数据库。
 
-#### Example
+###### Example
 
 **Routing between Area 2 and Area 1**
 
@@ -3254,7 +3260,7 @@ Area 2 被配置为 **Stub Area**。它访问 **AS** 外部网络时，可以把
 
 </details>
 
-#### Neighbors and **Adjacencies**
+##### Neighbors and **Adjacencies**
 
 路由器通过 **Hello** 报文发现并维护邻居关系；满足条件的邻居进一步建立 **Adjacency**，同步 **Link-State Database**。
 
@@ -3264,7 +3270,7 @@ Area 2 被配置为 **Stub Area**。它访问 **AS** 外部网络时，可以把
 
 **DR** 协调该网络上的链路状态交换；数据分组仍按计算出的路由转发。
 
-#### **OSPF** Messages
+##### **OSPF** Messages
 
 **OSPF** 使用五类报文完成邻居发现、数据库同步和可靠洪泛：
 
@@ -3280,7 +3286,7 @@ Area 2 被配置为 **Stub Area**。它访问 **AS** 外部网络时，可以把
 
 **LSA 的序号用于判断新旧，确认与重传使洪泛可靠。** 新信息逐步传遍区域，使路由器的数据库收敛到一致状态，再据此更新最短路径和路由表。
 
-### **Border Gateway Protocol**
+### Inter-AS Routing with **Border Gateway Protocol**
 
 **Border Gateway Protocol** 用于 **Autonomous System** 之间交换路由。每个 **AS** 由 **Autonomous System Number（自治系统号，ASN）** 标识，通告的目的地用 CIDR 前缀表示，可以对应一个子网或一组聚合后的子网。
 
@@ -3294,7 +3300,7 @@ Area 2 被配置为 **Stub Area**。它访问 **AS** 外部网络时，可以把
 
 只有一个对外出口的 **Stub Network（末端网络）**，通常设置默认路由即可。连接多个 ISP 的 **多宿主网络（Multihoming）** 则可以利用 **BGP** 宣告自己的前缀、选择出口，并在一条外部链路故障时使用其他链路。
 
-#### Example
+##### Example
 
 **Routing Policy Constraints**
 
@@ -3324,7 +3330,7 @@ Area 2 被配置为 **Stub Area**。它访问 **AS** 外部网络时，可以把
 
 域内的 **OSPF** 等协议负责计算到下一跳、出口路由器的内部路径。**iBGP 分发外部可达信息，IGP 提供内部可达性。**
 
-#### Example
+##### Example
 
 **Sharing an External Prefix**
 
@@ -3355,7 +3361,7 @@ Area 2 被配置为 **Stub Area**。它访问 **AS** 外部网络时，可以把
 
 **路由通告由目的网络向外传播；数据分组沿学到的路由走向目的网络。**
 
-#### Example
+##### Example
 
 **Propagating a Route to Prefix C**
 
@@ -3393,7 +3399,7 @@ AS3 发出通告时，路径为 `AS3`。AS2 向 AS1 转发通告时，在前面�
 
 两种关系决定了通告哪些路由、允许转发哪些流量。一个网络愿意交换对方发给自己的流量，并不自动承担对方去往第三方的中转。
 
-#### Example
+##### Example
 
 **Four Autonomous Systems**
 
@@ -3431,7 +3437,7 @@ AS_PATH 较短表示经过的 **AS** 较少。不同 **AS** 的内部规模差�
 
 当其他优先条件相同时，可以选择 **域内代价最低的出口**，尽快把流量交给下一个 **AS**。这称为 **Hot-Potato Routing**，也叫就近出口。
 
-#### Example
+##### Example
 
 **Choosing the Nearest Exit**
 
@@ -3513,13 +3519,15 @@ RTT：66 ms、67 ms、66 ms
 
 </details>
 
-## **Multiprotocol Label Switching（多协议标签交换，MPLS）**
+## Multiprotocol Label Switching and Internetworking
 
 **Multiprotocol Label Switching** 在分组前增加标签。进入 **MPLS** 网络后，路由器根据固定长度的标签查表，决定输出接口及标签操作；离开该网络后，分组可以继续按 IP 地址转发。
 
 IP 转发使用目的地址做最长前缀匹配。标签转发使用当前标签查找已建立的映射，便于把多条流组织到共同路径上，也便于按业务要求安排路径和服务等级。
 
-### **Label Stack Entry（标签栈项）**
+### MPLS Labels and Forwarding Paths
+
+#### **Label Stack Entry（标签栈项）**
 
 **MPLS** **Label Stack（标签栈）** 位于 **数据链路层首部与网络层首部之间**，常被称为“第 2.5 层”。原有 IP 首部仍然保留，所以标签交换可以与 IP 数据报转发配合使用。
 
@@ -3538,7 +3546,7 @@ IP 转发使用目的地址做最长前缀匹配。标签转发使用当前标�
 
 图中的 TCP 段先封装进 IP 分组，前面加入 **MPLS** **Label Stack Entry**，再装入 PPP 帧。每经过一跳，链路层封装按该跳的链路协议处理。
 
-### Label Switching
+#### Label Switching
 
 **Label Switching Router（标签交换路由器，LSR）** 根据输入标签查表，需要时结合输入接口，得到输出接口和相应操作。典型的转发表关系为：
 
@@ -3556,13 +3564,13 @@ $$
 - **Swap**：替换栈顶标签，沿路径继续转发。
 - **Pop**：弹出栈顶标签，露出下一层标签或原来的 IP 分组。
 
-### **Forwarding Equivalence Classes（转发等价类，FEC）**
+#### **Forwarding Equivalence Classes（转发等价类，FEC）**
 
 **Forwarding Equivalence Class** 把采用相同转发处理的分组归为一组。分类可以结合目的前缀、出口、业务类别等信息。
 
 多个流如果要经过同一段路径，并接受相同的转发处理，可以在这一段使用同一套标签映射。它们仍携带各自的 IP 首部，离开公共路径后，可以按最终目的地址继续分流。
 
-#### Example
+##### Example
 
 **Forwarding and Aggregating IP Packets**
 
@@ -3583,13 +3591,13 @@ $$
 
 </details>
 
-### **Label Stacks**
+#### **Label Stacks**
 
 **MPLS** 可以叠加多个标签，形成 **Label Stack**。当前转发主要使用栈顶标签；到达这一层路径的终点后，弹出栈顶，继续处理下一层。
 
 栈底是最靠近 IP 首部的标签，其 **S = 1**；其他标签的 **S = 0**。S 表明弹出当前栈项后，下面是否还有标签。
 
-#### Example
+##### Example
 
 **Sharing a Path with an Outer Label**
 
@@ -3612,7 +3620,7 @@ $$
 
 </details>
 
-### Establishing **Label-Switched Paths（标签交换路径，LSP）**
+#### Establishing **Label-Switched Paths（标签交换路径，LSP）**
 
 **Label-Switched Path** 是分组按标签转发表经过的一条路径。路由和标签分发由网络内的控制协议完成，终端主机可以直接发送普通 IP 数据报。
 

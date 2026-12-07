@@ -8,7 +8,7 @@ category: 笔记
 draft: false
 ---
 
-## Overview of Data link layer
+## Data Link Services and Framing
 
 ### The Design Principles of the Data Link Layer
 
@@ -23,7 +23,7 @@ draft: false
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261012202523.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Position and Implementation
+#### Position and Implementation
 
 发送端从网络层取得 **分组（Packet）** ，加上本层头尾后形成 **帧（Frame）** ，再交给物理层；接收端沿相反方向处理。
 
@@ -33,15 +33,15 @@ draft: false
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261012202749.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### **Error Control（差错控制）** and **Flow Control**
+#### **Error Control（差错控制）** and **Flow Control**
 
 可靠传输中，三个机制相互配合：
 
 **确认（ACK）** 反馈接收情况； **计时器（Timer）** 避免丢帧后无限等待； **序号（Sequence Number）** 帮助识别重复帧。
 
-## Data link layer: Framing
+### Framing Methods
 
-### Frame Format and Frame Boundaries
+#### Frame Format and Frame Boundaries
 
 一般帧结构为：
 
@@ -56,7 +56,7 @@ draft: false
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261012203231.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Byte Count
+#### Byte Count
 
 **字节计数法** 在头部使用一个字段说明整帧的字节数。
 
@@ -70,7 +70,7 @@ draft: false
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261012203311.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Flag Bytes with **Byte Stuffing（字节填充）**
+#### Flag Bytes with **Byte Stuffing（字节填充）**
 
 在帧首、帧尾加入特殊的 **标志字节（FLAG）** ：
 
@@ -82,7 +82,7 @@ FLAG | Header | Payload | Trailer | FLAG
 
 问题是： **数据本身也可能包含 FLAG。** 为使任意数据都能传输，需要使用 **Byte Stuffing** ：数据中的 FLAG 前加一个转义字节 `ESC`；数据中的 ESC 前也加一个 ESC。接收端遇到 ESC 时，去掉转义用的 ESC，把紧随其后的字节作为普通数据处理。
 
-#### Examples
+##### Examples
 
 ```text
 原始数据           填充后
@@ -112,7 +112,7 @@ B    → B
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261012203524.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Flag Bits with **Bit Stuffing（比特填充）**
+#### Flag Bits with **Bit Stuffing（比特填充）**
 
 **Bit Stuffing** 直接在比特层面工作，帧内容可以包含任意数量的比特。
 
@@ -128,7 +128,7 @@ $$
 
 真正的边界 FLAG 保持原样。这样，帧内部就不会未经处理地出现与边界完全相同的 `01111110`。
 
-#### Examples
+##### Examples
 
 **数据中恰好出现 FLAG 的位型：**
 
@@ -150,7 +150,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261012203636.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Physical Layer Coding Violations
+#### Physical Layer Coding Violations
 
 **物理层编码违例法** 利用正常数据编码不会使用的信号，表示帧的开始或结束。
 
@@ -162,11 +162,11 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261012204257.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Combining Framing Methods
+#### Combining Framing Methods
 
 实际协议可以组合使用几种方法。例如，用 **Preamble（前导码）＋长度字段** 说明： **Preamble** 让接收方准备接收、建立同步，长度字段辅助定位帧尾。
 
-## Data link layer: **Error Control**
+## Error Control
 
 ### Error Models and Basic Strategies
 
@@ -264,7 +264,7 @@ $$
 
 </details>
 
-#### Example
+##### Example
 
 **Four Valid Codewords**
 
@@ -356,7 +356,7 @@ $$
 
 **快速编码方法** ：将所有取值为 1 的 **数据位的位置号** 转成二进制，再逐位异或；所得结果按高位到低位写入 $p_8,p_4,p_2,p_1$ 等相应校验位置。
 
-#### Example
+##### Example
 
 **Encoding an 8-Bit Message**
 
@@ -495,7 +495,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261012205135.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### Convolutional Decoding and **Trellis Diagram（网格图）**
+##### Convolutional Decoding and **Trellis Diagram（网格图）**
 
 译码的基本目标是：找出最可能产生收到的输出序列的输入序列。
 
@@ -551,7 +551,7 @@ NASA 二进制 **Convolutional Code** 的应用图，每输入 1 位产生 2 位
 
 该码的 $d_{\min}=2$，保证检出 1 位错误，不能保证纠正任何一位错误。
 
-#### Example
+##### Example
 
 **Error Correction versus Detection and Retransmission**
 
@@ -649,7 +649,7 @@ $$
 
 **接收端** ：把数据与收到的 **Checksum** 一起累加并回卷；结果为 `FFFF`，等价于再取反得到 `0000`，表示校验通过。
 
-#### Example
+##### Example
 
 **Computing and Checking the Checksum**
 
@@ -719,7 +719,7 @@ $$
 
 模 2 加法与减法都等同于 **异或** ，不产生普通二进制加减中的进位或借位。
 
-#### **CRC** Encoding and Verification
+##### **CRC** Encoding and Verification
 
 设生成多项式 $P(x)$ 的次数为 $r$。
 
@@ -741,7 +741,7 @@ $$
 
 接收端用同一个 $P$ 去除收到的完整码字。余数非零表示检测到错误；余数为零表示通过本次 **CRC** 检查。
 
-#### Example
+###### Example
 
 **CRC Long Division**
 
@@ -796,7 +796,7 @@ $$
 
 </details>
 
-#### Undetected Error Patterns
+##### Undetected Error Patterns
 
 **错误模式本身能被 $P$ 整除，会怎样？**
 
@@ -821,11 +821,13 @@ $$
 
 </details>
 
-## Elementary data link protocols
+## Reliable Data Link Protocols
 
 前面的编码解决“收到的比特是否正确”，接下来要解决 **帧丢失、确认丢失、接收方来不及处理，以及重传造成重复** 等协议问题。
 
-### Protocol Model and Primitives
+### Elementary Data Link Protocols
+
+#### Protocol Model and Primitives
 
 网络层交给链路层的是 **分组** ，链路层把它装入 **帧** 后交给物理层。接收端反向处理。
 
@@ -843,7 +845,7 @@ $$
 
 `frame_arrival`、`cksum_err`、`timeout` 分别表示完整帧到达、校验出错、定时器超时等事件。
 
-### A Utopian **Simplex（单工）** Protocol
+#### A Utopian **Simplex（单工）** Protocol
 
 **理想Simplex协议：发送方一直发，接收方一直收。**
 
@@ -868,7 +870,7 @@ $$
 
 </details>
 
-### A **Simplex** **Stop-and-Wait（停等）** Protocol for an Error-Free Channel
+#### A **Simplex** **Stop-and-Wait（停等）** Protocol for an Error-Free Channel
 
 现在保留“信道无错”，但允许接收方处理速度有限、缓冲有限。
 
@@ -887,7 +889,7 @@ $$
 
 > **单向数据与双向通信** ：分组仍只从 A 发往 B，但确认需要从 B 返回 A。因此，承载它的链路至少要允许双向交替通信。
 
-### A **Simplex** **Stop-and-Wait** Protocol for a Noisy Channel
+#### A **Simplex** **Stop-and-Wait** Protocol for a Noisy Channel
 
 进一步允许 **数据帧或确认帧损坏、丢失** ，仅靠“发送后等待”会出现永久等待。
 
@@ -897,7 +899,7 @@ $$
 
 **Error-Detecting Code** 判断收到的帧是否损坏； **ACK** 反馈接收结果； **定时器** 避免无限等待； **序号** 区分新帧与旧帧的重传副本； **发送缓冲** 保留尚未确认的分组，以便重传。
 
-#### Why a Timer Is Needed
+##### Why a Timer Is Needed
 
 发出帧后启动定时器。如果一直得不到有效确认，就重传当前帧。
 
@@ -905,7 +907,7 @@ $$
 
 定时器过短会制造不必要的重传；过长则使真实丢帧后的恢复变慢。
 
-#### Why a Sequence Number Is Needed
+##### Why a Sequence Number Is Needed
 
 **数据正确到达，ACK 丢失。**
 
@@ -925,7 +927,7 @@ $$
 
 </details>
 
-#### Why One Bit Is Sufficient
+##### Why One Bit Is Sufficient
 
 **Stop-and-Wait** 时，同一方向最多有一帧尚未确认。在按序传输的信道假设下，接收方只需区分 **当前期待的新帧** 与 **上一帧的重传副本** 。
 
@@ -946,7 +948,7 @@ $$
 
 </details>
 
-#### Sender and Receiver Logic
+##### Sender and Receiver Logic
 
 **`ACK n` 表示已经正确接收序号为 $n$ 的帧** 。
 
@@ -994,7 +996,7 @@ $$
 
 </details>
 
-#### Operations of **Stop-and-Wait**
+##### Operations of **Stop-and-Wait**
 
 | 情形 | 发送方与接收方的行为 |
 | --- | --- |
@@ -1005,11 +1007,11 @@ $$
 
 **丢失 ACK 不应导致分组重复交付；损坏数据不应被交付；旧 ACK 不应误确认当前新帧。**
 
-## **Sliding window（滑动窗口）** protocols
+### Sliding Window Fundamentals
 
 **Sliding Window** 把 **双向传输、确认、发送缓冲与Flow Control** 统一起来。窗口大于 1 时，还允许多帧在途，减少 **Stop-and-Wait** 造成的闲置。
 
-### **Piggybacking（捎带确认／驮运）**
+#### **Piggybacking（捎带确认／驮运）**
 
 双方都有数据要发时，一个方向上传送的数据帧，可以同时携带对另一方向数据的确认。
 
@@ -1025,7 +1027,7 @@ A ─── 数据 A1 ＋ 对 B0 的 ACK ──→ B
 
 `seq` 标识本帧携带的数据；`ack` 确认对端先前发来的数据。
 
-#### How Long Should an ACK Wait?
+##### How Long Should an ACK Wait?
 
 不能无限等待下一份反向数据，否则发送方可能一直收不到确认。
 
@@ -1035,9 +1037,9 @@ A ─── 数据 A1 ＋ 对 B0 的 ACK ──→ B
 
 > 后面的协议 5 为简化代码，只使用 **Piggybacking**；协议 6 增加独立 ACK 与 ACK 定时器。
 
-### The Essence of All **Sliding Window** Protocols
+#### The Essence of All **Sliding Window** Protocols
 
-#### Sequence Space and Window Size
+##### Sequence Space and Window Size
 
 若序号字段为 $k$ 位，记序号空间大小为 $M$：
 
@@ -1053,7 +1055,7 @@ $$
 
 **序号空间大小** 决定可用编号有多少； **窗口大小** 决定同时允许多少帧处于相应状态。
 
-#### Sending Window
+##### Sending Window
 
 发送窗口规定当前允许发送的连续循环序号范围，其中既可以有已发出但未确认的帧，也可以有尚未使用的发送额度。
 
@@ -1069,7 +1071,7 @@ $$
 
 取入并发送新分组，会增加未确认帧数；收到有效确认后，释放已确认帧的缓冲，窗口前沿可以继续推进。窗口满时暂停接收网络层的新分组，空位出现后再放行，这就是 **Flow Control**。
 
-#### Receiving Window
+##### Receiving Window
 
 接收窗口由 **当前允许接收的帧序号集合** 构成。
 
@@ -1082,7 +1084,7 @@ $$
 
 发送窗口与接收窗口的大小、上下边界不必相同。例如，接收方已经收到一帧并推进窗口时，ACK 可能仍在途中，发送方尚未推进。
 
-#### Example
+###### Example
 
 **A Window of Size One**
 
@@ -1097,7 +1099,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261019101016.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### Logical Windows and Buffers
+##### Logical Windows and Buffers
 
 **帧、缓冲区、Sliding Window分别是什么？**
 
@@ -1119,7 +1121,7 @@ $$
 
 </details>
 
-### A One-Bit **Sliding Window** Protocol
+#### A One-Bit **Sliding Window** Protocol
 
 **协议 4 是双向Stop-and-Wait协议** ：双方同时具有发送和接收职责，最大发送窗口与接收窗口均为 1，序号为 0、1。
 
@@ -1129,7 +1131,7 @@ $$
 
 **`frame_expected`** ：本机接下来期待从对端收到的序号。
 
-#### Initial ACK and State Variables
+##### Initial ACK and State Variables
 
 `next_frame_to_send` 描述本机发往对端的方向，`frame_expected` 描述对端发往本机的方向。
 
@@ -1143,7 +1145,7 @@ $$
 
 **初始 `ack=1` 不表示真的收到过帧 1。** 它是初始化约定：对方正在等待帧 0 的确认，收到初始 ACK1 不会误判帧 0 已成功到达。这个 ACK 也不表示希望对方下一帧发送 1。
 
-#### Two Independent Checks
+##### Two Independent Checks
 
 收到一个未损坏的帧后，需要分别处理其数据与 **Piggybacking**：
 
@@ -1168,7 +1170,7 @@ s.seq  = next_frame_to_send
 s.ack  = 1 - frame_expected
 ```
 
-#### Example
+##### Example
 
 **Normal and Simultaneous Starts**
 
@@ -1208,11 +1210,13 @@ A → B：(0, 1, A2)
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261012211600.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Pipelining and Link Utilization
+### Pipelining, Go-Back-N, and Selective Repeat
+
+#### Pipelining and Link Utilization
 
 **Stop-and-Wait的主要效率问题是：Propagation Delay（传播时延）较长时，链路的大量时间花在等待 ACK。** 窗口扩大后，可以在等待前面帧的确认期间继续发送后面的帧，形成 **流水线（Pipelining）** 。
 
-#### Example
+##### Example
 
 **A Satellite Channel**
 
@@ -1285,7 +1289,7 @@ $$
 
 </details>
 
-#### General Form
+##### General Form
 
 根据上述时间线，设 $a=T_p/T_f$，在 **无差错、发送方始终有数据、帧长相同、忽略 ACK 发送和处理时间** 时，可归纳为：
 
@@ -1295,7 +1299,7 @@ $$
 
 **填满链路所需的窗口下限，与避免序号歧义的窗口上限，需要同时满足。** $\lceil2BD+1\rceil$ 是上述理想条件下达到满利用率所需的下限，并非所有协议必须固定采用的窗口大小。
 
-### A Protocol Using Go Back N
+#### A Protocol Using Go Back N
 
 **Go-Back-N（回退 N 帧，GBN）** 允许发送方连续发送多帧，但接收窗口仍为 1。接收方只接受当前期待的帧；中间有一帧丢失后，后续即使正确到达，也暂时不能交付并会被丢弃。
 
@@ -1311,7 +1315,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261012211943.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### Cumulative Acknowledgement
+##### Cumulative Acknowledgement
 
 **Cumulative ACK** ：ACK$n$ 表示截至帧 $n$ 的分组已经连续正确收到，相应窗口内更早的帧也一并得到确认。
 
@@ -1334,13 +1338,13 @@ $$
 
 </details>
 
-#### Assumptions of Protocol 5
+##### Assumptions of Protocol 5
 
 协议 5 使用 **双向数据和捎带Cumulative ACK，不发送独立 ACK 帧** 。它允许有噪声，网络层也不必一直有分组，新的可发送分组通过 `network_layer_ready` 事件到来。
 
 仅捎带 ACK 这一条件下，若反向业务很少，确认会延迟；完全没有反向数据时，发送窗口可能一直无法释放。协议 6 将解除这一限制。
 
-#### State Variables
+##### State Variables
 
 | 变量 | 含义 | 主要更新时机 |
 | --- | --- | --- |
@@ -1361,7 +1365,7 @@ $$
 
 `packet buffer[MAX_SEQ + 1]` 可以为 0–7 共八种序号提供直接索引位置，但协议 5 仍最多允许 `MAX_SEQ=7` 帧未确认。
 
-#### Circular Interval and the between Function
+##### Circular Interval and the between Function
 
 序号循环后，窗口可能跨过 0。例如，$M=8$ 时区间 $[6,2)$ 包含：
 
@@ -1398,7 +1402,7 @@ while between(ack_expected, r.ack, next_frame_to_send):
 
 </details>
 
-#### Event Handling
+##### Event Handling
 
 **网络层就绪** ：取得新分组，放入发送缓冲，增加 `nbuffered`，发出并启动定时器，然后推进发送序号。
 
@@ -1410,7 +1414,7 @@ while between(ack_expected, r.ack, next_frame_to_send):
 
 每次事件处理后，根据发送缓冲是否已满，启用或暂停网络层继续向下交付分组。
 
-#### Example
+##### Example
 
 1. **Normal Case**
 
@@ -1470,7 +1474,7 @@ A 重传结束后游标回到 4，但仍未收到这批数据的确认，状态�
 
 </details>
 
-#### Maximum Sending Window
+##### Maximum Sending Window
 
 使用 $k$ 位序号、接收窗口为 1 时， **GBN** 的最大发送窗口为：
 
@@ -1503,7 +1507,7 @@ $$
 
 </details>
 
-#### Multiple Timers
+##### Multiple Timers
 
 协议 5 为每一份未确认帧维护 **逻辑定时器** 。各帧发送时刻不同，可以独立超时；任一超时事件进入上述整批重传处理。
 
@@ -1513,7 +1517,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261012212637.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### A **Sliding Window** Protocol Using **Selective Repeat**
+#### A **Sliding Window** Protocol Using **Selective Repeat**
 
 **SR** 允许接收方把丢失帧之后正确到达的帧先缓存起来；需要恢复时，只重传具体缺失或超时的帧，避免 **GBN** 的整批重复发送。
 
@@ -1521,7 +1525,7 @@ $$
 
 **协议 6 仍使用累计 ACK，并加入 NAK 与独立 ACK 定时器。** “ **SR** ”主要体现在保留乱序帧、只重传具体需要恢复的帧；不能把它直接等同于“每个乱序帧都独立确认”。图中的 ACK5，要等帧 2 的缺口补齐后才发出。
 
-#### Example
+##### Example
 
 **Buffering Out-of-Order Frames**
 
@@ -1546,7 +1550,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261012212729.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### Sender and Receiver Buffers
+##### Sender and Receiver Buffers
 
 协议 6 中，发送端当前占用从 0 增长到预设上限；接收窗口大小固定，每个可接收序号对应一个缓冲位置。
 
@@ -1583,7 +1587,7 @@ $$
 
 </details>
 
-#### Separate ACKs and the ACK Timer
+##### Separate ACKs and the ACK Timer
 
 为避免仅 **Piggybacking** 造成的等待，协议 6 增加 **ACK 定时器** 。
 
@@ -1593,7 +1597,7 @@ $$
 
 **两类定时器的职责不同：** 数据定时器控制“多久没有确认就重传数据”；ACK 定时器控制“最多等多久就主动发出确认”。后者应设置得更短，给确认返回留出时间。
 
-#### Negative Acknowledgements
+##### Negative Acknowledgements
 
 **NAK** 用于主动报告发现的缺口或损坏，要求对端重传相应帧。
 
@@ -1626,7 +1630,7 @@ $$
 
 </details>
 
-#### Maximum Window Size
+##### Maximum Window Size
 
 对 **发送、接收最大窗口相等** 的 **SR** 协议，窗口最多占序号空间的一半：
 
@@ -1673,7 +1677,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261012213026.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### Event Handling in Protocol 6
+##### Event Handling in Protocol 6
 
 | 事件 | 核心处理 |
 | --- | --- |
@@ -1687,7 +1691,7 @@ $$
 
 最后仍根据 `nbuffered` 是否达到 `NR_BUFS`，决定是否允许网络层再交付新分组。
 
-### Comparison of **Sliding Window** Protocols
+#### Comparison of **Sliding Window** Protocols
 
 $M=2^k$ 为序号空间，窗口大小均指最大允许值。
 
@@ -1728,7 +1732,7 @@ $$
 
 两种点对点场景是： **Synchronous Optical Network（同步光网络，SONET） 光纤链路连接运营商不同位置的路由器；Asymmetric Digital Subscriber Line（非对称数字用户线，ADSL） 利用电话网Local Loop（本地环路）连接用户与运营商。**
 
-### **Point-to-Point Protocol（点对点协议，PPP）**
+### **Point-to-Point Protocol（点对点协议，PPP）** and Packet over SONET
 
 **PPP** 位于数据链路层，为两端设备提供承载多种网络层协议的框架，可以适配不同的下层传输技术。主要标准是 RFC 1661 和 RFC 1662。
 
@@ -1770,9 +1774,9 @@ $$
 
 </details>
 
-### Packet over **SONET**
+#### Packet over **SONET**
 
-#### Protocol Stack and Physical-Layer Role
+##### Protocol Stack and Physical-Layer Role
 
 **SONET** 在这里承担光纤上的物理传输：规定传输速率、信号与复用等特性。 **PPP** 在它之上提供分帧和协议识别。
 
@@ -1785,7 +1789,7 @@ $$
 
 **四层模型与五层模型的归类。** 第一章的 TCP/IP 四层模型把物理层与数据链路层相关技术放在较宽泛的链路层范围内；本章分开讨论两层时，按图中的职责把 **SONET** 放在 **PPP** 下方的物理层。 **ADSL** 也要结合这一层次区分理解。
 
-#### Fixed-Rate Transmission and Frame Mapping
+##### Fixed-Rate Transmission and Frame Mapping
 
 **SONET** 提供规定速率的比特流，按固定大小的字节载荷组织，每隔：
 
@@ -1805,7 +1809,7 @@ IP 分组 → PPP 帧 → 映射到连续的 SONET 载荷中
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261019140503.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### The **PPP** Frame Format
+#### The **PPP** Frame Format
 
 ```text
 Flag | Address | Control | Protocol | Payload | FCS | Flag
@@ -1825,7 +1829,7 @@ Flag | Address | Control | Protocol | Payload | FCS | Flag
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261019140540.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### Protocol Identification
+##### Protocol Identification
 
 **以 0 位开头的编码用于 IPv4、IPv6 等网络层协议；以 1 位开头的编码用于 PPP 的配置／控制协议。**
 
@@ -1833,7 +1837,7 @@ Flag | Address | Control | Protocol | Payload | FCS | Flag
 
 例如，链路建立时收到一帧，其 Protocol 指向 **LCP**，接收端就把载荷交给 **LCP** 处理；进入正常 IP 传输后，Protocol 指向对应 IP 协议，再交给网络层。
 
-#### **Byte Stuffing**
+##### **Byte Stuffing**
 
 本节的 **PPP** 字节成帧中，边界标志为 `0x7E`，转义字节为 `0x7D`。数据中出现需要转义的字节 $b$ 时，发送：
 
@@ -1879,7 +1883,7 @@ $$
 
 相邻 **PPP** 帧之间可以共用一个 Flag；空闲时也可以发送多个 Flag 填充链路。
 
-#### Error Detection and Service Model
+##### Error Detection and Service Model
 
 帧格式图把校验字段写成 **Checksum** ，这里使用的是 **CRC 型 FCS** ，与前面“16 位反码求和”的 Internet **Checksum** 算法要区分。校验失败说明检测到错误，不能据此认为 **FCS** 能直接修复全部错误。
 
@@ -1896,7 +1900,7 @@ $$
 
 </details>
 
-#### **Scrambling（扰码）** for Synchronization
+##### **Scrambling（扰码）** for Synchronization
 
 **PPP** 数据映射进 **SONET** 载荷时，还会涉及 **Scrambling** 。
 
@@ -1908,7 +1912,7 @@ $$
 
 它与第二章的时钟恢复问题对应。 **Byte Stuffing负责数据透明性与帧边界；CRC 负责检错；Scrambling改善比特流特征。**
 
-### **PPP** Link Up and Down
+#### **PPP** Link Up and Down
 
 ```text
 DEAD
