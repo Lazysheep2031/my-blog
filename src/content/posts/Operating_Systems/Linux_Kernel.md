@@ -17,9 +17,11 @@ draft: true
 固件 → 引导程序 → 内核初始化 → 用户空间初始化 → 登录
 ```
 
-## Linux Kernel
+## Kernel Development and Compilation
 
-### Linux System Architecture
+### Linux Kernel
+
+#### Linux System Architecture
 
 **GNU/Linux 系统包含用户程序、系统库、内核和硬件等层次；Linux 内核只是其中的核心部分。**
 
@@ -45,7 +47,7 @@ Linux 内核
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260921133505.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Linux Kernel Subsystems
+#### Linux Kernel Subsystems
 
 | 子系统 | 核心问题 | 例子 |
 | --- | --- | --- |
@@ -68,7 +70,7 @@ Linux 内核
       └─ 其他符合接口的实现
 ```
 
-### Kernel Architecture
+#### Kernel Architecture
 
 **Linux 采用Monolithic Kernel（单体内核）结构，同时支持模块化。** 内核的主要组件在同一内核地址空间内协作，模块之间可以通过内核内部接口和函数调用交互。
 
@@ -78,25 +80,27 @@ Linux 内核
 
 **支持动态加载，并不会使加载后的代码自动变成用户程序。** 内核模块运行在具有特权的 **Kernel Mode（内核态）**。
 
-## Linux Kernel Source and Development
+### Linux Kernel Source and Development
 
-### Characteristics of Kernel Development
+#### Characteristics of Kernel Development
 
 **内核开发需要直接承担系统内部状态、资源和并发正确性的责任，错误的影响可能越过单个应用。**
 
-## Compiling the Linux Kernel
+### Compiling the Linux Kernel
 
-### **Kernel Image（内核映像）** and Loadable Modules
+#### **Kernel Image（内核映像）** and Loadable Modules
 
 **源码经过配置和编译，产生Kernel Image及相应模块；这些产物安装后，才具备被引导程序选择、装入的条件。**
 
-### GRUB Configuration
+#### GRUB Configuration
 
 **GRUB 是引导程序；它可以根据配置选择并加载不同内核。** 它与前面的固件属于不同阶段。
 
-## Linux Boot Process
+## Boot, Initialization, and Login
 
-### Linux System Boot Process
+### Linux Boot Process
+
+#### Linux System Boot Process
 
 **启动是分阶段建立运行条件的过程。** 内核尚未运行时，先由已有的固件和引导代码找到、装入它；内核初始化之后，再建立用户空间的服务与交互环境。
 
@@ -122,13 +126,13 @@ BIOS 执行硬件自检、按启动顺序寻找设备
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260921140522.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### **Basic Input/Output System（基本输入输出系统，BIOS）**, **Power-On Self-Test（上电自检，POST）**, and Boot Sequence
+#### **Basic Input/Output System（基本输入输出系统，BIOS）**, **Power-On Self-Test（上电自检，POST）**, and Boot Sequence
 
 **BIOS** 启动模型中的初始固件。上电后先执行这部分代码，进行 **POST** ，检查硬件是否满足基本运行条件。
 
 检查之后，固件按设定的 **启动顺序（Boot Sequence）** 尝试外部存储设备。排序决定哪个设备先被尝试，并不直接等同于选择某个内核版本。
 
-### **Master Boot Record（主引导记录，MBR）**
+#### **Master Boot Record（主引导记录，MBR）**
 
 传统磁盘启动模型中，设备的第一个扇区保存 **MBR** ，共 **512 字节** 。
 
@@ -147,7 +151,7 @@ $$
 **MBR 整体是 512 B，其中的分区表是 64 B。** 
 **MBR** 的空间有限，作用是参与后续程序的定位和引导；完整 **Kernel Image** 放在另外的位置。
 
-### Partition Table and Active Partition
+#### Partition Table and Active Partition
 
 分区表由四个条目组成，每个条目 **16 字节** 。单个条目布局如下：
 
@@ -175,7 +179,7 @@ $$
 
 </details>
 
-### **Volume Boot Record（卷引导记录，VBR）**, Extended Partitions, and Boot Loader
+#### **Volume Boot Record（卷引导记录，VBR）**, Extended Partitions, and Boot Loader
 
 三种相关情况：
 
@@ -187,7 +191,7 @@ $$
 
 **MBR 对应整块磁盘的起始记录；VBR 对应某个分区的起始记录。** 通过这些较小的记录和引导代码，逐步找到真正的 **Kernel Image**。
 
-### The /boot Directory
+#### The /boot Directory
 
 同一目录中同时保存两个内核版本：
 
@@ -223,9 +227,9 @@ $$
 
 </details>
 
-## Init Stage
+### Init Stage
 
-### User-Space Initialization
+#### User-Space Initialization
 
 **内核能执行，并不等于整个用户环境已经就绪。** 系统还要配置主机信息、加载所需模块、启动服务、建立终端，并提供登录入口。
 
@@ -239,7 +243,7 @@ $$
 | `/etc/init.d/` 等脚本目录 | 保存服务与系统初始化脚本 |
 
 
-### Run Levels
+#### Run Levels
 
 **Run Level（运行级别）** 用于选择一种系统运行与服务组合。
 
@@ -275,7 +279,7 @@ id:5:initdefault:
 
 </details>
 
-### Format of the inittab File
+#### Format of the inittab File
 
 记录格式为：
 
@@ -327,7 +331,7 @@ id:runlevel:action:process
 
 </details>
 
-### Tasks During the Init Stage
+#### Tasks During the Init Stage
 
 两组目录风格的例子
 
@@ -385,7 +389,7 @@ S17apache2 指向 /etc/init.d/apache2
 
 </details>
 
-### User Login and Shell
+#### User Login and Shell
 
 系统初始化完成后，还要给用户提供交互入口。
 
@@ -403,11 +407,11 @@ login 完成用户认证
 用户输入命令
 ```
 
-## Example
+### Example: IA-32 Linux Boot
 
 **IA-32 Linux Boot**
 
-### Power-On, **BIOS**, and Boot Loader
+#### Power-On, **BIOS**, and Boot Loader
 
 | 阶段 | 行为 | 关键位置 |
 | --- | --- | --- |
@@ -418,7 +422,7 @@ login 完成用户认证
 
 **寄存器进入复位状态，不等于所有寄存器都被统一清零。**
 
-### **Real Mode（实模式）** and **Protected Mode（保护模式）** Initialization
+#### **Real Mode（实模式）** and **Protected Mode（保护模式）** Initialization
 
 | 阶段 | 工作 |
 | --- | --- |
@@ -442,7 +446,7 @@ login 完成用户认证
 
 </details>
 
-### start_kernel Initialization
+#### start_kernel Initialization
 
 C 语言初始化归入 `main.c` 中的 `start_kernel` 阶段，主要工作包括：
 

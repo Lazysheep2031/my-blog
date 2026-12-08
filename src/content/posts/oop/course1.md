@@ -7,7 +7,9 @@ category: 笔记
 draft: false
 ---
 
-## 基础 I/O 示例
+## 控制台输入与输出
+
+### Example: 用 cin 和 cout 读写年龄
 
 ```cpp
 #include <iostream>

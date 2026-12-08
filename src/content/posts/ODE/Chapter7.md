@@ -7,9 +7,11 @@ category: 笔记
 draft: false
 ---
 
-## Equilibrium Solutions and **Stability（稳定性）**
+## Equilibria and Phase-Plane Analysis
 
-### Autonomous first-order equations
+### Equilibrium Solutions and **Stability（稳定性）**
+
+#### Autonomous first-order equations
 
 最简单的非线性情形是
 
@@ -22,7 +24,7 @@ $$
 这类方程的优势是：  
 **只看 $f(x)$ 的符号，就能读出解的方向与长期行为。**
 
-### Critical points and equilibrium solutions
+#### Critical points and equilibrium solutions
 
 若
 
@@ -49,7 +51,7 @@ $$
 
 先把所有 critical points 找出来。
 
-### **Stability** in Lyapunov’s sense
+#### **Stability** in Lyapunov’s sense
 
 设 $x=c$ 是一个 critical point。
 
@@ -76,7 +78,7 @@ $$
 
 则它叫做 **asymptotically stable** 。
 
-### One-dimensional phase line
+#### One-dimensional phase line
 
 对
 
@@ -99,7 +101,7 @@ $$
 - 两侧箭头都远离 critical point $\Rightarrow$ unstable；
 - 一侧靠近、一侧远离 $\Rightarrow$ **semistable** 。
 
-### Logistic equation
+#### Logistic equation
 
 考虑 logistic equation
 
@@ -107,7 +109,7 @@ $$
 \frac{dx}{dt}=kx(M-x),\qquad k>0,\ M>0.
 $$
 
-#### Critical points
+##### Critical points
 
 令右端为 0：
 
@@ -121,7 +123,7 @@ $$
 x=0,\qquad x=M.
 $$
 
-#### Phase line and **stability**
+##### Phase line and **stability**
 
 设
 
@@ -140,7 +142,7 @@ $$
 - $x=0$ 是 **unstable** ；
 - $x=M$ 是 **stable** ，实际上还是 **asymptotically stable** 。
 
-#### **Explicit solution（显式解）** and long-time behavior
+##### **Explicit solution（显式解）** and long-time behavior
 
 若 $x(0)=x_0$，则
 
@@ -157,7 +159,7 @@ $$
 - 若 $x_0=0$ 或 $x_0=M$，则停在对应 equilibrium；
 - 若 $x_0<0$，则分母会在有限时间变为 0，解发散到 $-\infty$。
 
-### Explosion/Extinction Equation
+#### Explosion/Extinction Equation
 
 现在把 logistic 中的符号反过来，考虑
 
@@ -205,7 +207,7 @@ $$
 
 > **同样是两个 critical points，Stability可能因为一个符号变化而完全翻转。**
 
-### Logistic population with harvesting
+#### Logistic population with harvesting
 
 带 harvesting 的 logistic 模型写成
 
@@ -224,7 +226,7 @@ $$
 - $kx(M-x)$ 是自然增长；
 - $h$ 是每单位时间固定 harvest 的个体数。
 
-#### Critical points and threshold
+##### Critical points and threshold
 
 令右端为零：
 
@@ -273,7 +275,7 @@ $$
 
 所以 $H$ 不是长期极限，而是“分界线”。
 
-#### Three parameter regimes
+##### Three parameter regimes
 
 **Case 1: $4h<kM^2$**
 
@@ -315,7 +317,7 @@ $$
 
 这时自然增长项的最大值也不足以抵消 harvesting，系统对所有初值都会走向灭绝。
 
-#### Concrete example
+##### Example: Equilibria of a Logistic Model with Constant Harvesting
 
 若取
 
@@ -357,7 +359,7 @@ $$
 </details>
 
 
-### Bifurcation and Dependence on Parameters
+#### Bifurcation and Dependence on Parameters
 
 当我们把 $h$ 当成连续变化的参数时，critical points 的数目会发生突变：
 
@@ -392,9 +394,9 @@ $$
 > **critical points 的位置、数目与Stability都可能依赖于参数；当参数穿过某个临界值时，系统结构会突然改变。**
 
 
-## **Stability** and the Phase Plane
+### **Stability** and the Phase Plane
 
-### From one-dimensional phase line to phase plane
+#### From one-dimensional phase line to phase plane
 
 二维 **Autonomous System（自治系统）** 写成
 
@@ -414,7 +416,7 @@ $$
 
 > 通过 **phase portrait（相图）** 来判断 trajectories 在 critical points 附近如何运动。
 
-#### Critical points in the plane
+##### Critical points in the plane
 
 若
 
@@ -432,7 +434,7 @@ $$
 
 解这个代数系统。
 
-### Stable vs. asymptotically stable
+#### Stable vs. asymptotically stable
 
 对二维系统，Lyapunov **stability** 的定义和一维本质相同，只是现在的距离要用二维向量来理解。
 
@@ -449,15 +451,15 @@ $$
 因为轨道可能只是绕着 critical point 转圈，不会跑远，但也不会收敛进去。  
 典型例子就是 **center** 。
 
-### Typical local behaviors
+#### Typical local behaviors
 
-#### Saddle point
+##### Saddle point
 - 某些方向靠近，某些方向远离；
 - 一般是 **unstable** 。
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202604241612191.png" alt="saddle point" style="width: 320px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### Node
+##### Node
 - 轨道大致沿若干方向一起流向或远离 critical point；
 - 若都流入，则 stable / asymptotically stable；
 - 若都流出，则 unstable。
@@ -468,25 +470,25 @@ $$
 </div>
 
 
-#### Center
+##### Center
 - 附近轨道是闭曲线，围着 critical point 打转；
 - **stable but not asymptotically stable** 。
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202604241615774.png" alt="center" style="width: 320px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### Spiral point
+##### Spiral point
 - 轨道螺旋式进入或离开 critical point；
 - inward spiral 是 stable 且 asymptotically stable；
 - outward spiral 是 unstable。
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202604241615886.png" alt="spiral point" style="width: 320px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Limit cycle
+#### Limit cycle
 - 轨道不趋向 critical point，而是趋向一个 closed trajectory；
 - 这是二维 nonlinear system 里很有代表性的现象。
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202604241616951.png" alt="limit cycle" style="width: 320px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Example
+#### Example: The Phase Portrait of a Frictionless Pendulum
 
 **a simple frictionless pendulum**
 
@@ -536,9 +538,11 @@ $$
 
 
 
-## Linear and Almost Linear Systems
+## Linearization and Ecological Models
 
-### Linear systems and **linearization（线性化）**
+### Linear and Almost Linear Systems
+
+#### Linear systems and **linearization（线性化）**
 
 先看二维线性系统
 
@@ -576,7 +580,7 @@ $$
 
 > **研究 nonlinear system 在 isolated critical point 附近的行为，第一步往往就是看 Jacobian 的 eigenvalues（特征值）。**
 
-### Three canonical cases
+#### Three canonical cases
 
 二维线性系统在 Jordan canonical form 下归成三类：
 
@@ -624,7 +628,7 @@ $$
 
 此时 **Phase Portrait** 是 center 或 spiral。
 
-### Classification by **eigenvalues**
+#### Classification by **eigenvalues**
 
 对
 
@@ -648,7 +652,7 @@ $$
 - 是否 equal；
 - real part 的 sign 是 positive 还是 negative。
 
-#### Summary of Common Classifications
+##### Summary of Common Classifications
 
 1. 两个 **Real Eigenvalue**，异号
 $$
@@ -672,7 +676,7 @@ $$
 - $\alpha>0$：unstable spiral；
 - $\alpha=0$：center（线性系统里 stable but not asymptotically stable）。
 
-### Trace-determinant diagram
+#### Trace-determinant diagram
 
 设
 
@@ -702,7 +706,7 @@ $$
 所以 trace-determinant plane 可以一张图把 node / saddle / center / spiral 全部总结出来。
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202604241621036.png" alt="trace-determinant diagram" style="width: 320px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Example
+#### Example: Classifying a Planar Linear System by Trace and Determinant
 
 $\dot x=2x+7y,\ \dot y=x-4y$
 
@@ -741,7 +745,7 @@ $$
 </details>
 
 
-### Almost linear systems
+#### Almost linear systems
 
 一般 nonlinear system 在 isolated critical point 附近可以写成
 
@@ -760,7 +764,7 @@ $$
 
 因此， **多数情况下** ，nonlinear system 与 **linearization** 具有相同的局部 type 和 **stability**。
 
-#### Two tricky scenarios
+##### Two tricky scenarios
 
 **Linearization** 并不是在所有情况下都完全决定局部行为。真正麻烦的是两类：
 
@@ -779,9 +783,9 @@ $$
 > 真正要警惕的是 **repeated root（重根）** 和 pure imaginary 这两类 borderline cases。
 
 
-## Ecological Models: Predators and Competitors
+### Ecological Models: Predators and Competitors
 
-### A unified ecological model
+#### A unified ecological model
 
 先给出一个统一的生态模型：
 
@@ -806,7 +810,7 @@ $$
 - **cooperation** ；
 - exponential / logistic growth 或 extinction。
 
-### Lotka-Volterra predator-prey model
+#### Lotka-Volterra predator-prey model
 
 从最经典的 predator-prey model 开始：
 
@@ -822,7 +826,7 @@ $$
 - $x$ 是 prey；
 - $y$ 是 predator。
 
-#### Critical points
+##### Critical points
 
 令右端为 0：
 
@@ -836,7 +840,7 @@ $$
 (0,0),\qquad (1,1).
 $$
 
-#### Local meaning
+##### Local meaning
 
 - $(0,0)$：两种 species 同时灭绝；
 - $(1,1)$：非零共存 equilibrium。
@@ -846,7 +850,7 @@ $$
 对 $(1,1)$ 的 Jacobian **Linearization** 会得到 **Purely Imaginary Eigenvalue（纯虚特征值）**，所以 **Linearization** 提示它像 **center** 。  
 而对标准 Lotka-Volterra model，实际上第一象限中的 trajectories 是包围 $(1,1)$ 的 **closed orbits** ，对应周期振荡。
 
-#### Oscillating populations
+##### Oscillating populations
 
 这正是 predator-prey model 的经典结论：
 
@@ -859,7 +863,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202604241629011.png" alt="Lotka-Volterra phase portrait" style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Competition and cooperation
+#### Competition and cooperation
 
 对统一模型
 
@@ -872,7 +876,7 @@ $$
 
 interaction 的符号决定生态意义。
 
-#### Competition
+##### Competition
 若
 
 $$
@@ -882,7 +886,7 @@ $$
 则两边的 $xy$ 项都在降低增长率。  
 也就是说，两种 species 都被彼此“hurt”，这是 **competition** 。
 
-#### Cooperation
+##### Cooperation
 若
 
 $$
@@ -892,7 +896,7 @@ $$
 则 interaction 提高了两边的增长率。  
 两种 species 互相帮助，这是 **cooperation** 。
 
-#### Predation
+##### Predation
 若 $c_1,c_2$ 异号，则一方受害、一方受益。  
 例如：
 
@@ -901,7 +905,7 @@ $$
 
 另外，若某个 $b_i=0$，则对应 species 在 absence of interaction 时不再是 logistic，而是 exponential growth / decline。
 
-### Example: coexistence impossible
+#### Example: coexistence impossible
 
 一个典型 competition system：
 
@@ -949,7 +953,7 @@ $$
 </details>
 
 
-## Example
+#### Example: Coexistence in a Competition Model
 
 **peaceful coexistence**
 
@@ -994,7 +998,7 @@ $$
 </details>
 
 
-### A more complicated scenario
+##### A more complicated scenario
 
 $$
 \begin{cases}
@@ -1013,7 +1017,7 @@ $$
 \dot y=y(y-4+x).
 $$
 
-#### Critical points
+###### Critical points
 
 解
 
@@ -1027,7 +1031,7 @@ $$
 (0,0),\qquad (0,4),\qquad (2,0),\qquad (3,1).
 $$
 
-#### Jacobian
+###### Jacobian
 
 Jacobian 为
 
@@ -1097,7 +1101,7 @@ $$
 
 实部为正，所以是 **unstable spiral** 。
 
-#### Qualitative picture
+###### Qualitative picture
 
 因此整个系统的局部结构包含：
 

@@ -7,9 +7,11 @@ category: 笔记
 draft: false
 ---
 
-## 为什么需要多态
+## 多态与虚调用
 
-### Ray tracing
+### 为什么需要多态
+
+#### Ray tracing
 
 在 ray tracing（光线追踪）中，一个场景里会有很多种物体：
 
@@ -51,7 +53,7 @@ public:
 
 这里 `rayIntersect()` 是 **Base Class（基类）** 中的 virtual interface。它定义统一接口，具体的形状类负责实现具体算法。
 
-### 绘图程序中的例子
+#### Example: 绘图程序中的多态
 
 一个图形对象通常包含：
 
@@ -98,9 +100,9 @@ Shape
 - 不同图形差异化的行为定义为 `virtual`，交给 **Derived Class（派生类）** 实现。
 
 
-## Shape 继承体系
+### Shape 继承体系
 
-### **Base Class** `Shape`
+#### **Base Class** `Shape`
 
 `Shape` 负责定义所有图形的共同属性和共同接口：
 
@@ -134,7 +136,7 @@ protected:
 早期把 `render()` 注释为 `abstract`。从 C++ 语法上说，只有写成 `virtual void render() = 0;` 才是 **pure virtual function（纯虚函数）**，类才会变成 **abstract class（抽象类）**。这里只先强调它是一个需要 **Derived Class** 重新定义的虚接口。
 :::
 
-### `Ellipse` 和 `Circle`
+#### `Ellipse` 和 `Circle`
 
 `Ellipse` 继承自 `Shape`：
 
@@ -212,9 +214,9 @@ Circle object
 其中 `vptr` 是实现 `virtual` 的常见隐藏指针，后面单独讲。
 
 
-## `virtual` 与 polymorphic call
+### `virtual` 与 polymorphic call
 
-### 没有 `virtual` 时： **Static Binding（静态绑定）**
+#### 没有 `virtual` 时： **Static Binding（静态绑定）**
 
 先定义三个类：
 
@@ -280,7 +282,7 @@ Shape::render()
 
 这就是 **static binding** 。
 
-### 加入 `virtual` 后： **Dynamic Binding（动态绑定）**
+#### 加入 `virtual` 后： **Dynamic Binding（动态绑定）**
 
 把 **Base Class** 中的 `render()` 改成 `virtual`，并在 **Derived Class** 中使用 `override`：
 
@@ -337,7 +339,7 @@ Circle::render()
 
 > 虽然接口都是 `Shape*` 的 `render()`，但真正调用哪个函数由对象的真实类型决定。
 
-### 用 `vector<Shape*>` 统一管理图形
+#### 用 `vector<Shape*>` 统一管理图形
 
 多态最常见的用法是：
 
@@ -419,7 +421,9 @@ Ellipse::render()
 :::
 
 
-## **Static binding** vs. **Dynamic binding**
+## 绑定、析构与虚表
+
+### **Static binding** vs. **Dynamic binding**
 
 
 | 绑定方式 | 含义 | 决定时机 | 依据 |
@@ -448,9 +452,9 @@ virtual 函数：动态绑定
 > **Dynamic Binding** 通常发生在通过 **Base Class** 指针或 **Base Class** 引用调用 **virtual function（虚函数）** 时。
 
 
-## **Virtual destructor（虚析构函数）**
+### **Virtual destructor（虚析构函数）**
 
-### 为什么 **Base Class**  **Destructor** 要写成 `virtual`
+#### 为什么 **Base Class**  **Destructor** 要写成 `virtual`
 
 多态类体系中，一个非常重要的规则是：
 
@@ -529,7 +533,7 @@ public:
 };
 ```
 
-### 析构调用链
+#### 析构调用链
 
 如果：
 
@@ -553,13 +557,13 @@ delete p;
 > **Derived Class**  **Destructor** 执行完后， **Base Class**  **Destructor** 会被自动调用，不需要手动写 `Shape::~Shape()`。
 
 
-## `virtual` 的底层机制：vptr 与 **vtable（虚函数表）**
+### `virtual` 的底层机制：vptr 与 **vtable（虚函数表）**
 
 :::WARNING
 下面讲的是主流编译器的典型实现方式，不是 C++ 标准强制规定的唯一实现。理解它有助于掌握多态的运行时机制，但不要在正常业务代码中依赖这些对象布局细节。
 :::
 
-### 对象大小为什么会变大
+#### 对象大小为什么会变大
 
 先看一个普通类：
 
@@ -634,7 +638,7 @@ Base object
 
 `vptr` 是隐藏指针，指向这个类对应的 **Virtual Table** 。
 
-### 同一类对象共享同一张 **vtable**
+#### 同一类对象共享同一张 **vtable**
 
 如果创建两个 `Base` 对象：
 
@@ -659,7 +663,7 @@ b2        │   ├── &Base::bar0
 
 同一个类的对象共享 **Virtual Table**，避免每个对象都复制一份函数地址表。
 
-### **Derived Class** 有自己的 **vtable**
+#### **Derived Class** 有自己的 **vtable**
 
 两个 **Virtual Function**：
 
@@ -728,7 +732,7 @@ p 指向 Derived 对象
 
 这就是 **virtual function** 能根据真实对象类型动态调用的原因。
 
-### `override` 与 **Function Signature（函数签名）** 检查
+#### `override` 与 **Function Signature（函数签名）** 检查
 
 如果 **Derived Class** 没有复写某个 **Virtual Function**，那么 **Derived Class** **vtable** 对应位置会沿用 **Base Class** 函数地址。
 
@@ -783,7 +787,7 @@ public:
 
 > `override` 的主要价值是让编译器检查：你是否真的覆盖了一个 **Base Class**  **Virtual Function**。
 
-### 通过 **vtable** 手动调用函数
+#### 通过 **vtable** 手动调用函数
 
 函数指针说明： **vtable** 里存的确实是函数地址。下面代码是教学实验，不推荐在正常代码中使用：
 
@@ -859,7 +863,9 @@ Derived::bar1(&d, 20);
 ```
 
 
-## 类型转换与 **Object Slicing（对象切片）**
+## 类型转换、覆盖与重载
+
+### 类型转换与 **Object Slicing（对象切片）**
 
 **Derived Class** 到 **Base Class** 的转换：
 
@@ -873,7 +879,7 @@ D& => B&
 
 这三种转换的后果不同。
 
-### **Derived Class** 对象赋值给 **Base Class** 对象
+#### **Derived Class** 对象赋值给 **Base Class** 对象
 
 课件例子：
 
@@ -939,7 +945,7 @@ int main() {
 
 虽然 `d` 是 `Derived`，但 `b = d` 后，`b` 仍然是一个 `Base` 对象。
 
-### 指针赋值不会切片，但可能泄漏
+#### 指针赋值不会切片，但可能泄漏
 
 例子：
 
@@ -976,7 +982,7 @@ shapes.push_back(make_unique<Circle>(60.0f));
 shapes.push_back(make_unique<Ellipse>(20.0f, 40.0f));
 ```
 
-### 引用参数中的 **Virtual Function** 调用
+#### 引用参数中的 **Virtual Function** 调用
 
 例子：
 
@@ -1004,7 +1010,7 @@ Circle::render()
 - `render()` 是 virtual；
 - 所以发生 **dynamic binding**。
 
-### 危险实验：手动复制 vptr
+#### 危险实验：手动复制 vptr
 
 
 ```cpp
@@ -1051,9 +1057,9 @@ pb->bar();     // 可能动态调用 Derived::bar()
 :::
 
 
-## Overriding
+### Overriding
 
-### `override` 的作用
+#### `override` 的作用
 
 > `override` redefines the body of a **virtual function** .
 
@@ -1091,7 +1097,7 @@ public:
 };
 ```
 
-### 向上调用 **Base Class** 版本
+#### 向上调用 **Base Class** 版本
 
 覆盖 **Base Class**  **Virtual Function** 后， **Derived Class** 仍然可以主动调用 **Base Class** 版本来复用旧逻辑：
 
@@ -1120,7 +1126,7 @@ public:
 > 在 **Base Class** 行为基础上增加 **Derived Class** 的新功能，不需要复制 **Base Class** 原来的代码。
 
 
-## Return type relaxation
+### Return type relaxation
 
 C++ 允许一种特殊的返回类型放宽，称为 **covariant return type（协变返回类型）** 。
 
@@ -1175,7 +1181,7 @@ virtual BinaryExpr self();
 不合法，因为返回值是对象本身， **Return by Value（按值返回）** 不支持这种放宽。 **Return by Value** 还会涉及 **Object Slicing** 问题。
 
 
-## Overloading and virtual
+### Overloading and virtual
 
 **Overloading** 指同名函数有多个签名：
 
@@ -1202,7 +1208,7 @@ public:
 
 解决方案有两种：
 
-### 覆盖所有重载版本
+#### 覆盖所有重载版本
 
 ```cpp
 class Derived : public Base {
@@ -1212,7 +1218,7 @@ public:
 };
 ```
 
-### 用 `using` 引入 **Base Class** 重载集合
+#### 用 `using` 引入 **Base Class** 重载集合
 
 ```cpp
 class Derived : public Base {
@@ -1230,7 +1236,9 @@ public:
 :::
 
 
-## **Abstract classes**
+## 抽象类与接口
+
+### **Abstract classes**
 
 **Abstract Class** 用来定义接口和约束，不一定提供完整实现。
 
@@ -1278,7 +1286,7 @@ Shape* p = new Circle(10.0f);  // 可以：指向具体派生类对象
 ```
 
 
-## Protocol / Interface classes
+### Protocol / Interface classes
 
 > Protocol / Interface class 是一种特殊的 **abstract base class（抽象基类）**。
 
@@ -1301,7 +1309,7 @@ public:
 };
 ```
 
-### Unix character device 例子
+#### Example: Unix character device
 
 ```cpp
 class CDevice {

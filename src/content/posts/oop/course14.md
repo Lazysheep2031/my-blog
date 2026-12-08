@@ -7,9 +7,11 @@ category: 笔记
 draft: false
 ---
 
-## **Runtime error（运行时错误）** 与错误处理
+## 运行时错误与异常处理
 
-### Compile-time error 与 **run-time error**
+### **Runtime error（运行时错误）** 与错误处理
+
+#### Compile-time error 与 **run-time error**
 
 C++ 的 static typing 与 compile-time checks 能发现大量结构性错误，例如：
 
@@ -31,7 +33,7 @@ C++ 的 static typing 与 compile-time checks 能发现大量结构性错误，�
 
 这些情况可能与程序逻辑本身无关，却必须由程序正确处理。
 
-### 读取文件中的 **Run-Time Error**
+#### 读取文件中的 **Run-Time Error**
 
 读取一个文件通常包含五步：
 
@@ -53,7 +55,7 @@ C++ 的 static typing 与 compile-time checks 能发现大量结构性错误，�
 | `read` | 读取失败、数据损坏、设备中断 |
 | `close` | 写回或关闭失败 |
 
-### Error code 的局限
+#### Error code 的局限
 
 传统写法可以通过返回错误码报告失败：
 
@@ -97,7 +99,7 @@ ErrorCode readFile() {
 3. **错误必须手动逐层上传。** 底层函数发现错误后，每一层 caller 都要检查并继续返回错误码，直到某层代码有能力处理。
 4. **容易遗漏检查。** caller 忘记判断返回值，错误就会被静默忽略。
 
-### Exception 的作用
+#### Exception 的作用
 
 Exception 将正常路径与异常路径分开：
 
@@ -130,7 +132,7 @@ try {
 - 抛出的对象可以携带错误现场信息。
 
 
-## 什么时候使用 Exception
+### 什么时候使用 Exception
 
 Exception 适合以下情形：
 
@@ -139,7 +141,7 @@ Exception 适合以下情形：
 - 继续运行可能造成错误结果、状态损坏或资源泄露；
 - 更高层 caller 具备处理所需的上下文。
 
-### Vector 下标越界问题
+#### Vector 下标越界问题
 
 考虑一个自定义 `Vector<T>`：
 
@@ -173,9 +175,9 @@ public:
 这里讨论的是课程中的自定义 `Vector`。标准库 `std::vector` 中，`operator[]` 不进行边界检查；需要检查并在越界时抛出 `std::out_of_range` 时，应使用 `at()`。
 :::
 
-### 几种处理方案的比较
+#### 几种处理方案的比较
 
-#### 方案一：直接返回对应内存
+##### 方案一：直接返回对应内存
 
 ```cpp
 template <class T>
@@ -190,7 +192,7 @@ T& Vector<T>::operator[](int idx) {
 - 可能在更晚、更难定位的位置崩溃；
 - 测试偶尔通过也无法证明程序正确。
 
-#### 方案二：返回特殊标记值
+##### 方案二：返回特殊标记值
 
 ```cpp
 template <class T>
@@ -213,7 +215,7 @@ T& Vector<T>::operator[](int idx) {
 x = v[2] + v[4];  // 任意一个访问失败都难以自然表达
 ```
 
-#### 方案三：直接结束程序
+##### 方案三：直接结束程序
 
 ```cpp
 if (idx < 0 || idx >= m_size) {
@@ -223,7 +225,7 @@ if (idx < 0 || idx >= m_size) {
 
 程序立即中止，但 caller 没有恢复机会，库代码也替最终应用程序做出了过强决策。
 
-#### 方案四：`assert`
+##### 方案四：`assert`
 
 ```cpp
 assert(idx >= 0 && idx < m_size);
@@ -232,7 +234,7 @@ return m_elements[idx];
 
 `assert` 适合检测程序内部不变量被破坏的 bug，例如某算法理论上绝不应产生越界下标。
 
-### Exception 与 assert 的边界
+#### Exception 与 assert 的边界
 
 | 情形 | 更适合的手段 | 理由 |
 |---|---|---|
@@ -243,9 +245,9 @@ return m_elements[idx];
 `assert` 通常在 release build 中会被禁用，因此不能承担运行时外部异常的处理职责。
 
 
-## 抛出与捕获异常
+### 抛出与捕获异常
 
-### 用异常对象携带错误信息
+#### 用异常对象携带错误信息
 
 `throw` 可以抛出任意对象。异常对象应包含诊断或恢复所需的信息。
 
@@ -286,7 +288,7 @@ T& Vector<T>::operator[](int idx) {
 
 如何提示用户、是否重试、是否终止当前业务，应由更高层代码决定。
 
-### **Exception Propagation（异常传播）** 链
+#### **Exception Propagation（异常传播）** 链
 
 课程中的调用链为：
 
@@ -354,7 +356,7 @@ void outer3() {
 }
 ```
 
-### `throw expression` 与 `throw;`
+#### `throw expression` 与 `throw;`
 
 两种写法含义不同：
 
@@ -372,7 +374,7 @@ catch (const VectorIndexError&) {
 - `throw;`：re-raise 当前 handler 正在处理的异常，只能写在异常处理路径中；
 - 重新抛出时用 `throw;` 可以保留动态类型，避免重新构造或 slicing。
 
-### **Stack unwinding（栈展开）**
+#### **Stack unwinding（栈展开）**
 
 异常从抛出点沿调用链反向传播，直到找到第一个匹配的 handler。这个过程称为 **Stack Unwinding** 。
 
@@ -384,9 +386,9 @@ catch (const VectorIndexError&) {
 - 因此 RAII 对异常安全至关重要。
 
 
-## Handler 与异常继承体系
+### Handler 与异常继承体系
 
-### Handler 的匹配规则
+#### Handler 的匹配规则
 
 一个 `try` block 后可以跟多个 `catch` handlers：
 
@@ -418,7 +420,7 @@ Base exception handler
 catch-all handler
 ```
 
-### MathErr 层次
+#### MathErr 层次
 
 一个数学错误层次：
 
@@ -487,7 +489,7 @@ catch (...) {
 
 只能放在所有具体类型 handlers 的最后。
 
-### Standard library exceptions
+#### Standard library exceptions
 
 标准异常体系以 `std::exception` 为公共 **Base Class**。常见类型包括：
 
@@ -518,9 +520,11 @@ throw std::out_of_range("Vector index out of range");
 如果需要额外保存上下文，例如非法下标值、文件路径或操作信息，可以定义自己的异常类型，并继承合适的标准异常类别。
 
 
-## `new`、`noexcept` 与异常设计
+## 异常下的资源管理与对象生命周期
 
-### `new` 失败时的行为
+### `new`、`noexcept` 与异常设计
+
+#### `new` 失败时的行为
 
 普通 throwing form 的 `new` 在申请内存失败时抛出 `std::bad_alloc`：
 
@@ -553,7 +557,7 @@ if (p == nullptr) {
 
  本讲讨论的默认语境是会抛出 `std::bad_alloc` 的普通 `new`。
 
-### `noexcept` specifier
+#### `noexcept` specifier
 
 函数后加 `noexcept`，表示该函数承诺不会让 **Exception Propagation** 到调用者：
 
@@ -585,7 +589,7 @@ std::terminate();
 
 编译器通常不会通过静态分析彻底阻止函数体内可能抛出异常；`noexcept` 是程序员提供的强承诺。
 
-### 不要将异常用作普通控制流
+#### 不要将异常用作普通控制流
 
 异常应表示 abnormal situation，而非正常循环的结束条件。
 
@@ -604,7 +608,7 @@ try {
 
 到达容器末尾是正常、可预期的控制流，应通过 iterator / sentinel / 条件判断表达。
 
-### Uncaught exceptions
+#### Uncaught exceptions
 
 若异常最终没有被任何 handler 捕获，程序会调用：
 
@@ -630,9 +634,9 @@ int main() {
 这类机制适用于程序级别的最终故障处理；它不替代正常的异常恢复策略。
 
 
-## Exception 与 RAII
+### Exception 与 RAII
 
-### 依赖 **Destructor** 释放资源
+#### 依赖 **Destructor** 释放资源
 
 **Exception propagation** 会触发 **stack unwinding**，栈上已经构造完成的对象会析构。因此资源应交给对象管理：
 
@@ -648,7 +652,7 @@ int main() {
 - database transaction handle；
 - graphics / device resource。
 
-### File 示例
+#### Example: 用析构函数关闭文件
 
 不推荐在每个可能抛异常的区域手动补救：
 
@@ -682,9 +686,9 @@ void func() {
 只要 `File::~File()` 正确关闭文件，无论函数正常结束、提前 `return`，还是由于异常退出，文件都能被释放。
 
 
-## Exception 与 **Constructors**
+### Exception 与 **Constructors**
 
-### 构造失败如何报告
+#### 构造失败如何报告
 
 **Constructor** 没有返回值。若构造过程无法建立合法对象，可选方案包括：
 
@@ -696,7 +700,7 @@ void func() {
 
 > 构造失败时，抛出异常通常是最自然的设计：对象只有“成功构造并满足不变量”与“构造失败、不产生对象”两种结果。
 
-### **Constructor** 抛异常后的规则
+#### **Constructor** 抛异常后的规则
 
 若 **constructor** 抛出异常：
 
@@ -715,7 +719,7 @@ Y* p = new Y;    // Y::Y() 抛异常时，new 为 Y 分配的原始存储会被�
 
 真正危险的是 **constructor** 内部手动获得的裸资源：完整对象未形成，类本身的 **destructor** 没有机会释放这些资源。
 
-### 裸资源导致 leak
+#### 裸资源导致 leak
 
 一个在 **Constructor** 中申请动态数组的类：
 
@@ -769,7 +773,7 @@ caught
 
 对 file、socket、mutex lock 等资源，同样会产生泄露或长期占用问题。
 
-### 两段式构造的问题
+#### 两段式构造的问题
 
 可以将资源申请挪到 `init()` 中：
 
@@ -803,7 +807,7 @@ public:
 
 建议优先采用 RAII 管理构造期间取得的资源。
 
-### 已经构造成功的成员仍会析构
+#### 已经构造成功的成员仍会析构
 
 关键机制是：外层对象构造失败时，已经成功构造的成员对象仍会析构。
 
@@ -861,7 +865,7 @@ caught
 
 > 不直接用裸指针管理资源；将资源包装为成员对象，让成员对象的 **Destructor** 负责释放资源。
 
-### Wrapper 管理资源
+#### Wrapper 管理资源
 
 将动态数组封装进一个 `Wrapper` member：
 
@@ -929,7 +933,7 @@ caught
 
 这就是“用栈上对象的生命周期管理堆资源”的 RAII 思想。
 
-### 用 **Smart Pointer（智能指针）** 实现同一设计
+#### 用 **Smart Pointer（智能指针）** 实现同一设计
 
 对于 **Dynamic Memory（动态内存）**，无需手写 `Wrapper`，标准库已经提供 **smart pointer**：
 
@@ -971,7 +975,7 @@ int main() {
 - 尽量避免在拥有资源的类中保存需要手工清理的 raw owning pointer。
 
 
-## Exception 与 **Destructors**
+### Exception 与 **Destructors**
 
 **Destructor** 可能在两种路径中执行：
 
@@ -1006,9 +1010,11 @@ public:
 :::
 
 
-## 捕获异常的参数方式
+## 捕获与异常安全
 
-### Catch by value：可能发生 slicing
+### 捕获异常的参数方式
+
+#### Catch by value：可能发生 slicing
 
 ```cpp
 struct X {};
@@ -1023,7 +1029,7 @@ try {
 
 若异常体系依赖 **virtual function（虚函数）** 或 **Derived Class** 携带的诊断信息，by value 会丢失信息。
 
-### Catch by pointer：引入所有权问题
+#### Catch by pointer：引入所有权问题
 
 ```cpp
 try {
@@ -1035,7 +1041,7 @@ try {
 
 异常处理路径需要管理 **Dynamic Memory**，容易造成 leak，并让正常代码与 handler 因所有权规则耦合。
 
-### Prefer catching by reference
+#### Prefer catching by reference
 
 ```cpp
 #include <iostream>
@@ -1081,9 +1087,9 @@ catch (const SomeException& e) {
 - `const` 表达 handler 通常只读取异常信息。
 
 
-## Exception-safe code
+### Exception-safe code
 
-### ATM 示例：状态修改顺序错误
+#### Example: ATM 状态修改顺序与异常安全
 
 ATM 取款例子：
 
@@ -1109,7 +1115,7 @@ class BankAccount {
 
 异常安全要求：任何可能抛异常的步骤发生失败后，对象或系统仍要满足明确的一致性约束。
 
-### Exception safety guarantees
+#### Exception safety guarantees
 
 重点涉及两种 guarantee：
 
@@ -1124,7 +1130,7 @@ class BankAccount {
 |---|---|
 | No-throw guarantee | 操作承诺不会抛出异常，例如用于提交状态变更的 `swap()` |
 
-### Widget 的 **Copy Assignment（拷贝赋值）** 问题
+#### Widget 的 **Copy Assignment（拷贝赋值）** 问题
 
 构造了一个拥有动态资源的 `Widget`。为了模拟资源复制可能失败，`Resource` 的 **copy constructor（拷贝构造函数）** 主动抛出异常：
 
@@ -1199,7 +1205,7 @@ pr = new Resource(*w.pr);  // 若这里抛异常
 - 后续析构再次 `delete pr` 可能造成严重错误；
 - `i` 与 `s` 已经变成新值，资源字段却失效，对象状态不一致。
 
-### Basic guarantee：避免 **dangling pointer**
+#### Basic guarantee：避免 **dangling pointer**
 
 最低限度可以在删除后立即清空指针：
 
@@ -1221,7 +1227,7 @@ if (w.pr) {
 
 这满足 basic guarantee，却无法提供“赋值失败后保持原值”的语义。
 
-### Strong guarantee：Copy-and-Swap Idiom
+#### Strong guarantee：Copy-and-Swap Idiom
 
 更好的策略是：
 
@@ -1297,7 +1303,7 @@ Widget temp(w);   // phase 1: prepare
 swap(temp);       // phase 2: commit
 ```
 
-#### Copy 阶段抛异常
+##### Copy 阶段抛异常
 
 ```cpp
 Widget temp(w);   // throws
@@ -1308,7 +1314,7 @@ Widget temp(w);   // throws
 - 原对象保持完整、有效且一致；
 - assignment 失败具有 strong guarantee。
 
-#### Copy 阶段成功
+##### Copy 阶段成功
 
 ```cpp
 Widget temp(w);
@@ -1320,7 +1326,7 @@ swap(temp);
 - `temp` 获得原对象的旧资源；
 - `temp` 离开作用域时析构，自动释放旧资源。
 
-#### Self-assignment
+##### Self-assignment
 
 在 Copy-and-Swap 写法中，即使执行：
 

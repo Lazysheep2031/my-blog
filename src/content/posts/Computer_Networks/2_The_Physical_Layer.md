@@ -213,7 +213,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260921153706.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-##### Example
+##### Example: Finding Frequencies in Noise
 
 **Finding Frequencies in Noise**
 
@@ -1452,7 +1452,7 @@ $$
 
 结果 $+1$ 表示 $C$ 发送 `1`，$-1$ 表示发送 `0`，$0$ 表示静默。这三个精确值对应无噪声、 **Chip** 同步、码序列正交且幅度归一化的课堂模型。
 
-##### Example
+##### Example: Decoding Four Stations with CDM
 
 **Four Stations**
 

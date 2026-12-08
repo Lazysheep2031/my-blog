@@ -7,7 +7,9 @@ category: 笔记
 draft: false
 ---
 
-## Failure Classification
+## Failures, Storage, and Atomicity
+
+### Failure Classification
 
 数据库系统需要处理三类失败：
 
@@ -23,7 +25,7 @@ draft: false
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260616133153.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Transaction failure
+#### Transaction failure
 事务失败分两种：
 
 - **Logical errors** ：事务因为自身内部条件不能继续执行
@@ -37,7 +39,7 @@ draft: false
 
 关键问题是：事务没有执行到 `commit`，但已经做了部分更新。根据 atomicity，这些部分更新必须全部撤销。撤销的依据就是 log 中记录的 old value。
 
-### System crash
+#### System crash
 
 系统崩溃指 power failure、hardware failure、software failure 等导致系统停止运行。
 
@@ -49,7 +51,7 @@ draft: false
 
 可以把 system crash 想象成“突然掉电”：正在并发执行的事务中，有些还没完成，需要 undo；有些已经提交，但修改的数据可能还停留在 buffer，没有真正写到磁盘，需要 redo。因此系统重启后必须先进入 recovery 过程，不能直接对外服务。
 
-### Disk failure
+#### Disk failure
 
 磁盘失败指 head crash 或类似故障破坏磁盘上的全部或部分数据。
 
@@ -62,13 +64,13 @@ draft: false
 磁盘失败的朴素恢复思路是：先恢复最近一次 backup / dump，再把 backup 之后已经提交事务的日志重新做一遍。这个过程能恢复正确性，但会带来不可用时间，因此银行等关键系统通常还会配置 remote backup / hot-spare，实现异地热切换。
 
 
-## Storage Structure
+### Storage Structure
 
 恢复系统必须先区分不同存储层的可靠性。
 
-### Volatile / Nonvolatile / Stable Storage
+#### Volatile / Nonvolatile / Stable Storage
 
-#### **Volatile storage**
+##### **Volatile storage**
 
 **Volatile storage** 在系统崩溃后不能保存内容。
 
@@ -77,7 +79,7 @@ draft: false
 - main memory
 - cache memory
 
-#### **Nonvolatile storage**
+##### **Nonvolatile storage**
 
 **Nonvolatile storage** 在系统崩溃后通常能保存内容。
 
@@ -90,7 +92,7 @@ draft: false
 
 但 **nonvolatile storage** 仍然可能因为磁盘损坏、介质损坏等原因丢失数据。
 
-#### Stable storage
+##### Stable storage
 
 **Stable storage** 是一种理想化存储：
 
@@ -100,7 +102,7 @@ draft: false
 
 这里有一个递归问题：数据库修改靠 log 恢复，但 log 本身也要存储。如果 log 所在磁盘损坏，恢复依据也会丢失。因此理论上假设 log 放在 stable storage 上，工程上用多副本、RAID、远程副本近似实现。
 
-### Stable Storage 的近似实现
+#### Stable Storage 的近似实现
 
 基本方法：
 
@@ -132,7 +134,7 @@ draft: false
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260616133454.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Data Access
+#### Data Access
 
 数据库永久存放在磁盘上，运行时只把部分 block 放入内存。
 
@@ -154,7 +156,7 @@ output(B)  : 把主存中的 buffer block B 写回磁盘
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260616133522.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Transaction 的 private work-area 
+#### Transaction 的 private work-area
 
 每个事务 `Ti` 有自己的私有工作区，保存它访问和更新的数据项的本地副本。
 
@@ -179,7 +181,7 @@ output(B)  : 把主存中的 buffer block B 写回磁盘
 - `write(X)` 可以在事务 commit 前任意时刻执行
 
 
-## Recovery and Atomicity
+### Recovery and Atomicity
 
 恢复算法的目标：
 
@@ -203,9 +205,11 @@ output(B)  : 把主存中的 buffer block B 写回磁盘
 这点很重要，因为恢复过程中也可能再次崩溃。恢复算法必须允许重复执行。
 
 
-## Log-Based Recovery
+## Logging, Recovery, and Buffers
 
-### Log Records
+### Log-Based Recovery
+
+#### Log Records
 
 为了保证失败后的原子性，在真正修改数据库前，系统先把修改信息写到 stable storage 中的 **log** 。
 
@@ -245,7 +249,7 @@ log 例子：
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260616141914.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 :::
 
-### WAL
+#### WAL
 
 **Write-Ahead Logging（WAL，先写日志原则）** ：
 
@@ -271,7 +275,7 @@ WAL 可以分成两个约束理解：
 
 因此，事务是否已经提交的唯一可靠标志是：`<Ti commit>` 已经进入 stable storage。commit log 只停在 log buffer 里时，系统 crash 后只能把它当成未提交事务处理。
 
-### Concurrency Control and Recovery
+#### Concurrency Control and Recovery
 
 并发事务共享：
 
@@ -300,9 +304,9 @@ T1 aborts
 
 后面讲的 **logical undo（逻辑撤销）** 可以放宽这个要求，支持 early lock release。
 
-### Immediate Modification 与 Deferred Modification
+#### Immediate Modification 与 Deferred Modification
 
-#### Immediate-modification scheme
+##### Immediate-modification scheme
 
 **Immediate modification** 允许未提交事务的更新先进入 buffer，甚至写到磁盘。
 
@@ -317,7 +321,7 @@ T1 aborts
 - 对已提交事务 redo
 - 对未提交事务 undo
 
-#### Deferred-modification scheme
+##### Deferred-modification scheme
 
 **Deferred modification** 把真正的数据库更新推迟到事务 commit 时执行。
 
@@ -334,7 +338,7 @@ T1 aborts
 
 本章主要围绕 immediate modification 展开。
 
-### Transaction Commit
+#### Transaction Commit
 
 事务进入 commit 状态的判定标准：
 
@@ -388,7 +392,7 @@ Log                         Write              Output
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260616142125.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Undo 与 Redo
+#### Undo 与 Redo
 
 对更新日志：
 
@@ -401,7 +405,7 @@ Log                         Write              Output
 - **undo** ：把 `X` 恢复为 old value `V1`
 - **redo** ：把 `X` 设置为 new value `V2`
 
-#### undo(Ti)
+##### undo(Ti)
 
 `undo(Ti)` 从 `Ti` 的最后一条更新日志开始，逆序扫描：
 
@@ -421,7 +425,7 @@ Log                         Write              Output
 <Ti abort>
 ```
 
-#### redo(Ti)
+##### redo(Ti)
 
 `redo(Ti)` 从事务第一条更新日志开始，正序扫描：
 
@@ -431,7 +435,7 @@ Log                         Write              Output
 
 redo 不需要写新的 log。
 
-### 恢复时如何判断 Undo / Redo
+#### 恢复时如何判断 Undo / Redo
 
 系统崩溃后，根据 log 判断事务状态。
 
@@ -464,7 +468,7 @@ log 中有 <Ti start>
 
 这也是为什么恢复算法先 redo **repeating history（重复历史）**，再 undo incomplete transactions。
 
-### **Repeating History**
+#### **Repeating History**
 
 如果一个事务之前已经被 undo，并且 `<Ti abort>` 已经写入 log，之后系统又崩溃，那么 recovery 会 redo 这个事务的所有历史动作。
 
@@ -508,7 +512,7 @@ log 中有 <Ti start>
 ```
 :::
 
-### Checkpointing
+#### Checkpointing
 
 如果每次 recovery 都从 log 开头扫描，会很慢：
 
@@ -540,7 +544,7 @@ log 中有 <Ti start>
 
 后面会用 **fuzzy checkpointing** 降低这个开销。
 
-### checkpoint 后的恢复范围
+#### checkpoint 后的恢复范围
 
 恢复时：
 
@@ -589,11 +593,11 @@ T4 在 checkpoint 后开始，失败时仍未完成
 
 
 
-## Recovery Algorithm
+### Recovery Algorithm
 
 基本恢复算法。
 
-### 正常执行时的 Logging
+#### 正常执行时的 Logging
 
 事务正常运行时：
 
@@ -605,7 +609,7 @@ T4 在 checkpoint 后开始，失败时仍未完成
 
 其中 update log 必须在数据库 item 被写入前写出。
 
-### 正常执行时的 Transaction Rollback
+#### 正常执行时的 Transaction Rollback
 
 如果事务 `Ti` 在正常执行过程中需要 rollback：
 
@@ -624,7 +628,7 @@ T4 在 checkpoint 后开始，失败时仍未完成
 - 崩溃后 redo 它即可
 - 不应该再 undo 它
 
-### 系统崩溃后的 Recovery
+#### 系统崩溃后的 Recovery
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260616142850.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
@@ -633,7 +637,7 @@ T4 在 checkpoint 后开始，失败时仍未完成
 1. **Redo phase** ： **Repeating History**
 2. **Undo phase** ：撤销未完成事务
 
-#### Redo phase
+##### Redo phase
 
 步骤：
 
@@ -653,7 +657,7 @@ redo phase 结束后：
 
 此时 `undo-list` 中剩下的就是 crash 时未完成的事务。
 
-#### Undo phase
+##### Undo phase
 
 步骤：
 
@@ -709,7 +713,7 @@ undo phase: 撤销 T2，并写 <T2 abort>
 :::
 
 
-## Buffer Management
+### Buffer Management
 
 恢复算法要高效，不能每条 log 都直接写磁盘，也不能每次 commit 都强制写所有数据页。
 
@@ -721,7 +725,7 @@ undo phase: 撤销 T2，并写 <T2 abort>
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260616142922.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Log Record Buffering
+#### Log Record Buffering
 
 实际系统不会每生成一条 log 就立刻写 stable storage。
 
@@ -738,7 +742,7 @@ undo phase: 撤销 T2，并写 <T2 abort>
 <Ti commit> 以及 Ti 的所有先前 log records 必须落到 stable storage
 ```
 
-### Group Commit
+#### Group Commit
 
 **Group commit** 把多个事务的 commit log 一次性写出。
 
@@ -753,7 +757,7 @@ undo phase: 撤销 T2，并写 <T2 abort>
 - 单个事务 commit 可能稍微等待
 - 但高负载下整体吞吐量更高，平均延迟可能更低
 
-### WAL Rules with Log Buffering
+#### WAL Rules with Log Buffering
 
 使用 log buffer 时必须满足三条规则：
 
@@ -765,9 +769,9 @@ undo phase: 撤销 T2，并写 <T2 abort>
 
 严格来说，WAL 至少要求 undo information 先写出；如果 undo 和 redo 分开记录，redo information 可以稍后写。
 
-### No-force 与 Steal
+#### No-force 与 Steal
 
-#### Force / No-force
+##### Force / No-force
 
 **Force policy** ：事务 commit 时，必须把它修改过的所有 data blocks 写回磁盘。
 
@@ -791,7 +795,7 @@ undo phase: 撤销 T2，并写 <T2 abort>
 
 如果 commit 时已经把数据页全部刷盘，当然不需要 redo；但这样 commit 代价太高。实际数据库通常选择 no-force，只要求 commit log 落盘，数据页之后由 buffer manager 自己调度写出。
 
-#### Steal / No-steal
+##### Steal / No-steal
 
 **No-steal policy** ：未提交事务修改过的 block 不能写到磁盘。
 
@@ -824,7 +828,7 @@ steal + no-force
 
 因此 log 必须同时保存 old value 和 new value。
 
-### Latch
+#### Latch
 
 如果一个含有未提交更新的 block 要写回磁盘，必须先保证 WAL。
 
@@ -844,11 +848,11 @@ steal + no-force
 - 不用于保证事务 **serializability（可串行化）**
 - 可以很快释放，不遵循 **Two-Phase Locking（两阶段封锁协议，2PL）**
 
-### OS Buffer 与 Dual Paging
+#### OS Buffer 与 Dual Paging
 
 数据库 buffer 可以有两种实现方式。
 
-#### Reserved main memory
+##### Reserved main memory
 
 数据库系统自己保留一块真实主存作为 buffer。
 
@@ -857,7 +861,7 @@ steal + no-force
 - 内存预先固定分配
 - 数据库和其他应用之间无法灵活调整
 
-#### Virtual memory
+##### Virtual memory
 
 数据库 buffer 放在 OS virtual memory 中。
 
@@ -880,7 +884,7 @@ DBMS 先按 WAL 写 log，再把 page 写到 database file
 
 但通用操作系统通常不支持这种接口。
 
-### Fuzzy Checkpointing
+#### Fuzzy Checkpointing
 
 基本 checkpoint 会暂停更新，开销太大。
 
@@ -917,7 +921,9 @@ DBMS 先按 WAL 写 log，再把 page 写到 database file
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260616142954.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
 
-## Failure with Loss of **Nonvolatile Storage**
+## Media Failure and Remote Backup
+
+### Failure with Loss of **Nonvolatile Storage**
 
 前面默认 **nonvolatile storage** 不会丢失。若磁盘损坏，单靠 log 不够，因为 database pages 本身可能没了。
 
@@ -952,7 +958,7 @@ DBMS 先按 WAL 写 log，再把 page 写到 database file
 普通文件会定期手动保存，数据库也要定期备份。但数据库不能只靠昨天晚上的备份，因为从备份到故障之间已经有大量提交事务。恢复时必须“备份 + 备份之后的提交日志 redo”配合使用。
 
 
-## Remote Backup Systems
+### Remote Backup Systems
 
 **Remote backup systems** 用于高可用。
 
@@ -962,7 +968,7 @@ DBMS 先按 WAL 写 log，再把 page 写到 database file
 
 银行系统举例：深圳、上海、北京等多个异地节点保存账户数据和日志。某个 site 故障时，系统需要快速切换到备份 site，减少甚至避免对用户可见的不可用时间。
 
-### Failure Detection
+#### Failure Detection
 
 Backup site 必须检测 primary site 是否失败。
 
@@ -979,7 +985,7 @@ primary site failure 和 communication link failure 要区分
 
 如果 backup 收不到 heartbeat，需要判断是 primary 坏了还是网络断了。
 
-### Transfer of Control
+#### Transfer of Control
 
 当 backup 接管时：
 
@@ -998,7 +1004,7 @@ primary site failure 和 communication link failure 要区分
 3. 追上当前状态后才能重新成为 primary
 ```
 
-### Hot-Spare
+#### Hot-Spare
 
 为了减少 takeover delay，可以使用 **Hot-Spare（热备份）** 。
 
@@ -1011,13 +1017,13 @@ primary site failure 和 communication link failure 要区分
 
 Hot-spare 的本质是把 recovery 工作提前做：backup 不是等 primary 坏了才开始读 log，而是在日志到达时持续 redo。故障发生时剩下的主要工作是检测故障、回滚未完成事务、切换入口。
 
-### One-safe / Two-very-safe / Two-safe
+#### One-safe / Two-very-safe / Two-safe
 
 Remote backup 中有一个核心权衡：
 
 > commit 要不要等 backup 也收到 commit log？
 
-#### One-safe
+##### One-safe
 
 ```text
 primary 写入 commit log 后，事务立即 commit
@@ -1033,7 +1039,7 @@ primary 写入 commit log 后，事务立即 commit
 - commit log 可能还没到 backup，primary 就坏了
 - backup 接管后可能丢失已经向用户报告 commit 的事务
 
-#### Two-very-safe
+##### Two-very-safe
 
 ```text
 commit log 同时写到 primary 和 backup 后，事务才 commit
@@ -1049,7 +1055,7 @@ commit log 同时写到 primary 和 backup 后，事务才 commit
 - primary 或 backup 任一不可用，事务都无法 commit
 - availability 下降
 
-#### Two-safe
+##### Two-safe
 
 ```text
 如果 primary 和 backup 都 active：按 two-very-safe
@@ -1062,9 +1068,11 @@ commit log 同时写到 primary 和 backup 后，事务才 commit
 - 正常情况下避免 one-safe 的 lost transaction 问题
 
 
-## Early Lock Release and **Logical Undo**
+## Recovery Algorithms and Storage Alternatives
 
-### 为什么需要 **Logical Undo**
+### Early Lock Release and **Logical Undo**
+
+#### 为什么需要 **Logical Undo**
 
 高并发结构，例如 B+-tree，并发控制通常会提前释放底层锁。
 
@@ -1082,7 +1090,7 @@ commit log 同时写到 primary 和 backup 后，事务才 commit
 
 因此需要 **logical undo** 。
 
-#### Physical undo
+##### Physical undo
 
 ```text
 把数据项恢复为 old value
@@ -1093,7 +1101,7 @@ commit log 同时写到 primary 和 backup 后，事务才 commit
 - 没有 early lock release
 - 没有其他事务在中间修改该数据项
 
-#### **Logical undo**
+##### **Logical undo**
 
 ```text
 用一个反向操作撤销原操作
@@ -1110,7 +1118,7 @@ commit log 同时写到 primary 和 backup 后，事务才 commit
 B+-tree：如果插入或删除时一直持有树上底层节点的锁直到事务结束，并发度会很差。early lock release 允许提前释放这些热点结构上的锁，但代价是恢复时不能简单把 page 或 record 恢复成 old value。
 
 
-### Redo 仍然使用 **Physical Redo（物理重做）**
+#### Redo 仍然使用 **Physical Redo（物理重做）**
 
 即使 undo 使用 **logical undo**，redo 通常仍然使用 **physical redo**。
 
@@ -1128,7 +1136,7 @@ B+-tree：如果插入或删除时一直持有树上底层节点的锁直到事�
 直觉：redo 要把系统带回 crash 发生时的历史状态，必须重演当时已经发生过的物理变化；undo 是把未完成事务的语义效果取消，所以可以用反向逻辑操作实现。
 
 
-### Operation Logging
+#### Operation Logging
 
 逻辑操作的日志记录方式：
 
@@ -1169,11 +1177,11 @@ B+-tree：如果插入或删除时一直持有树上底层节点的锁直到事�
 :::
 
 
-### Rollback with **Logical Undo**
+#### Rollback with **Logical Undo**
 
 事务 `Ti` rollback 时，逆序扫描 log。
 
-#### 遇到普通 physical log
+##### 遇到普通 physical log
 
 ```text
 <Ti, X, V1, V2>
@@ -1186,7 +1194,7 @@ X = V1
 写 <Ti, X, V1>
 ```
 
-#### 遇到 operation-end
+##### 遇到 operation-end
 
 ```text
 <Ti, Oj, operation-end, U>
@@ -1203,11 +1211,11 @@ X = V1
 4. 跳过该操作之前的所有 physical log，直到 <Ti, Oj, operation-begin>
 ```
 
-#### 遇到 redo-only record
+##### 遇到 redo-only record
 
 直接忽略。
 
-#### 遇到 operation-abort
+##### 遇到 operation-abort
 
 说明该操作以前已经被撤销过。
 
@@ -1217,7 +1225,7 @@ X = V1
 
 这样可以避免同一个 logical operation 被重复 rollback。
 
-#### 遇到 Ti start
+##### 遇到 Ti start
 
 ```text
 写 <Ti abort>
@@ -1227,7 +1235,7 @@ rollback 完成
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260616145251.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
 
-### Failure Recovery with **Logical Undo**
+#### Failure Recovery with **Logical Undo**
 
 整体仍然是两阶段：
 
@@ -1272,7 +1280,7 @@ rollback 完成
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260616145309.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
 
-## ARIES
+### ARIES
 
 **ARIES** 是经典的工业级恢复算法。
 
@@ -1291,7 +1299,7 @@ Repeating history + Undo incomplete transactions
 
 ARIES 可以理解为前面基本恢复算法的工程化增强版。
 
-### ARIES 的核心改进
+#### ARIES 的核心改进
 
 相比前面的简化算法，ARIES 的主要改进包括：
 
@@ -1302,7 +1310,7 @@ ARIES 可以理解为前面基本恢复算法的工程化增强版。
 5. 使用低开销 **fuzzy checkpointing** ，checkpoint 时不强制写出所有 **dirty pages**
 
 
-### Physiological Redo
+#### Physiological Redo
 
 **Physiological redo** 的含义：
 
@@ -1331,9 +1339,9 @@ ARIES 可以理解为前面基本恢复算法的工程化增强版。
 - incomplete page output 要能通过 checksum 检测
 - 如果 page 半写，需要按 media failure 处理
 
-### LSN 与 PageLSN
+#### LSN 与 PageLSN
 
-#### LSN
+##### LSN
 
 **LSN（Log Sequence Number）** 唯一标识每条 log record。
 
@@ -1343,7 +1351,7 @@ ARIES 可以理解为前面基本恢复算法的工程化增强版。
 - 通常可以设计成 log file 中的 offset，方便快速定位
 - 多个 log files 时可以扩展成 file number + offset
 
-#### PageLSN
+##### PageLSN
 
 每个 page 保存一个 **PageLSN** ：
 
@@ -1377,7 +1385,7 @@ redo 时跳过
 
 这使 redo 幂等，避免重复执行 physiological redo。
 
-### CLR
+#### CLR
 
 ARIES 使用 **CLR（Compensation Log Record）** 记录 recovery / rollback 期间执行的 undo 动作。
 
@@ -1410,7 +1418,7 @@ LSN, TransID, UndoNextLSN, RedoInfo
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260616145338.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### **Dirty Page** Table
+#### **Dirty Page** Table
 
 **DirtyPageTable** 记录 buffer 中已经被更新但磁盘版本未必最新的 pages。
 
@@ -1434,7 +1442,7 @@ LSN, TransID, UndoNextLSN, RedoInfo
 - recovery 时不必从更早的 log 开始 redo
 - 对某个 page 来说，早于 `RecLSN` 的 log 一定不需要 redo
 
-### ARIES Checkpoint
+#### ARIES Checkpoint
 
 ARIES checkpoint record 包含：
 
@@ -1469,7 +1477,7 @@ ARIES 的 checkpoint 特点：
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260616145506.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### ARIES Recovery
+#### ARIES Recovery
 
 ARIES recovery 分三遍：
 
@@ -1479,7 +1487,7 @@ ARIES recovery 分三遍：
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260616145443.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### Analysis pass
+##### Analysis pass
 
 目标：确定 recovery 需要做什么。
 
@@ -1520,7 +1528,7 @@ Active transaction list / undo-list：哪些事务 crash 时还没结束
 
 同时由 DirtyPageTable 中最小的 `RecLSN` 得到 `RedoLSN`。
 
-#### Redo pass
+##### Redo pass
 
 Redo pass 从 `RedoLSN` 开始向前扫描。
 
@@ -1554,7 +1562,7 @@ repeating history
 
 这样可以减少恢复时的随机 I/O。
 
-#### Undo pass
+##### Undo pass
 
 Undo pass 对 analysis 得到的 undo-list 中事务做 rollback。
 
@@ -1583,15 +1591,15 @@ CLR 保证：
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260616145533.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### ARIES 的其他特性
+#### ARIES 的其他特性
 
-#### Recovery Independence
+##### Recovery Independence
 
 ARIES 支持 page-level recovery independence：
 
 > 某些 disk pages 损坏时，可以单独从 backup 恢复这些 pages，同时其他 pages 仍可使用。
 
-#### Savepoints
+##### Savepoints
 
 事务可以设置 **savepoint** ，之后 rollback 到某个 savepoint。
 
@@ -1600,7 +1608,7 @@ ARIES 支持 page-level recovery independence：
 - 复杂事务的 **Partial Rollback**
 - 死锁时只回滚一部分操作，释放所需锁
 
-#### Fine-grained locking
+##### Fine-grained locking
 
 ARIES 支持 **Fine-Grained Lock（细粒度锁）**，例如 index 上的 tuple-level locking。
 
@@ -1610,7 +1618,7 @@ ARIES 支持 **Fine-Grained Lock（细粒度锁）**，例如 index 上的 tuple
 - early lock release
 - 更复杂的恢复逻辑
 
-#### Recovery optimizations
+##### Recovery optimizations
 
 常见优化：
 
@@ -1620,7 +1628,7 @@ ARIES 支持 **Fine-Grained Lock（细粒度锁）**，例如 index 上的 tuple
   - page 到达后再执行对应 redo
 
 
-## Recovery in **Main-Memory Databases（主存数据库）**
+### Recovery in **Main-Memory Databases（主存数据库）**
 
 **Main-Memory Database** 中，查询和更新很快，但 main memory 在系统崩溃或关机后会丢失内容。
 
@@ -1632,7 +1640,7 @@ ARIES 支持 **Fine-Grained Lock（细粒度锁）**，例如 index 上的 tuple
 
 **Main-Memory Database** 可以做一些优化。
 
-### Index redo 可以省略
+#### Index redo 可以省略
 
 **Main-Memory Database** 恢复 relation 后，index 往往可以很快重建。
 
@@ -1642,7 +1650,7 @@ ARIES 支持 **Fine-Grained Lock（细粒度锁）**，例如 index 上的 tuple
 - 仍然需要 undo logging 支持事务 abort
 - 这些 undo logs 可以只保存在内存中，不一定写入 stable log
 
-### 只做 redo logging
+#### 只做 redo logging
 
 一些 **Main-Memory Database** 通过以下方式减少 logging：
 
@@ -1658,7 +1666,7 @@ ARIES 支持 **Fine-Grained Lock（细粒度锁）**，例如 index 上的 tuple
 3. 清理未提交版本
 ```
 
-### 并行恢复
+#### 并行恢复
 
 **Main-Memory Database** 恢复时，整个数据库需要重新载入，恢复速度非常关键。
 
@@ -1668,7 +1676,7 @@ ARIES 支持 **Fine-Grained Lock（细粒度锁）**，例如 index 上的 tuple
 - log records 也按分区组织
 - 多个 CPU cores 并行恢复不同分区
 
-### NVRAM 补充
+#### NVRAM 补充
 
 **Non-volatile RAM / Storage Class Memory** 支持类似 RAM 的随机访问，同时断电后不丢失内容。
 
@@ -1679,7 +1687,7 @@ ARIES 支持 **Fine-Grained Lock（细粒度锁）**，例如 index 上的 tuple
 - 需要考虑 NVRAM 上原子更新的问题
 
 
-## Shadow Copying 与 Shadow Paging
+### Shadow Copying 与 Shadow Paging
 
 另一类恢复思想： **shadow copying** 。
 

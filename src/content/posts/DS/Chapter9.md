@@ -7,9 +7,11 @@ category: 笔记
 draft: true
 ---
 
-## Application Programs and User Interfaces
+## Web Applications and Their Components
 
-### 应用程序的作用
+### Application Programs and User Interfaces
+
+#### 应用程序的作用
 
 大多数数据库用户不会直接使用 SQL。
 
@@ -41,7 +43,7 @@ User  →  Application Program  →  Database
 
 后端解决“数据如何从数据库中取出或写回”。
 
-### 应用架构的演化
+#### 应用架构的演化
 
 应用架构经历了几个阶段：
 
@@ -59,7 +61,7 @@ User  →  Application Program  →  Database
 - 移动互联网时代又加入了 Android / iOS App
 - 后端逐渐集中到 application server 和 database server
 
-### Web Interface
+#### Web Interface
 
 Web interface 成为数据库应用的事实标准前端，原因是：
 
@@ -84,9 +86,9 @@ Browser  →  HTTP  →  Web/Application Server  →  Database
 浏览器给用户看界面；服务器运行应用逻辑；数据库保存数据。
 
 
-## Web Fundamentals
+### Web Fundamentals
 
-### HTML
+#### HTML
 
 Web 是基于 **hypertext（超文本）** 的分布式信息系统。
 
@@ -105,7 +107,7 @@ HTML 负责“页面结构与输入界面”。
 
 HTTP 负责“浏览器和服务器之间的通信”。
 
-### URL
+#### URL
 
 在 Web 中，指针的功能由 **URL（Uniform Resource Locator）** 实现。
 
@@ -137,7 +139,7 @@ http://www.google.com/search?q=silberschatz
 
 这说明 URL 不只可以定位静态文件，也可以触发服务器端程序。
 
-### HTML Form
+#### HTML Form
 
 HTML 不只负责显示，也负责输入。
 
@@ -188,7 +190,7 @@ slides 中的 HTML 示例同时包含表格和表单：
 
 > **插图占位符：** 插入 slides p.10 的 *Display of Sample HTML Source* 图。图中显示一个三列表格，以及 Search for 下拉框、Name 输入框和 submit 按钮。
 
-#### GET 与 POST
+##### GET 与 POST
 
 HTTP 中表单提交常见两种方法：
 
@@ -203,7 +205,7 @@ HTTP 中表单提交常见两种方法：
 
 因为 GET URL 很容易被图片、链接、脚本触发，可能导致 CSRF 风险。
 
-### Web Server 与 CGI
+#### Web Server 与 CGI
 
 Web server 不只可以返回静态 HTML 文件，也可以执行程序。
 
@@ -242,9 +244,9 @@ CGI 的思想很重要：
 
 **URL 可以映射到一个可执行程序，而不是只能映射到一个文件。**
 
-### Two-Layer 与 Three-Layer Web Architecture
+#### Two-Layer 与 Three-Layer Web Architecture
 
-#### Three-Layer Web Architecture
+##### Three-Layer Web Architecture
 
 三层 Web 架构：
 
@@ -274,7 +276,7 @@ database server
 
 > **插图占位符：** 插入 slides p.12 的 *Three-Layer Web Architecture* 图。图中 browser 通过 network/HTTP 访问服务器端，服务器内部有 web server、application server、database server 和 data。
 
-#### Two-Layer Web Architecture
+##### Two-Layer Web Architecture
 
 两层 Web 架构把 Web server 和 application server 合并：
 
@@ -299,7 +301,7 @@ database server
 
 > **插图占位符：** 插入 slides p.13 的 *Two-Layer Web Architecture* 图。图中 web server and application server 被放在同一层，下面连接 database server。
 
-### HTTP 与 Cookie
+#### HTTP 与 Cookie
 
 HTTP 是 **connectionless（无连接）** 的协议。
 
@@ -350,9 +352,9 @@ Cookie 可以是：
 > Cookie 本身不应该保存敏感明文信息。通常 cookie 里只放 session id，真正的用户状态保存在服务器端。
 
 
-## Servlets
+### Servlets
 
-### Servlet 的基本思想
+#### Servlet 的基本思想
 
 **Servlet** 是运行在 Web/application server 中的 Java 应用程序。
 
@@ -389,7 +391,7 @@ Servlet generates response
 
 Servlet 名称到 servlet class 的映射通常写在 `web.xml` 中。现在很多 IDE 会自动生成。
 
-### Servlet 示例
+#### Example: Servlet
 
 slides 中的 `PersonQueryServlet` 框架：
 
@@ -463,7 +465,7 @@ if (persontype.equals("student")) {
 HTML form input → servlet parameters → JDBC query → HTML response
 ```
 
-### Servlet Session
+#### Servlet Session
 
 Servlet API 支持 session。
 
@@ -504,7 +506,7 @@ String userid = (String) session.getAttribute("userid");
 - `setAttribute()`：把用户信息保存到 session
 - `getAttribute()`：从 session 取回用户信息
 
-### Servlet Life Cycle 与 Application Server
+#### Servlet Life Cycle 与 Application Server
 
 Servlet 生命周期由 application server 管理：
 
@@ -539,9 +541,9 @@ Application server 通常还支持：
 - 多 application server 并行处理
 
 
-## Server-Side Frameworks
+### Server-Side Frameworks
 
-### Server-Side Scripting
+#### Server-Side Scripting
 
 Servlet 写动态页面时，经常需要在 Java 代码里拼接大量 HTML 字符串。
 
@@ -565,7 +567,7 @@ Servlet 写动态页面时，经常需要在 Java 代码里拼接大量 HTML 字
 - Python
 - Ruby on Rails
 
-### JSP
+#### JSP
 
 **JSP（Java Server Pages）** 允许在 HTML 中嵌入 Java 代码。
 
@@ -619,7 +621,7 @@ Tag library 可以把常用功能封装成类似 HTML tag 的形式，例如：
 - 表单组件生成
 - 控制流标签
 
-### PHP
+#### PHP
 
 **PHP** 是常用的服务器端脚本语言。
 
@@ -650,7 +652,7 @@ if (!isset($_REQUEST['name'])) {
 
 PHP 也有大量库，包括通过 ODBC 访问数据库的库。
 
-### Django Framework
+#### Django Framework
 
 教材补充了 **Django** 。
 
@@ -718,9 +720,9 @@ cursor.execute(query_tmpl, [personname])
 这和 **prepared statement（预处理语句）** 的思想相同，可以降低 SQL injection 风险。
 
 
-## Client-Side Code and Web Services
+### Client-Side Code and Web Services
 
-### Client-Side Scripts
+#### Client-Side Scripts
 
 浏览器可以在下载页面时一起下载脚本，并在客户端执行。
 
@@ -746,7 +748,7 @@ Client-side code 的作用：
 - Java Applet 不能直接任意系统调用
 - 危险动作通常需要用户确认或被禁止
 
-### JavaScript
+#### JavaScript
 
 JavaScript 是现代 Web 应用的核心。
 
@@ -800,7 +802,7 @@ function validate() {
 
 因为攻击者可以绕过浏览器脚本，直接构造 HTTP 请求。
 
-### AJAX
+#### AJAX
 
 **AJAX** 的核心是：
 
@@ -814,13 +816,13 @@ function validate() {
 
 AJAX 使 Web 页面更接近桌面应用体验，是 Web 2.0 的基础技术之一。
 
-### Web Services
+#### Web Services
 
 **Web service** 允许 Web 上的数据和功能像远程过程调用一样被访问。
 
 常见两类：
 
-#### REST
+##### REST
 
 **REST（Representational State Transfer）** 使用标准 HTTP 请求执行服务。
 
@@ -858,7 +860,7 @@ GET /api/course?course_id=CS101
 }
 ```
 
-#### Big Web Services
+##### Big Web Services
 
 Big Web Services 使用更复杂的 XML 表示请求和结果，并在 HTTP 之上构建标准协议层。
 
@@ -869,7 +871,7 @@ Big Web Services 使用更复杂的 XML 表示请求和结果，并在 HTTP 之�
 - 接口通常有更正式的定义
 - 比 REST 重量级
 
-### Disconnected Operations
+#### Disconnected Operations
 
 有些应用需要在断网时继续运行。
 
@@ -911,7 +913,7 @@ IndexedDB 支持：
 - schema version
 - 数据迁移
 
-### Mobile Applications 与 PWA
+#### Mobile Applications 与 PWA
 
 教材补充了移动应用开发。
 
@@ -954,9 +956,11 @@ PWA 依赖：
 > 一部分传统移动 App 场景可以被 PWA 替代，但高性能、强设备能力依赖的应用仍然需要原生 App。
 
 
-## Application Architectures
+## Architecture, Development, and Performance
 
-### Layered Architecture
+### Application Architectures
+
+#### Layered Architecture
 
 大型应用通常分层，以降低复杂度。
 
@@ -989,7 +993,7 @@ browser
 
 > **插图占位符：** 插入教材 Figure 9.14 或 slides p.30 的 *Application Architecture* 图。图中展示 browser、controller、view、model、data-access layer、database 之间的请求处理顺序。
 
-### MVC
+#### MVC
 
 **MVC（Model-View-Controller）** 是常见应用组织方式。
 
@@ -1011,7 +1015,7 @@ MVC 的价值：
 - 业务逻辑和显示逻辑分开
 - 更容易维护大型系统
 
-### Business Logic Layer
+#### Business Logic Layer
 
 Business logic layer 提供业务实体和业务动作的抽象。
 
@@ -1056,7 +1060,7 @@ Business logic 还包括 **workflow（工作流）** 。
 - 错误处理
 - 超时处理
 
-### Data Access Layer
+#### Data Access Layer
 
 Data access layer 位于 business logic 和 database 之间。
 
@@ -1076,7 +1080,7 @@ Business logic calls DAO method → DAO executes SQL → returns result
 
 更复杂情况下，业务层用 object-oriented model，数据库用 **relational model**，就需要 ORM。
 
-### Object-Relational Mapping
+#### Object-Relational Mapping
 
 **ORM（Object-Relational Mapping）** 的目标是：
 
@@ -1097,7 +1101,7 @@ ORM 负责自动完成：
 - 查询对象时生成 SQL
 - 保存对象时生成 insert / update
 
-#### Hibernate
+##### Hibernate
 
 Hibernate 是 Java 中常用 ORM 系统。
 
@@ -1142,7 +1146,7 @@ session.close();
 
 ORM 背后会生成相应 SQL，把对象保存到数据库。
 
-#### Microsoft Entity Data Model
+##### Microsoft Entity Data Model
 
 Microsoft 的 Entity Data Model 直接向应用提供 entity-relationship model。
 
@@ -1153,7 +1157,7 @@ Microsoft 的 Entity Data Model 直接向应用提供 entity-relationship model�
 - Entity SQL 直接操作 Entity Data Model
 
 
-## Rapid Application Development
+### Rapid Application Development
 
 Web 应用界面开发很费力，尤其是 Web 2.0 时代的富交互界面。
 
@@ -1198,7 +1202,7 @@ ASP.NET / Visual Studio 的特点：
 > RAD 可以快速生成应用框架，但复杂业务规则、安全控制、性能优化仍然需要人工设计。
 
 
-## Application Performance
+### Application Performance
 
 热门 Web 站点的性能压力很大：
 
@@ -1212,9 +1216,9 @@ ASP.NET / Visual Studio 的特点：
 
 常见 caching 技术：
 
-### Server-Side Caching
+#### Server-Side Caching
 
-#### Connection Pooling
+##### Connection Pooling
 
 JDBC 连接建立成本较高。
 
@@ -1233,7 +1237,7 @@ JDBC 连接建立成本较高。
 - 提高吞吐量
 - 减少数据库连接压力
 
-#### Query Result Caching
+##### Query Result Caching
 
 如果多个请求查询相同数据，可以缓存查询结果。
 
@@ -1249,7 +1253,7 @@ JDBC 连接建立成本较高。
 
 否则用户看到的是 stale data。
 
-#### Generated HTML Caching
+##### Generated HTML Caching
 
 如果整个 HTML 页面对多个用户相同，可以直接缓存生成好的 HTML。
 
@@ -1264,7 +1268,7 @@ JDBC 连接建立成本较高。
 - 个性化页面
 - 涉及权限和隐私的页面
 
-### Client / Proxy Caching
+#### Client / Proxy Caching
 
 Web proxy 或浏览器可以缓存页面。
 
@@ -1278,7 +1282,7 @@ Web proxy 或浏览器可以缓存页面。
 - 敏感页面不能被公共代理缓存
 - 需要正确设置 HTTP cache header
 
-### 扩展到更大规模
+#### 扩展到更大规模
 
 当单个数据库无法承受负载时，还需要：
 
@@ -1297,7 +1301,9 @@ Web proxy 或浏览器可以缓存页面。
 - 是数据库本身无法承载？
 
 
-## Application Security
+## Security and Encryption
+
+### Application Security
 
 应用安全要处理 SQL 授权之外的问题。
 
@@ -1313,7 +1319,7 @@ Web proxy 或浏览器可以缓存页面。
 - **audit trails（审计轨迹）**
 - privacy
 
-### SQL Injection
+#### SQL Injection
 
 SQL injection 的本质是：
 
@@ -1347,7 +1353,7 @@ X'; update instructor set salary = salary + 10000; --
 
 可能导致更新语句被执行。
 
-#### **Prepared Statement**
+##### **Prepared Statement**
 
 正确做法：使用 **prepared statement**，并把用户输入作为参数。
 
@@ -1385,7 +1391,7 @@ conn.prepareStatement(
 
 真正安全的形式必须使用 `?` 占位符。
 
-#### 动态排序字段风险
+##### 动态排序字段风险
 
 有些值不能用普通参数占位符，例如排序字段名：
 
@@ -1402,9 +1408,9 @@ if (!allowed.contains(orderAttribute)) {
 }
 ```
 
-### XSS 与 CSRF
+#### XSS 与 CSRF
 
-#### XSS
+##### XSS
 
 **XSS（Cross-Site Scripting）** 指攻击者把脚本注入到网页中，让其他用户浏览页面时执行恶意脚本。
 
@@ -1428,7 +1434,7 @@ if (!allowed.contains(orderAttribute)) {
 - 只允许安全白名单标签
 - 使用成熟框架提供的 XSS 防护
 
-#### CSRF / XSRF
+##### CSRF / XSRF
 
 **CSRF（Cross-Site Request Forgery）** 指攻击者诱导已经登录某网站的用户，在不知情情况下向该网站发起请求。
 
@@ -1450,7 +1456,7 @@ slides 示例：
 - 使用 CSRF token
 - 使用框架提供的 CSRF protection
 
-### Password Leakage
+#### Password Leakage
 
 不要把密码以明文形式写在用户可能访问到的脚本中。
 
@@ -1467,7 +1473,7 @@ slides 示例：
 - 限制数据库只接受 application server IP 的连接
 - 即使密码泄露，也尽量阻止外部机器直接连数据库
 
-### Application-Level Authentication
+#### Application-Level Authentication
 
 **Authentication（认证）** 是确认“你是谁”。
 
@@ -1511,7 +1517,7 @@ User → Fake site → Real bank site
 - 使用 HTTPS
 - 使用 **digital certificates（数字证书）**
 
-### Single Sign-On
+#### Single Sign-On
 
 **Central authentication** 可以让组织内部多个应用共享认证服务。
 
@@ -1536,7 +1542,7 @@ User → Fake site → Real bank site
 - OpenID
 - OAuth
 
-#### SAML
+##### SAML
 
 SAML 用于跨安全域交换认证和授权信息。
 
@@ -1547,7 +1553,7 @@ SAML 用于跨安全域交换认证和授权信息。
 - ACM 把用户重定向到 Yale 认证服务
 - Yale 认证成功后告诉 ACM：这个用户是谁，有什么权限
 
-#### OpenID
+##### OpenID
 
 OpenID 允许用户选择外部认证提供者。
 
@@ -1557,7 +1563,7 @@ OpenID 允许用户选择外部认证提供者。
 - 用户被重定向到 Yahoo 登录
 - Yahoo 认证后把结果返回应用
 
-### Application-Level Authorization
+#### Application-Level Authorization
 
 **Authorization（授权）** 是确认“你能做什么”。
 
@@ -1613,7 +1619,7 @@ ID = sys_context.user_id()
 
 这样即使应用代码漏掉检查，数据库层仍然可以阻止越权访问。
 
-### **Audit Trails**
+#### **Audit Trails**
 
 **Audit Trail** 是记录用户行为的日志。
 
@@ -1650,7 +1656,7 @@ ID = sys_context.user_id()
 - 可以复制到独立机器
 - 可以用 hash / blockchain-like 技术增强防篡改能力
 
-### Privacy
+#### Privacy
 
 教材还强调 privacy。
 
@@ -1683,9 +1689,9 @@ date of birth + postal code
 所以隐私保护不只是删除姓名，还要考虑外部数据结合后的 re-identification 风险。
 
 
-## Encryption and Its Applications
+### Encryption and Its Applications
 
-### Encryption 的基本性质
+#### Encryption 的基本性质
 
 **Encryption（加密）** 是把数据转换成不可读形式。
 
@@ -1706,7 +1712,7 @@ date of birth + postal code
 
 > 算法可以公开，key 必须保密。
 
-### **Symmetric-Key Encryption（对称加密）**
+#### **Symmetric-Key Encryption（对称加密）**
 
 **Symmetric-Key Encryption** 使用同一个 key 加密和解密。
 
@@ -1726,7 +1732,7 @@ ciphertext --decrypt with K--> plaintext
 - DES
 - AES
 
-#### DES
+##### DES
 
 **DES（Data Encryption Standard）** 是较早的 **Symmetric-Key Encryption** 标准。
 
@@ -1738,7 +1744,7 @@ ciphertext --decrypt with K--> plaintext
 - 安全性不超过 key 传输机制的安全性
 - 现在已经不够安全
 
-#### AES
+##### AES
 
 **AES（Advanced Encryption Standard）** 是替代 DES 的标准。
 
@@ -1749,7 +1755,7 @@ ciphertext --decrypt with K--> plaintext
 - 支持 128 / 192 / 256 bit key
 - 现代系统广泛使用
 
-### **Public-Key Encryption（公钥加密）**
+#### **Public-Key Encryption（公钥加密）**
 
 **Public-Key Encryption** 使用两个 key：
 
@@ -1785,7 +1791,7 @@ RSA 的安全性基于：
 - private key 包含这两个素数本身
 - 知道乘积很难反推出两个素数
 
-### Hybrid Encryption
+#### Hybrid Encryption
 
 **Public-key encryption** 安全，但计算成本高。
 
@@ -1799,7 +1805,7 @@ RSA 的安全性基于：
 
 HTTPS 就采用类似思想。
 
-### Dictionary Attack 与 Salt
+#### Dictionary Attack 与 Salt
 
 加密小范围值时可能遭受 **dictionary attack** 。
 
@@ -1841,11 +1847,11 @@ password_hash = hash(password + salt)
 
 不要存明文密码。
 
-### Encryption in Databases
+#### Encryption in Databases
 
 数据库可以在不同层次加密。
 
-#### **Disk Block（磁盘块）** Level
+##### **Disk Block（磁盘块）** Level
 
 最底层：加密 **Disk Block**。
 
@@ -1866,7 +1872,7 @@ DBMS decrypts block in memory
 - DBMS 运行时能看到明文
 - 如果攻击者拿到 DBMS 权限，仍可能访问数据
 
-#### Relation / Attribute Level
+##### Relation / Attribute Level
 
 可以加密整张表，或某些敏感属性。
 
@@ -1887,7 +1893,7 @@ DBMS decrypts block in memory
 - 参与 **primary key** / **foreign key** 的属性通常不适合直接加密
 - 加密后比较、排序、索引会变困难
 
-#### Key Management
+##### Key Management
 
 通常使用：
 
@@ -1907,7 +1913,7 @@ DBMS decrypts block in memory
 - 查询和索引能力受限
 - key management 更复杂
 
-### Challenge-Response Authentication
+#### Challenge-Response Authentication
 
 密码认证的问题是：密码可能在网络上传输时被 sniffing。
 
@@ -1939,7 +1945,7 @@ Smart card 可以保存 private key。
 - private key 不可被读出
 - 只允许把数据发给卡片做加密 / 解密
 
-### **Digital Signatures（数字签名）**
+#### **Digital Signatures（数字签名）**
 
 **Digital Signature** 用于验证数据真实性。
 
@@ -1964,7 +1970,7 @@ Anyone verifies with sender's public key
 - 纸质世界里，签名证明文件来自某个人
 - 电子世界里， **Digital Signature** 证明数据来自某个 private key 持有者
 
-### **Digital Certificates**
+#### **Digital Certificates**
 
 问题：
 
@@ -2008,7 +2014,7 @@ HTTPS 使用 **digital certificates**：
 > 如何确认对方的 public key 可信。
 
 
-## 本章复习抓手
+### 本章复习抓手
 
 这章内容多，但主线很清楚：
 
@@ -2026,7 +2032,7 @@ Database Server 负责数据存取
 安全、性能、加密贯穿整个系统
 ```
 
-### 最容易考的概念
+#### 最容易考的概念
 
 - front-end / middle layer / backend
 - URL 的组成
@@ -2054,6 +2060,6 @@ Database Server 负责数据存取
 - challenge-response
 - **digital signature** 与 **digital certificate**
 
-### 一句话总结
+#### 一句话总结
 
 > Application development 这一章讲的是：如何把数据库封装成真实可用、可访问、可扩展、可保护的应用系统。

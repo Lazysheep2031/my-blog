@@ -7,9 +7,11 @@ category: 笔记
 draft: false
 ---
 
-## 为什么需要 Iterator
+## 迭代器接口与链表实现
 
-### 从指针到迭代器
+### 为什么需要 Iterator
+
+#### 从指针到迭代器
 
 原生数组本身就是一种 aggregate object（聚合对象）。对数组的遍历可以用指针完成：
 
@@ -31,7 +33,7 @@ p != end // 判断是否到达终止位置
 
 Iterator 是对 pointer 概念的推广。即使容器内部并不是连续内存，只要它提供与指针相似的访问接口，算法就可以采用同样的遍历写法。
 
-### 算法与数据结构解耦
+#### 算法与数据结构解耦
 
 假设有：
 
@@ -58,7 +60,7 @@ container -- exposes iterator --> algorithm
 
 这就是 STL 中 container、iterator、algorithm 三者之间的核心关系。
 
-### Iterator design pattern
+#### Iterator design pattern
 
 - 顺序访问聚合对象中的元素；
 - 不暴露容器内部表示细节；
@@ -67,9 +69,9 @@ container -- exposes iterator --> algorithm
 这一模式不仅存在于 C++，在 Java、Python、Rust 等语言中也非常常见。
 
 
-## 统一接口与 `std::find`
+### 统一接口与 `std::find`
 
-### **Half-Open Range（半开区间）** `[first, last)`
+#### **Half-Open Range（半开区间）** `[first, last)`
 
 STL 算法通常接收一对 iterator：
 
@@ -102,7 +104,7 @@ int* last  = arr + 5;   // 指向数组末尾之后
 只能在 iterator 指向有效元素时执行 `*iter`。对 `end()` 或 `last` 解引用属于错误行为。
 :::
 
-### `find` 的实现逻辑
+#### `find` 的实现逻辑
 
 `find` 可以抽象为：
 
@@ -142,7 +144,7 @@ if (iter == container.end()) {
 ++
 ```
 
-### 课堂演示：同一算法适用于多种容器
+#### 课堂演示：同一算法适用于多种容器
 
 使用数组构造 `list`、`set` 和 `vector`，再将同一个 `find` 算法分别应用到四种结构上：
 
@@ -190,7 +192,7 @@ array: 3
 1. `list<int>::iterator`、`set<int>::iterator`、`vector<int>::iterator` 的具体类型不同，但都能传入 `find`；
 2. 原生指针 `int*` 也可以作为 iterator，因此 `find(arr, arr + Size, 3)` 合法。
 
-### 不同容器的移动能力
+#### 不同容器的移动能力
 
 把输入顺序改成：
 
@@ -233,9 +235,9 @@ itv += 2;
 因为它可进行 constant-time random access。`list` 和 `set` 的 iterator 不提供这一操作，因为沿链表或树结构跨越多个元素需要逐步移动，复杂度不是常数时间。
 
 
-## Iterator 的指针式接口
+### Iterator 的指针式接口
 
-### 基本操作
+#### 基本操作
 
 Iterator 的统一接口看起来像指针：
 
@@ -250,7 +252,7 @@ Iterator 的统一接口看起来像指针：
 
 Iterator 并不一定是地址。它通常是一个 class object，内部保存访问容器所需的状态，并通过 **Operator Overloading（运算符重载）** 暴露指针式接口。
 
-### **Operator Overloading** 的本质
+#### **Operator Overloading** 的本质
 
 用类似 `auto_ptr` 的类型演示 `*` 和 `->` 的重载：
 
@@ -282,9 +284,9 @@ Iterator& operator++();
 让使用者采用与指针相似的写法，而容器真实的移动逻辑被封装在运算符实现内部。
 
 
-## 为 **Singly Linked List（单链表）** 设计 Iterator
+### 为 **Singly Linked List（单链表）** 设计 Iterator
 
-### 只暴露节点时的问题
+#### 只暴露节点时的问题
 
 实现一个最简单的 **Singly Linked List**，并用 dummy head 简化头插操作。
 
@@ -308,7 +310,7 @@ while (p != nullptr) {
 
 因此算法和容器实现细节发生了耦合。如果未来将底层结构改为数组、双向链表或树，这段遍历代码就需要重写。
 
-### 完整示例：`List` 与 `ListIter`
+#### Example: `List` 与 `ListIter`
 
 ```cpp
 #include <algorithm>
@@ -471,7 +473,7 @@ range-for: 3 2 1
 advanced: 1
 ```
 
-### 从内部细节到统一接口
+#### 从内部细节到统一接口
 
 `ListIter` 的内部状态是：
 
@@ -504,7 +506,7 @@ T& operator*() const {
 
 `ptr->next` 是链表细节，只存在于 `ListIter` 的实现中。算法看到的只有 `++it`。
 
-### Range-based for loop 的基础
+#### Range-based for loop 的基础
 
 有了 `begin()`、`end()`、`operator!=`、`operator++` 和 `operator*`，自定义容器就可以使用 range-based for loop：
 
@@ -528,9 +530,11 @@ for (auto it = l.begin(), last = l.end();
 因此，range-based for 并不要求容器是标准库容器；只要提供满足遍历需求的 iterator 接口即可。
 
 
-## **Associated type（关联类型）** 与 `iterator_traits`
+## 类型信息、特化与算法派发
 
-### 为什么算法需要 **Associated Type**
+### **Associated type（关联类型）** 与 `iterator_traits`
+
+#### 为什么算法需要 **Associated Type**
 
 一个模板算法接收 iterator 时，编译器可以推导 iterator 类型 `I`：
 
@@ -571,7 +575,7 @@ void func(I iter) {
 
 这里额外传入 `*iter`，仅仅为了让 `T` 被推导出来。这种方法扩展性不足，因为算法往往还需要 pointer type、reference type、distance type 和 iterator category 等信息。
 
-### 在自定义 iterator 中声明类型信息
+#### 在自定义 iterator 中声明类型信息
 
 更直接的方式是在 iterator 类型内部显式声明 **Associated Type**：
 
@@ -610,7 +614,7 @@ typename I::value_type
 
 表示：`I::value_type` 是依赖于模板参数 `I` 的类型名，需要用 `typename` 告诉编译器将其解析为类型。
 
-### Raw pointer 带来的问题
+#### Raw pointer 带来的问题
 
 原生指针同样是 iterator：
 
@@ -627,7 +631,7 @@ int*::value_type   // 不存在
 
 如果算法始终依赖 `I::value_type`，就无法处理原生指针，这将破坏 iterator 对 pointer 的泛化目标。
 
-### `iterator_traits` 的解决方式
+#### `iterator_traits` 的解决方式
 
 解决方案是在 iterator 和算法之间再加入一层 type extractor（类型萃取器）：
 
@@ -677,7 +681,7 @@ std::iterator_traits<I>
 
 而不需要自己重新定义它。
 
-### 标准 traits 提供的五类信息
+#### 标准 traits 提供的五类信息
 
 标准的 iterator traits 需要统一提供以下信息：
 
@@ -733,9 +737,9 @@ reference = const T&;
 > 课件第 26 页的图示表达了这一结构：`int*`、`const int*`、`list<int>::iterator`、`vector<int>::iterator` 和自定义 iterator 都进入 `iterator_traits`，算法统一取得上述 **Associated Type**。
 
 
-## Template specialization
+### Template specialization
 
-### Primary、full 与 **partial specialization（偏特化）**
+#### Primary、full 与 **partial specialization（偏特化）**
 
 `iterator_traits` 能处理 raw pointer，依赖于 template specialization（模板特化）。
 
@@ -771,7 +775,7 @@ class A<int, T2, 3> {
 - 若实例化参数匹配更特殊的 specialization，就采用特殊版本；
 - 没有匹配的 specialization 时，回退到 primary template。
 
-### 演示代码
+#### 演示代码
 
 用一个参数的模板展示了 **Full Specialization** 与“指针模式”的 **Partial Specialization**：
 
@@ -824,7 +828,7 @@ int main() {
 
 `A<Node*>` 的匹配结果仍是 pointer **partial specialization**，因为实例化类型整体是指针；它所指向的是 `Node` 并不改变这一事实。
 
-### 为何 traits 可以支持指针
+#### 为何 traits 可以支持指针
 
 对于正常 class-style iterator：
 
@@ -860,9 +864,9 @@ typename std::iterator_traits<I>::value_type
 无需区分传入的是自定义 iterator 还是原生指针。
 
 
-## Iterator category
+### Iterator category
 
-### 五类迭代器能力
+#### 五类迭代器能力
 
 不同容器的遍历能力不同。STL 用 iterator category 描述 iterator 支持的操作层级。
 
@@ -880,7 +884,7 @@ typename std::iterator_traits<I>::value_type
 **Singly Linked List** iterator 只能自然地向后沿 `next` 移动，因此课堂实现的 `ListIter` 声明为 `forward_iterator_tag`；若是标准库 `std::list` 的双向链表 iterator，则属于 bidirectional iterator。
 :::
 
-### Category tag 的继承关系
+#### Category tag 的继承关系
 
 用于 tag dispatch 的类别标记可以写成：
 
@@ -907,7 +911,7 @@ random_access_iterator_tag
 
 `output_iterator_tag` 单独描述写入型 iterator。`forward iterator` 具有更丰富访问能力
 
-### 常见容器对应的能力
+#### 常见容器对应的能力
 
 | 类型 | Iterator category | 说明 |
 |---|---|---|
@@ -918,9 +922,9 @@ random_access_iterator_tag
 | 课堂 `ListIter<T>` | Forward | **Singly Linked List** 只能自然地沿 `next` 前进 |
 
 
-## Tag dispatch：根据能力选择算法实现
+### Tag dispatch：根据能力选择算法实现
 
-### `advance()` 的不同实现
+#### `advance()` 的不同实现
 
 `advance(i, n)` 的目标是让 iterator 移动 `n` 个位置。
 
@@ -969,7 +973,7 @@ void advance_RAI(RandomAccessIterator& i, Distance n) {
 | Bidirectional | 根据正负方向重复 `++i` 或 `--i` | `O(|n|)` |
 | Random access | `i += n` | `O(1)` |
 
-### 为什么仅靠模板参数名不能重载
+#### 为什么仅靠模板参数名不能重载
 
 下面三个模板参数名看起来不同：
 
@@ -989,7 +993,7 @@ RandomAccessIterator
 
 因此需要把真正不同的类型信息加入函数参数表：iterator category tag。
 
-### 用 category tag 调度 `advance()`
+#### 用 category tag 调度 `advance()`
 
 使用 `__advance` 表示内部实现。下面采用 `detail::advance_impl` 避免用户代码中使用双下划线保留标识符，原理完全相同：
 
@@ -1076,7 +1080,7 @@ forward_iterator_tag : public input_iterator_tag
 对于 input 或 forward iterator，向前移动的距离应为非负值；负距离只有 bidirectional 或 random-access iterator 能正确处理。
 :::
 
-### `distance()` 的调度
+#### `distance()` 的调度
 
 `distance(first, last)` 返回两个 iterator 之间跨越的元素数量。
 
@@ -1130,7 +1134,7 @@ my_distance(Iterator first, Iterator last) {
 对双向 iterator 而言，尽管它支持 `--`，给定 `[first, last)` 时仍通常通过正向遍历统计距离，因此可复用 input 版本。
 
 
-## 设计总结与使用原则
+### 设计总结与使用原则
 
 Iterator 体系的完整关系为：
 

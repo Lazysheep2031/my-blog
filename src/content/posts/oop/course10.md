@@ -7,9 +7,11 @@ category: 笔记
 draft: false
 ---
 
-## **Operator overloading（运算符重载）** 的基本思想
+## 运算符重载的规则与形式
 
-### 为什么需要 **Operator Overloading**
+### **Operator overloading（运算符重载）** 的基本思想
+
+#### 为什么需要 **Operator Overloading**
 
 内置类型已经支持各种运算：
 
@@ -34,7 +36,7 @@ Integer z = x + y;
 - 让代码更接近问题本身的表达；
 - 让类和标准库算法、容器、流接口更自然地配合。
 
-### **Operator Overloading** 的本质
+#### **Operator Overloading** 的本质
 
 **Operator Overloading** 不是一种特殊魔法。它本质上仍然是函数调用，只是函数名比较特殊。
 
@@ -59,9 +61,9 @@ operator+(x, y);
 > **operator overloading** = function call with operator syntax
 
 
-## 哪些运算符可以重载
+### 哪些运算符可以重载
 
-### 可以重载的运算符
+#### 可以重载的运算符
 
 常见可 **Overloaded Operator（重载运算符）** 包括：
 
@@ -84,7 +86,7 @@ new new[] delete delete[]
 - 类型转换运算符：`operator T()`；
 - 后面 Stream 部分会重点用到 `<<` 和 `>>`。
 
-### 不能重载的运算符
+#### 不能重载的运算符
 
 以下运算符不能重载：
 
@@ -97,7 +99,7 @@ const_cast    reinterpret_cast
 
 这些运算符涉及对象访问、作用域、类型信息、强制类型转换等基础语义。C++ 不允许用户改变它们的含义。
 
-### 限制条件
+#### 限制条件
 
 **Operator Overloading** 有三个重要限制。
 
@@ -127,7 +129,7 @@ x + y * z;
 :::
 
 
-## 基本语法
+### 基本语法
 
 运算符函数名由 `operator` 关键字和运算符组成：
 
@@ -156,9 +158,9 @@ Integer operator+(const Integer& lhs, const Integer& rhs) {
 ```
 
 
-## **Member function** 形式
+### **Member function** 形式
 
-### Integer 的加法
+#### Integer 的加法
 
 ```cpp
 class Integer {
@@ -188,7 +190,7 @@ z = x + y;
 z = x.operator+(y);
 ```
 
-### 隐式 this 参数
+#### 隐式 this 参数
 
 **member function** 有一个隐藏参数：`this`。
 
@@ -214,7 +216,7 @@ member operator 的优点是：
 - 也可以访问同类型参数对象的 private fields；
 - 代码通常比较紧凑。
 
-### member operator 的 **Implicit Conversion（隐式转换）** 限制
+#### member operator 的 **Implicit Conversion（隐式转换）** 限制
 
 继续看这个类：
 
@@ -261,7 +263,7 @@ z = 3 + y;  // Error
 member operator 的 receiver 不参与这种用户自定义 **Implicit Conversion**。因此如果希望 `3 + y` 也能工作，通常要把 `operator+` 写成 global/free function。
 :::
 
-### **Unary Operator（一元运算符）**
+#### **Unary Operator（一元运算符）**
 
 对于二元运算符， **member function** 需要一个显式参数：
 
@@ -299,9 +301,9 @@ z.operator=(x.operator-());
 ```
 
 
-## Global function 形式
+### Global function 形式
 
-### 普通 free function
+#### 普通 free function
 
 `operator+` 也可以写成类外的 free function：
 
@@ -324,7 +326,7 @@ Integer z = operator+(x, y);
 
 这时两个参数都是显式参数，没有隐藏的 `this`。
 
-### friend operator
+#### friend operator
 
 global function 不能直接访问类的 private fields。
 
@@ -369,7 +371,7 @@ Integer operator+(const Integer& lhs, const Integer& rhs) {
 }
 ```
 
-### global operator 的 **Implicit Conversion**
+#### global operator 的 **Implicit Conversion**
 
 global operator 的两个参数都是显式参数，所以两边都可以做 **Implicit Conversion**。
 
@@ -390,9 +392,11 @@ z = 3 + y;  // operator+(Integer(3), y)
 - 或者需要通过 public interface 间接访问对象状态。
 
 
-## 参数传递与返回值
+## 参数、返回值与常见运算符
 
-### 参数传递
+### 参数传递与返回值
+
+#### 参数传递
 
 大多数运算符不会修改传入对象，而是根据操作数产生一个新结果。
 
@@ -415,7 +419,7 @@ Integer operator+(const Integer& that) const;
 bool operator==(const Integer& rhs) const;
 ```
 
-### 返回值模式
+#### 返回值模式
 
 返回类型取决于运算符语义。
 
@@ -447,9 +451,9 @@ v[10] = 45;
 ```
 
 
-## `++` 和 `--`
+### `++` 和 `--`
 
-### 如何区分前缀和后缀
+#### 如何区分前缀和后缀
 
 `++i` 和 `i++` 的操作数数量相同。为了让 **Function Signature（函数签名）** 不同，C++ 规定：
 
@@ -479,7 +483,7 @@ x++;  // x.operator++(0)
 x--;  // x.operator--(0)
 ```
 
-### 标准实现模式
+#### 标准实现模式
 
 前缀 `++x`：先修改对象，再返回修改后的对象引用。
 
@@ -507,9 +511,9 @@ Integer Integer::operator++(int) {
 :::
 
 
-## **Relational Operator**
+### **Relational Operator**
 
-### `==` 和 `!=`
+#### `==` 和 `!=`
 
 可以先实现 `==`，再用 `==` 实现 `!=`。
 
@@ -531,7 +535,7 @@ private:
 
 好处是：对象相等的判断细节只写在 `operator==` 中。以后如果 `Integer` 的内部表示变了，只需要修改 `operator==`。
 
-### `<` 与其他比较运算符
+#### `<` 与其他比较运算符
 
 类似地，可以先实现 `<`，再用 `<` 推出 `>`、`<=`、`>=`。
 
@@ -567,7 +571,9 @@ private:
 ```
 
 
-## `operator[]`
+## 下标、可调用对象与转换
+
+### `operator[]`
 
 下标运算符常用于让一个对象表现得像数组或容器。
 
@@ -632,9 +638,9 @@ v[10] = 45;
 :::
 
 
-## `operator()` 与 functor
+### `operator()` 与 functor
 
-### 最小例子
+#### Example: Calling a Functor through operator()
 
 `operator()` 叫 function call operator。
 
@@ -657,7 +663,7 @@ int main() {
 
 `f` 是一个对象，但它可以像函数一样被调用。
 
-### Example : 抽取 transform 模式
+#### Example: 抽取 transform 模式
 
 先看一段直接写循环的代码：
 
@@ -722,7 +728,7 @@ int main() {
 
 这里不变的是遍历与写回流程，变化的是 `f(x)` 的具体定义。
 
-### **Lambda Capture（lambda 捕获）** 与 std::function
+#### **Lambda Capture（lambda 捕获）** 与 std::function
 
 如果操作中需要使用外部变量：
 
@@ -780,7 +786,7 @@ void transform(vector<int>& v, const function<int(int)>& f) {
 }
 ```
 
-### 用 functor 改写 lambda
+#### 用 functor 改写 lambda
 
 下面是完整版本。
 
@@ -878,14 +884,14 @@ algorithm + callable object
 ```
 
 
-## **User-Defined Conversion（用户自定义类型转换）**
+### **User-Defined Conversion（用户自定义类型转换）**
 
 编译器能通过两类机制做 user-defined **implicit conversion**：
 
 1. **Single-Argument Constructor（单参数构造函数）**；
 2. conversion operator。
 
-### **Single-Argument Constructor**
+#### **Single-Argument Constructor**
 
 ```cpp
 class One {
@@ -910,7 +916,7 @@ int main() {
 
 这类转换有时方便，但也可能让代码产生不明显的行为。
 
-### `explicit` 禁止 **Implicit Conversion**
+#### `explicit` 禁止 **Implicit Conversion**
 
 如果不希望 **Single-Argument Constructor** 参与 **Implicit Conversion**，可以加 `explicit`。
 
@@ -939,7 +945,7 @@ int main() {
 多数情况下， **Single-Argument Constructor** 建议加 `explicit`，除非你明确希望它支持 **Implicit Conversion**。
 :::
 
-### Conversion operator
+#### Conversion operator
 
 另一种方式是在源类型里定义 `operator T()`。
 
@@ -979,7 +985,7 @@ X::operator T()
 - 没有参数；
 - 可以转成内置类型，也可以转成其他自定义类型。
 
-### 两种转换方式并存的问题
+#### 两种转换方式并存的问题
 
 如果从 `Apple` 到 `Orange` 同时存在两条转换路径，就会产生二义性。
 
@@ -1036,7 +1042,7 @@ double d = r.to_double();
 可读性更强，也更不容易产生意外转换。
 
 
-## 使用建议
+### 使用建议
 
 **Operator Overloading** 很强，但不应该滥用。
 

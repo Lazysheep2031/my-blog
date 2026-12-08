@@ -7,9 +7,11 @@ category: 笔记
 draft: false
 ---
 
-## Point 引入：为什么需要 class
+## 从对象建模到类设计
 
-### 最原始的写法：全塞进 `main`
+### Point 引入：为什么需要 class
+
+#### 最原始的写法：全塞进 `main`
 
 ```cpp
 #include <iostream>
@@ -35,7 +37,7 @@ int main()
 - **操作没有绑定到数据上**
 - **程序规模一大就会混乱**
 
-### C 风格改进：`struct + 函数`
+#### C 风格改进：`struct + 函数`
 
 先用结构体把数据绑在一起，再用函数去操作它。
 
@@ -95,7 +97,7 @@ int main()
 - 数据和函数虽然“相关”，但语法层面仍然是分离的
 - 使用者仍然可以随便改 `p.x`、`p.y`，封装性不够
 
-### C++ 风格：把数据和操作封装进类
+#### C++ 风格：把数据和操作封装进类
 
 ```cpp
 #include <iostream>
@@ -157,7 +159,7 @@ private:
 这样类的使用者只能通过公开的方法操作对象，而不能随便改内部状态。
 
 
-## 对象与类：Objects = Attributes + Services
+### 对象与类：Objects = Attributes + Services
 
 > **Objects = Attributes + Services**
 
@@ -166,7 +168,7 @@ private:
 - **Attributes / Data** ：对象当前的属性、状态
 - **Services / Operations** ：对象对外提供的功能
 
-### 对象和类分别是什么
+#### 对象和类分别是什么
 
 **Object（对象）** ：
 
@@ -186,7 +188,7 @@ private:
 - `p`、`a`、`b` 是对象
 
 
-### 消息、方法与状态变化
+#### 消息、方法与状态变化
 
 面向对象里经常说：
 
@@ -214,11 +216,11 @@ p.move(2, 3);
 
 就会修改 `p` 的内部状态，也就是它的 `x` 和 `y`。
 
-### 封装、抽象、模块化
+#### 封装、抽象、模块化
 
 这一块是一组非常核心的 OOP 概念。
 
-#### Encapsulation：封装
+##### Encapsulation：封装
 
 封装就是：
 
@@ -230,7 +232,7 @@ p.move(2, 3);
 
 > 你可以使用对象，但不必知道对象内部到底怎么实现。
 
-#### Abstraction：抽象
+##### Abstraction：抽象
 
 抽象就是：
 
@@ -244,7 +246,7 @@ p.move(2, 3);
 
 而不是关心编译器最终怎么把它放在内存里。
 
-#### Modularization：模块化
+##### Modularization：模块化
 
 模块化是：
 
@@ -259,7 +261,7 @@ p.move(2, 3);
 每个模块对外给接口，对内藏实现。
 
 
-## Example
+### Example: TicketMachine 如何从现实对象抽象成类
 
 **TicketMachine 如何从现实对象抽象成类**
 
@@ -306,9 +308,11 @@ private:
 
 
 
-## 类的定义与程序组织
+## 类的组织、组合与生命周期
 
-### 头文件和源文件分离
+### 类的定义与程序组织
+
+#### 头文件和源文件分离
 
 在 C++ 里，一个类通常拆成两部分：
 
@@ -383,7 +387,7 @@ g++ main.cpp point.cpp
 - `point.h` 是别人如何使用 `Point` 的说明书
 - `point.cpp` 是 `Point` 内部到底怎么做的实现细节
 
-### `::` **Scope Resolution Operator（作用域解析运算符）**
+#### `::` **Scope Resolution Operator（作用域解析运算符）**
 
 当 **Member Function** 写在类外实现时，要用：
 
@@ -423,7 +427,7 @@ void S::f() {
 
 > **告诉编译器：这个名字属于哪个作用域。**
 
-### **Translation Unit（编译单元）**、头文件、链接
+#### **Translation Unit（编译单元）**、头文件、链接
 
 - 一个 `.cpp` 文件是一个 **compile unit / translation unit**
 - 编译器一次只看一个 `.cpp`
@@ -439,7 +443,7 @@ void S::f() {
 
 头文件本质上是作者和使用者之间的合同。
 
-### `#include` 的本质
+#### `#include` 的本质
 
 > `#include <point.h>` 本质上是在 **Translation Unit** 前面加入这个头文件的代码。
 
@@ -465,7 +469,7 @@ void S::f() {
 - `"xx.h"`：通常优先在当前目录找
 - `<xx.h>`：通常在系统指定目录找
 
-### 头文件防重包含
+#### 头文件防重包含
 
 假设：
 
@@ -534,7 +538,7 @@ public:
 
 `#pragma once` 更简洁。
 
-### PImpl / Opaque Pointer
+#### PImpl / Opaque Pointer
 
 > PImpl technique: debatable, hides private members and removes compilation dependency.
 
@@ -584,7 +588,7 @@ struct PublicClass::CheshireCat {
 - 多了一层间接访问
 - 写法更复杂
 
-### CMake 初步
+#### CMake 初步
 
 `CMakeLists.txt`
 
@@ -611,7 +615,7 @@ make
 - 它的作用是： **生成别的构建系统需要的文件** ，比如 Makefile
 
 
-## ClockDisplay：类可以由别的对象组成
+### ClockDisplay：类可以由别的对象组成
 
 > 一个对象自己的内存，可以由其他对象组成。
 
@@ -652,9 +656,9 @@ public:
 - composition（组合）
 
 
-## **Constructor（构造函数）** 与 **Destructor（析构函数）**
+### **Constructor（构造函数）** 与 **Destructor（析构函数）**
 
-### 为什么 `init()` 不够好
+#### 为什么 `init()` 不够好
 
 在讲到 `Point::init()` 时，实际上是在引出一个问题：
 
@@ -676,7 +680,7 @@ a.print();
 
 所以仅靠一个普通 **Member Function** `init()`，并不能保证对象一创建就合法。
 
-### **Constructor**：guaranteed initialization
+#### **Constructor**：guaranteed initialization
 
 **Constructor** 的作用就是：
 
@@ -729,7 +733,7 @@ void f() {
 }
 ```
 
-### **Destructor**：guaranteed cleanup
+#### **Destructor**：guaranteed cleanup
 
 **Destructor** 的作用是：
 
@@ -757,7 +761,7 @@ public:
 - **Dynamic Memory（动态内存）**
 - 其他需要“善后”的资源
 
-### 什么时候会调用 **ctor** / **dtor**
+#### 什么时候会调用 **ctor** / **dtor**
 
 ```cpp
 X global_x;
@@ -813,7 +817,7 @@ int foo(int a) {
 
 这点非常重要，因为它正是 RAII 成立的基础。
 
-### RAII
+#### RAII
 
 RAII = **Resource Acquisition Is Initialization** 。
 > **把资源的获取和对象的生命周期绑定起来。**
@@ -825,7 +829,7 @@ RAII = **Resource Acquisition Is Initialization** 。
 
 这样只要对象能正常析构，资源就一定能释放。
 
-#### Example 1：锁
+##### Example: 用 `lock_guard` 在离开作用域时释放锁
 
 ```cpp
 std::mutex m;
@@ -856,7 +860,7 @@ void good() {
 - 析构时解锁
 - 即使提前 `return`，也没问题
 
-#### Example 2：文件
+##### Example: 用 `ofstream` 自动关闭文件
 
 ```cpp
 void foo(const std::string& message) {
@@ -875,7 +879,7 @@ void foo(const std::string& message) {
 
 所以不需要你手动 `close()` 才安全。
 
-#### Example 3：动态数组
+##### Example: 用 `unique_ptr` 管理动态数组
 
 ```cpp
 void bar() {
@@ -891,9 +895,9 @@ void bar() {
 - 避免了忘记 `delete[]`
 
 
-## 初始化相关问题
+### 初始化相关问题
 
-### **Aggregate Initialization（聚合初始化）**
+#### **Aggregate Initialization（聚合初始化）**
 
 几组常见形式：
 
@@ -915,7 +919,7 @@ X x2[3] = { {1, 1.1, 'a'}, {2, 2.2, 'b'} };
 - 常用于数组、简单 `struct`
 - 少写的部分会做默认补齐
 
-### **Default Constructor（默认构造函数）**
+#### **Default Constructor（默认构造函数）**
 
 **Default Constructor** 就是：
 
@@ -977,7 +981,7 @@ int main()
 
 这里如果完全不写 **Constructor**，那么编译器会生成 **Default Constructor**，因此这段代码可以通过。
 
-### **Initializer List（初始化列表）**
+#### **Initializer List（初始化列表）**
 
 > **Initializer List才是真正的初始化。**
 
@@ -995,7 +999,7 @@ public:
 
 这里的重点有两个：
 
-#### 函数体里的赋值不是初始化
+##### 函数体里的赋值不是初始化
 
 ```cpp
 Point(float xa, float ya) {
@@ -1011,7 +1015,7 @@ Point(float xa, float ya) {
 
 对于 `const` 字段，这甚至根本不合法。
 
-#### 真正的初始化顺序由 **字段声明顺序** 决定
+##### 真正的初始化顺序由 **字段声明顺序** 决定
 
 不是看 **Initializer List** 里谁写在前面，而是看类里字段谁先声明。
 
@@ -1035,7 +1039,7 @@ public:
 
 因为字段声明顺序就是 `x` 在前、`y` 在后。
 
-### 初始化 vs 赋值
+#### 初始化 vs 赋值
 
 ```cpp
 Student::Student(string s) : name(s) { }
@@ -1066,7 +1070,7 @@ Student::Student(string s) { name = s; }
 
 > **成员对象、`const` 字段、引用字段，优先用Initializer List。**
 
-### 初始化 vs 赋值：可观测实验
+#### 初始化 vs 赋值：可观测实验
 
 下面这段代码可以非常直观地看到“默认构造 + 赋值”和“ **Initializer List** 直接构造”的差别：
 
@@ -1105,9 +1109,11 @@ int main() {
 当 `X()` 写成 `y = 10;` 时，`y` 先被默认构造，再发生赋值；写成 `X() : y(10) {}` 时，`y` 会被直接按目标值构造。对于复杂类型，这个差异在性能和语义上都很关键。
 
 
-## 字段、局部变量与 `this`
+## 成员、限定符与内联函数
 
-### 字段和局部变量的区别
+### 字段、局部变量与 `this`
+
+#### 字段和局部变量的区别
 
 `TicketMachine::refundBalance()` ：
 
@@ -1127,12 +1133,12 @@ int TicketMachine::refundBalance() {
 
 核心区别：
 
-#### 局部变量
+##### 局部变量
 
 - 生命周期只跟随这次函数调用
 - 函数结束就销毁
 
-#### 字段
+##### 字段
 
 - 生命周期跟随对象本身
 - 只要对象还活着，字段就一直存在
@@ -1145,7 +1151,7 @@ int TicketMachine::refundBalance() {
 
 > Fields preserve the current state of the object.
 
-### `this`：隐藏参数
+#### `this`：隐藏参数
 
 Point **member function** 是有一个隐含参数的，这个参数就是 `this` 指针，`this` 指针指向当前对象的地址。通过 `this` 指针，我们可以访问当前对象的成员变量和 **Member Function**。
 
@@ -1205,9 +1211,9 @@ public:
 否则右边和左边的 `x` / `y` 都只会被解释成参数自己。
 
 
-## `const` 对象与 `const` **Member Function**
+### `const` 对象与 `const` **Member Function**
 
-### 为什么有 `const` **Member Function**
+#### 为什么有 `const` **Member Function**
 
 ```cpp
 const Currency the_raise(42, 38);
@@ -1237,7 +1243,7 @@ int Date::get_day() const {
 - `set_day()` 会修改对象状态，所以不能是 `const`
 - `get_day()` 只是读取，所以应该声明成 `const`
 
-### 常对象能调用什么
+#### 常对象能调用什么
 
 如果一个对象是 `const`：
 
@@ -1261,7 +1267,7 @@ birthday.set_day(14);         // ERROR
 
 所以对于常对象来说，只有“安全函数”才能被调用。
 
-### `const` **Member Function** 内部不能做什么
+#### `const` **Member Function** 内部不能做什么
 
 
 ```cpp
@@ -1283,7 +1289,7 @@ int Date::get_day() const {
 
 这不仅语义更清晰，也能让常对象正常使用这些方法。
 
-### const 重载
+#### const 重载
 
 这两种 **Member Function** 可以同时存在：
 
@@ -1305,7 +1311,7 @@ public:
 - 非 `const` 对象优先调用非 `const` 版本
 - `const` 对象只能调用 `const` 版本
 
-### `const` 字段
+#### `const` 字段
 
 ```cpp
 class A {
@@ -1332,9 +1338,9 @@ public:
 这是因为 `const` 字段一旦对象建立完成，就不能再改。
 
 
-## `static` 成员
+### `static` 成员
 
-### **Static Data Member（静态成员变量）**
+#### **Static Data Member（静态成员变量）**
 
 slides 给出：
 
@@ -1368,7 +1374,7 @@ int Counter::total = 0;
 
 无论你创建多少个 `Counter` 对象，它们看到的 `total` 都是同一份。
 
-### **Static Member Function（静态成员函数）**
+#### **Static Member Function（静态成员函数）**
 
 ```cpp
 void X::f()
@@ -1397,7 +1403,7 @@ public:
 
 在 `f()` 里你可以访问 `n`，但不能直接访问 `m`。
 
-### 类内 **Compile-Time Constant（编译期常量）**
+#### 类内 **Compile-Time Constant（编译期常量）**
 
 ```cpp
 class HasArray {
@@ -1421,7 +1427,7 @@ class HasArray {
 
 这样 `size` 成为类级别常量，就可以用于数组大小之类需要编译期确定的场景。
 
-### 如何使用静态成员
+#### 如何使用静态成员
 
 两种写法：
 
@@ -1444,7 +1450,7 @@ x.n = 10;
 
 但从语义上更推荐第一种，因为静态成员本来就不依赖具体对象。
 
-### 静态成员与 **Initializer List**
+#### 静态成员与 **Initializer List**
 
 静态数据成员不属于某个对象，因此不能放进 **Constructor Initializer List（构造函数初始化列表）**：
 
@@ -1458,9 +1464,9 @@ struct X {
 应在类外定义（或在 C++17 及以上用 `inline static`）。
 
 
-## `inline` 函数
+### `inline` 函数
 
-### 函数调用开销
+#### 函数调用开销
 
 先要知道为什么会有 `inline`：因为 **普通函数调用有额外开销** 。
 
@@ -1487,7 +1493,7 @@ int main() {
 
 虽然逻辑很简单，但仍然要走一次完整的函数调用流程。
 
-### `inline` 的作用与代价
+#### `inline` 的作用与代价
 
 如果把函数写成：
 
@@ -1515,7 +1521,7 @@ int main() {
 
 所以不是所有函数都适合 `inline`。
 
-### `inline` vs 宏
+#### `inline` vs 宏
 
 ```cpp
 #define unsafe(i) \
@@ -1550,7 +1556,7 @@ inline int safe(int i)
 
 所以现代 C++ 一般应优先使用 `inline` 函数，而不是函数式宏。
 
-### 编译器不一定真的内联
+#### 编译器不一定真的内联
 
 
 > `inline` is only a request.
@@ -1568,7 +1574,7 @@ inline int safe(int i)
 
 那它就未必真的内联。
 
-### 类内定义函数为什么默认 inline
+#### 类内定义函数为什么默认 inline
 
 > 任何在类定义里直接写出函数体的方法，都会被视为 `inline`。
 
@@ -1596,7 +1602,7 @@ public:
 
 > Nowadays, the keyword `inline` comes to mean “multiple definitions are permitted” rather than “inlining is preferred”.
 
-### C++17 `inline` 变量
+#### C++17 `inline` 变量
 
 从 C++17 开始，变量也可以使用 `inline`：
 

@@ -7,7 +7,9 @@ category: 笔记
 draft: false
 ---
 
-## STL
+## STL 的组成
+
+### STL
 
 `STL` 是 `Standard Template Library`，也就是 C++ 标准库中和泛型编程密切相关的一部分。
 
@@ -28,11 +30,11 @@ draft: false
 - **Maintainable code** ：后续自己或别人回来读代码时，更容易理解和修改
 
 
-## STL 的三大部分
+### STL 的三大部分
 
 STL 可以先拆成三块来看:
 
-### Containers
+#### Containers
 
 容器负责 **存数据** 。
 
@@ -45,7 +47,7 @@ STL 可以先拆成三块来看:
 
 你可以把它们看成“数据放在哪里、怎么组织”。
 
-### Algorithms
+#### Algorithms
 
 算法负责 **处理数据区间** 。
 
@@ -58,7 +60,7 @@ STL 可以先拆成三块来看:
 
 它们本身通常不关心底层到底是不是 `vector` 或 `list`，而是通过一对迭代器去工作。
 
-### Iterators
+#### Iterators
 
 迭代器负责 **把容器和算法接起来** 。
 
@@ -69,9 +71,11 @@ STL 可以先拆成三块来看:
 > container 存元素，algorithm 处理范围，iterator 负责访问与连接。
 
 
-## Containers
+## 容器与适配器
 
-### Sequential containers
+### Containers
+
+#### Sequential containers
 
 **Sequence Container（顺序容器）** 强调“元素按位置排列”。
 
@@ -83,7 +87,7 @@ STL 可以先拆成三块来看:
 - `forward_list`： **Singly Linked List（单向链表）**
 - `list`：双向链表
 
-### Associative containers
+#### Associative containers
 
 关联容器强调“按 key 组织和查找”。
 
@@ -99,7 +103,7 @@ STL 可以先拆成三块来看:
 - `set` 主要存 key
 - `map` 存 **key-value pair（键值对）**
 
-### Unordered associative containers
+#### Unordered associative containers
 
 这一类也是按 key 管理，但底层思路偏哈希。
 
@@ -110,7 +114,7 @@ STL 可以先拆成三块来看:
 - `unordered_multiset`
 - `unordered_multimap`
 
-### **Container adaptors（容器适配器）**
+#### **Container adaptors（容器适配器）**
 
 这类不是全新的底层结构，而是对已有容器接口做“包装”。
 
@@ -123,7 +127,7 @@ STL 可以先拆成三块来看:
 它们会限制你能使用的操作，让接口更贴近某种抽象模型。
 
 
-## vector：最常用的动态 **Sequence Container**
+### vector：最常用的动态 **Sequence Container**
 
 `vector` 可以先把它理解成“会自动扩容的数组”。  
 
@@ -148,7 +152,7 @@ int main() {
 - 用 `push_back` 逐个加入元素
 - 用 iterator 从 `begin()` 走到 `end()`
 
-### vector 的特点
+#### vector 的特点
 
 - 本质上是动态数组
 - 元素连续存储
@@ -157,7 +161,7 @@ int main() {
 
 所以在很多“先装一批数据，再遍历/排序/查找”的场景里，`vector` 往往是默认选择。
 
-### vector 的常见操作
+#### vector 的常见操作
 
 **1. Constructor（构造函数） / Destructor（析构函数）**
 
@@ -217,7 +221,7 @@ int main() {
 :::
 
 
-## list：链表式 **Sequence Container**
+### list：链表式 **Sequence Container**
 
 `list` 是链表风格的 **Sequence Container**。  
 并不是所有 **Sequence Container** 都像 `vector` 一样适合随机访问。
@@ -247,7 +251,7 @@ int main() {
 - 一样可以用 iterator 遍历
 - 但遍历条件通常写成 `p != s.end()`，而不是像 `vector` 那样用 `<`
 
-### list 的特点
+#### list 的特点
 
 - 适合频繁插入、删除的场景
 - 不适合像数组那样按下标快速随机访问
@@ -257,7 +261,7 @@ int main() {
 - `list`：更像链表
 
 
-## map： **Key-Value Pair** 容器
+### map： **Key-Value Pair** 容器
 
 `map` 是很重要的一类关联容器，用来存 **key-value pair** 。
 
@@ -313,7 +317,7 @@ map 的重点
 :::
 
 
-## stack： **Container Adapter**
+### stack： **Container Adapter**
 > **Last In First Out（后进先出，LIFO）**
 
 最常见操作就是：
@@ -332,7 +336,9 @@ map 的重点
 当你说“这里用 stack”时，别人马上知道你的数据访问模式是 **LIFO**，而不是任意位置都能操作。
 
 
-## Algorithms
+## 算法与迭代器
+
+### Algorithms
 
 STL 算法通常工作在一个区间上：
 
@@ -380,7 +386,7 @@ $$
 > STL 已经给了很多现成算法，很多时候只需要把区间交给它，而不是自己重写循环。
 
 
-## Iterators：连接容器与算法
+### Iterators：连接容器与算法
 
 iterator 可以理解成 **generalized pointer** 。
 也就是说，它和普通指针很像，但服务对象不只是一块裸数组，而是各种 STL 容器。
@@ -402,7 +408,9 @@ iterator 可以理解成 **generalized pointer** 。
 - 算法通过 iterator 操作元素
 
 
-## Typedef、using 与 auto
+## 类型声明与 STL 接入
+
+### Typedef、using 与 auto
 
 STL 类型一旦嵌套起来，名字会很长。
 
@@ -415,7 +423,7 @@ map<Name, list<PhoneNum>>::iterator finger;
 
 这种写法在语法上没问题，但写起来很累，读起来也费劲。
 
-### typedef
+#### typedef
 
 传统写法是：
 
@@ -428,7 +436,7 @@ PB::iterator finger;
 - 给复杂类型起一个短名字
 - 降低阅读负担
 
-### using
+#### using
 
 现代 C++ 里，很多场合会更喜欢用 `using`：
 
@@ -439,7 +447,7 @@ PB phonebook;
 
 它和 `typedef` 在这里的目的相同，但可读性通常更好。
 
-### auto
+#### auto
 
 如果变量类型已经能从右边推导出来，也可以直接让编译器推：
 
@@ -450,7 +458,7 @@ auto it = phonebook.begin();
 > STL 很强，但类型名也可能很长；`typedef`、`using`、`auto` 都是在降低书写和阅读成本。
 
 
-## 自定义类如何接入 STL
+### 自定义类如何接入 STL
 
 STL 不只服务内置类型，也可以服务你自己写的类。  
 但前提是：你的类型得满足对应容器或算法需要的操作。
@@ -480,9 +488,9 @@ map<full_name, int> phonebook;
 - 如果 key 是你自定义的类型，那你就要提供比较规则
 
 
-## Pitfalls
+### Pitfalls
 
-### vector 非法下标访问
+#### vector 非法下标访问
 
 现象：
 
@@ -512,7 +520,7 @@ vector<int> w(101);
 w[100] = 1;
 ```
 
-### map 的 silent insertion
+#### map 的 silent insertion
 
 现象：
 
@@ -545,7 +553,7 @@ if (foo.contains("bob")) {
 - 想“查有没有这个 key”，优先用 `count()` / `contains()`
 - 想“真的取值”，再用 `operator[]`
 
-### list.size() vs empty()
+#### list.size() vs empty()
 
 在较早标准里，`list.size()` 不一定保证常数时间。
 
@@ -572,7 +580,7 @@ if (my_list.empty()) {
 
 即使在现代标准下这件事没那么敏感，`empty()` 依然是更清晰的表达。
 
-### erase 后 iterator 失效
+#### erase 后 iterator 失效
 
 现象：
 

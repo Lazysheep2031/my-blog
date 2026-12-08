@@ -7,7 +7,9 @@ category: 笔记
 draft: true
 ---
 
-## 概述
+## 计算机视觉导读
+
+### 概述
 
 这一讲讨论的是 **图像理解（Image Understanding）** 。它回答的核心问题是：
 
@@ -28,26 +30,30 @@ draft: true
 
 ---
 
-## 目录
+### 目录
 
-- [概述](#概述)
-- [数字图像基本概念](#数字图像基本概念)
-- [**Image Preprocessing**](#image-preprocessing)
-- [从 **Handcrafted Features（手工特征）** 到 **Deep Features（深层特征）**](#从-handcrafted-features-到-deep-features)
-- [**Image Classification**](#image-classification)
-- [图像识别：从类别到位置](#图像识别从类别到位置)
-- [**Image Segmentation**：从 **Bounding Box（边界框）** 到像素级理解](#image-segmentation从-bounding-box-到像素级理解)
-- [**Image Captioning**：从视觉到语言](#image-captioning从视觉到语言)
-- [模型训练实战：猫狗 **Image Classifier（图像分类器）**](#模型训练实战猫狗图像分类器)
-- [四类图像理解任务对比](#四类图像理解任务对比)
-- [这一讲最该记住的内容](#这一讲最该记住的内容)
-- [参考文献](#参考文献)
+- [计算机视觉导读](#计算机视觉导读)
+  - [概述](#概述)
+- [图像表示与特征提取](#图像表示与特征提取)
+  - [数字图像基本概念](#数字图像基本概念)
+  - [**Image Preprocessing**](#image-preprocessing)
+  - [从 **Handcrafted Features** 到 **Deep Features**](#从-handcrafted-features-到-deep-features)
+- [从分类到图像描述](#从分类到图像描述)
+  - [**Image Classification**](#image-classification)
+  - [图像识别：从类别到位置](#图像识别从类别到位置)
+  - [**Image Segmentation**：从 **Bounding Box** 到像素级理解](#image-segmentation从-bounding-box-到像素级理解)
+  - [**Image Captioning**：从视觉到语言](#image-captioning从视觉到语言)
+- [分类实践与任务比较](#分类实践与任务比较)
+  - [猫狗 **Image Classifier**](#猫狗-image-classifier)
+  - [四类图像理解任务对比](#四类图像理解任务对比)
 
 ---
 
-## 数字图像基本概念
+## 图像表示与特征提取
 
-### 图像在计算机中是什么
+### 数字图像基本概念
+
+#### 图像在计算机中是什么
 
 在计算机中，图像是一组数字。
 
@@ -78,7 +84,7 @@ $$
 - B：Blue，蓝色通道。
 
 
-### 像素
+#### 像素
 
 **像素（pixel）** 是数字图像的最小显示和记录单位。
 
@@ -95,7 +101,7 @@ $$
 - RGB 图像中，一个像素可以写成 $(R,G,B)$；
 - 例如 $(255,0,0)$ 表示纯红色。
 
-### 分辨率
+#### 分辨率
 
 图像分辨率通常写成：
 
@@ -113,13 +119,13 @@ $$
 
 这也是图像模型常常要先统一图像大小的原因。
 
-### **Color Space（色彩空间）**
+#### **Color Space（色彩空间）**
 
 **Color Space** 是对颜色进行数学表示的方式。
 
 常见 **Color Space** 包括三类。
 
-#### 1. RGB
+##### 1. RGB
 
 RGB 使用红、绿、蓝三个通道表示颜色。
 
@@ -132,7 +138,7 @@ RGB 使用红、绿、蓝三个通道表示颜色。
 
 对大多数图像理解任务来说，RGB 是最常见的输入格式。
 
-#### 2. HSV
+##### 2. HSV
 
 HSV 分别表示：
 
@@ -142,7 +148,7 @@ HSV 分别表示：
 
 HSV 更接近人类描述颜色的方式。
 
-#### 3. CMYK
+##### 3. CMYK
 
 CMYK 分别表示：
 
@@ -155,7 +161,7 @@ CMYK 分别表示：
 
 ---
 
-## **Image Preprocessing**
+### **Image Preprocessing**
 
 **Image Preprocessing** 是图像分析和识别流程中的第一步。
 
@@ -174,7 +180,7 @@ CMYK 分别表示：
 
 如果直接把这些图像输入模型，模型会把大量无关差异也当成学习对象，训练效果可能变差。
 
-### **Grayscale Conversion**
+#### **Grayscale Conversion**
 
 **Grayscale Conversion** 是把彩色图像转换为灰度图像。
 
@@ -189,7 +195,7 @@ CMYK 分别表示：
 
 但如果任务需要颜色信息，例如识别水果成熟度、区分红绿灯、识别皮肤病变，则不应随意 **Grayscale Conversion**。
 
-### **Normalization**
+#### **Normalization**
 
 **Normalization** 是把像素值缩放到统一范围。
 
@@ -212,7 +218,7 @@ $$
 - 加快模型收敛；
 - 减少不同图像之间数值尺度差异带来的影响。
 
-### **Histogram Equalization（直方图均衡化）**
+#### **Histogram Equalization（直方图均衡化）**
 
 **Histogram Equalization** 是一种增强图像对比度的方法。
 
@@ -229,7 +235,7 @@ $$
 
 > **把原本挤在一小段亮度范围里的像素值拉开，让细节更容易被模型看到。**
 
-### 几何变换
+#### 几何变换
 
 **几何变换（geometric transformation）** 包括：
 
@@ -249,9 +255,9 @@ $$
 
 ---
 
-## 从 **Handcrafted Features** 到 **Deep Features**
+### 从 **Handcrafted Features** 到 **Deep Features**
 
-### **Handcrafted Features**
+#### **Handcrafted Features**
 
 早期图像理解依赖人类设计特征。
 
@@ -288,7 +294,7 @@ $$
 - 对光照、遮挡、姿态变化敏感；
 - 特征设计和任务强绑定，迁移能力有限。
 
-### **Deep Features**
+#### **Deep Features**
 
 **Deep Learning** 出现后，特征可以由模型自动学习。
 
@@ -305,7 +311,7 @@ $$
 
 > **不再完全依赖人手工设计特征，而是让模型从大量数据中学习更适合任务的表示。**
 
-### 两者的关系
+#### 两者的关系
 
 **Handcrafted Features** 和 **Deep Features** 不是完全对立的。
 
@@ -320,25 +326,27 @@ $$
 
 ---
 
-## **Image Classification**
+## 从分类到图像描述
 
-### **Image Classification** 解决什么问题
+### **Image Classification**
+
+#### **Image Classification** 解决什么问题
 
 **Image Classification** 的目标是：
 
 > **输入一张图像，输出一个类别标签。**
 
-### **Image Classification** 的基本流程
+#### **Image Classification** 的基本流程
 
 **Image Classification** 通常包含三步：
 
-#### 1. 输入
+##### 1. 输入
 
 输入是一张图片。
 
 在模型内部，图片会被表示为矩阵或张量。
 
-#### 2. 模型
+##### 2. 模型
 
 模型负责从图像中提取特征，并计算各类别的可能性。
 
@@ -349,7 +357,7 @@ $$
 - ViT；
 - 其他 **Pretrained Image Classification Model（预训练图像分类模型）**。
 
-#### 3. 输出
+##### 3. 输出
 
 输出是一个标签，也可以是每个类别的概率。
 
@@ -363,7 +371,7 @@ $$
 
 最终取概率最高的类别作为预测结果。
 
-### **CNN**：局部观察者
+#### **CNN**：局部观察者
 
 **CNN** 是最经典的 **Image Classification** 模型之一。
 
@@ -373,7 +381,7 @@ $$
 
 **CNN** 有两个关键设计。
 
-#### 1. 局部连接
+##### 1. 局部连接
 
 一个 **Convolution Kernel** 只观察图像的一小块区域。
 
@@ -386,7 +394,7 @@ $$
 - 狗的耳朵；
 - 椅子的边缘。
 
-#### 2. **Weight Sharing（权重共享）**
+##### 2. **Weight Sharing（权重共享）**
 
 同一个 **Convolution Kernel** 会在整张图像上重复使用。
 
@@ -403,7 +411,7 @@ $$
 - 多层卷积逐步把低级特征组合成高级特征；
 - 最后的分类层输出类别概率。
 
-### ViT：全局观察者
+#### ViT：全局观察者
 
 **Vision Transformer（ViT）** 是把 Transformer 思想引入图像识别的一类模型。
 
@@ -438,7 +446,7 @@ ViT 的优势在于：
 | 优势 | 局部细节、边缘、纹理 | 长距离依赖、整体结构 |
 | 典型问题 | 大范围关系建模较弱 | 通常依赖较大数据规模 |
 
-### TensorFlow.js Classifier
+#### TensorFlow.js Classifier
 
 其特点是：
 
@@ -454,9 +462,9 @@ ViT 的优势在于：
 
 ---
 
-## 图像识别：从类别到位置
+### 图像识别：从类别到位置
 
-### 图像识别解决什么问题
+#### 图像识别解决什么问题
 
 它的目标是：
 
@@ -485,17 +493,17 @@ ViT 的优势在于：
 | 椅子 | $(x_1,y_1,x_2,y_2)$ | 0.93 |
 | 茶几 | $(x_1,y_1,x_2,y_2)$ | 0.88 |
 
-### 图像识别的基本流程
+#### 图像识别的基本流程
 
-#### 1. 输入
+##### 1. 输入
 
 输入是一张图像，例如室内客厅场景。
 
-#### 2. 模型
+##### 2. 模型
 
 模型识别图像中的物体，并估计每个物体所在位置。
 
-#### 3. 输出
+##### 3. 输出
 
 输出是一张带标注的图像：
 
@@ -503,7 +511,7 @@ ViT 的优势在于：
 - **Bounding Box** 旁边标注类别名称；
 - 有时还会显示 **Confidence Score**。
 
-### R-CNN：先找 **Region Proposal（候选区域）**，再分类
+#### R-CNN：先找 **Region Proposal（候选区域）**，再分类
 
 **R-CNN（Region-based Convolutional Neural Networks）** 是 **Object Detection** 中的重要模型。
 
@@ -523,7 +531,7 @@ R-CNN 引入 **Region Proposal** ，先缩小搜索范围。
 4. 对 **Region Proposal** 进行分类；
 5. 输出物体类别和 **Bounding Box**。
 
-### Fast R-CNN 与 Faster R-CNN
+#### Fast R-CNN 与 Faster R-CNN
 
 R-CNN 的主要问题是速度慢。
 
@@ -553,7 +561,7 @@ R-CNN 的主要问题是速度慢。
 | Fast R-CNN | 整图共享卷积特征 | 减少重复计算，提高速度 |
 | Faster R-CNN | 用 **RPN** 自动生成 **Region Proposal** | 进一步接近实时检测 |
 
-### RTOD 实时检测工具
+#### RTOD 实时检测工具
 
 **RTOD（real-time object detection）** 实时物体检测平台。
 
@@ -573,9 +581,9 @@ R-CNN 的主要问题是速度慢。
 
 ---
 
-## **Image Segmentation**：从 **Bounding Box** 到像素级理解
+### **Image Segmentation**：从 **Bounding Box** 到像素级理解
 
-### **Image Segmentation** 解决什么问题
+#### **Image Segmentation** 解决什么问题
 
 图像识别只能给出物体的大致位置，通常用矩形 **Bounding Box** 表示。
 
@@ -599,19 +607,19 @@ R-CNN 的主要问题是速度慢。
 - **Object Detection** 输出 **Bounding Box**；
 - **Image Segmentation** 输出像素级区域。
 
-### **Image Segmentation** 的基本流程
+#### **Image Segmentation** 的基本流程
 
 **Image Segmentation** 通常包含三步。
 
-#### 1. 输入
+##### 1. 输入
 
 输入是一张待处理图像。
 
-#### 2. 模型
+##### 2. 模型
 
 模型判断每个像素属于哪个类别或哪个实例。
 
-#### 3. 输出
+##### 3. 输出
 
 输出是一张标注图。
 
@@ -621,7 +629,7 @@ R-CNN 的主要问题是速度慢。
 - 不同类别或实例用不同颜色显示；
 - 物体边界比检测框更精确。
 
-### 三类 **Image Segmentation**
+#### 三类 **Image Segmentation**
 
 三种分割方式：
 
@@ -629,7 +637,7 @@ R-CNN 的主要问题是速度慢。
 - **Instance Segmentation（实例分割）**；
 - **Panoptic Segmentation（全景分割）**。
 
-#### 1. **Semantic Segmentation**
+##### 1. **Semantic Segmentation**
 
 **Semantic Segmentation** 给每个像素分配类别标签。
 
@@ -650,7 +658,7 @@ R-CNN 的主要问题是速度慢。
 
 代表模型： **Fully Convolutional Network（全卷积网络，FCN）** 。
 
-#### 2. **Instance Segmentation**
+##### 2. **Instance Segmentation**
 
 **Instance Segmentation** 不仅识别类别，还区分同一类别中的不同个体。
 
@@ -667,7 +675,7 @@ R-CNN 的主要问题是速度慢。
 
 代表模型： **Mask R-CNN** 。
 
-#### 3. **Panoptic Segmentation**
+##### 3. **Panoptic Segmentation**
 
 **Panoptic Segmentation** 结合 **Semantic Segmentation** 和 **Instance Segmentation**。
 
@@ -694,7 +702,7 @@ R-CNN 的主要问题是速度慢。
 | **Panoptic Segmentation** | 是 | 对可数物体区分实例 | 同时理解道路、天空、人、车 | Panoptic FPN |
 
 
-### **FCN**
+#### **FCN**
 
 **FCN** 是 **Semantic Segmentation** 中的经典模型。
 
@@ -708,7 +716,7 @@ R-CNN 的主要问题是速度慢。
 
 这使得 **Deep Learning** 可以从“整图分类”扩展到“像素级分类”。
 
-### Mask R-CNN
+#### Mask R-CNN
 
 **Mask R-CNN** 是 **Instance Segmentation** 中的经典模型。
 
@@ -729,7 +737,7 @@ Mask R-CNN 进一步输出：
 - 框出它们的位置；
 - 分割出每个物体的精确轮廓。
 
-### Panoptic FPN
+#### Panoptic FPN
 
 **Panoptic FPN** 是 **Panoptic Segmentation** 的重要模型。
 
@@ -748,7 +756,7 @@ Mask R-CNN 进一步输出：
 - 哪些是车辆；
 - 每个车辆和行人分别在哪里。
 
-### Segment Anything
+#### Segment Anything
 
 **Segment Anything Model（SAM）** 是 Meta AI 提出的 **Image Segmentation** 基础模型。
 
@@ -766,9 +774,9 @@ Mask R-CNN 进一步输出：
 
 ---
 
-## **Image Captioning**：从视觉到语言
+### **Image Captioning**：从视觉到语言
 
-### **Image Captioning** 解决什么问题
+#### **Image Captioning** 解决什么问题
 
 **Image Captioning** 的目标是：
 
@@ -789,7 +797,7 @@ Mask R-CNN 进一步输出：
 - 计算机视觉；
 - **Natural Language Processing（自然语言处理）**。
 
-### **Image Captioning** 的基本流程
+#### **Image Captioning** 的基本流程
 
 **Image Captioning** 通常包括：
 
@@ -804,7 +812,7 @@ Mask R-CNN 进一步输出：
 - **Recurrent Neural Network（循环神经网络，RNN）** / LSTM 负责“说话”；
 - **Attention Mechanism（注意力机制）** 负责“决定描述每个词时该看图中的哪里”。
 
-### Show, Attend and Tell
+#### Show, Attend and Tell
 
 它的核心创新是引入 **Attention Mechanism** 。
 
@@ -828,7 +836,7 @@ Mask R-CNN 进一步输出：
 - 一边关注关键部分；
 - 一边组织语言描述。
 
-### Image Caption **Generator（生成器）**
+#### Image Caption **Generator（生成器）**
 
 它的功能是：
 
@@ -845,11 +853,11 @@ Mask R-CNN 进一步输出：
 - 辅助新闻、广告、创意内容生产；
 - 为多模态模型提供图文对齐数据。
 
-### **Image Captioning** 的局限
+#### **Image Captioning** 的局限
 
 **Image Captioning** 模型也有明显局限。
 
-#### 1. 容易停留在显性物体
+##### 1. 容易停留在显性物体
 
 模型通常擅长描述：
 
@@ -867,23 +875,25 @@ Mask R-CNN 进一步输出：
 
 例如人类可能说“这个房间看起来很舒适”，而模型可能只说“房间里有沙发和茶几”。
 
-#### 2. 可能出现错误描述
+##### 2. 可能出现错误描述
 
 如果模型误识别了物体，就会生成错误文字。
 
 例如把“猫”误识别为“狗”，描述就会跟着错。
 
-#### 3. 难处理复杂关系
+##### 3. 难处理复杂关系
 
 当图像中存在遮挡、重叠、多人物互动、复杂动作时，模型可能难以准确描述物体关系。
 
-#### 4. 依赖训练数据
+##### 4. 依赖训练数据
 
 训练数据如果偏向某类场景或某种表达方式，模型生成的描述也会受到影响。
 
 ---
 
-## 猫狗 **Image Classifier**
+## 分类实践与任务比较
+
+### 猫狗 **Image Classifier**
 
 这个案例使用的是比较基础的方案：
 
@@ -894,7 +904,7 @@ Mask R-CNN 进一步输出：
 
 它适合作为入门案例，因为流程清晰，但性能不一定高。
 
-### 第一步：数据准备
+#### 第一步：数据准备
 
 准备猫狗图像数据集。
 
@@ -917,7 +927,7 @@ Mask R-CNN 进一步输出：
 
 这就是数据分布偏差带来的泛化问题。
 
-### 第二步： **Feature Selection**
+#### 第二步： **Feature Selection**
 
 使用图像的像素值作为特征。
 
@@ -949,7 +959,7 @@ $$
 - ViT 特征；
 - **Pretrained Model（预训练模型）** embedding。
 
-### 第三步：模型选择
+#### 第三步：模型选择
 
 选择 **KNN** 分类器。
 
@@ -986,7 +996,7 @@ $$
 
 所以 **KNN** 更适合作为 **Image Classification** 入门基线。
 
-### 第四步：模型训练
+#### 第四步：模型训练
 
 **KNN** 的“训练”主要是保存训练数据和标签。
 
@@ -1006,7 +1016,7 @@ $$
 
 如果测试图片已经出现在 **Training Set** 中，评估结果就会虚高。
 
-### 第五步：模型评估
+#### 第五步：模型评估
 
 示例结果 **Accuracy（准确率）** 约为 0.44。
 
@@ -1016,7 +1026,7 @@ $$
 
 **Image Classification** 常用指标包括 **Accuracy**、 **Precision（精确率）**、 **Recall（召回率）** 和 F1-score。
 
-#### **Accuracy**
+##### **Accuracy**
 
 $$
 Accuracy = \frac{TP + TN}{TP + TN + FP + FN}
@@ -1026,7 +1036,7 @@ $$
 
 但当类别不平衡时， **Accuracy** 可能有误导性。
 
-#### **Precision**
+##### **Precision**
 
 $$
 Precision = \frac{TP}{TP + FP}
@@ -1036,7 +1046,7 @@ $$
 
 如果我们特别希望“预测为猫”的结果尽量准确，就要关注 **precision**。
 
-#### **Recall**
+##### **Recall**
 
 $$
 Recall = \frac{TP}{TP + FN}
@@ -1046,7 +1056,7 @@ $$
 
 如果我们特别希望不要漏掉猫，就要关注 **recall**。
 
-#### F1-score
+##### F1-score
 
 $$
 F1 = 2 \cdot \frac{Precision \cdot Recall}{Precision + Recall}
@@ -1054,7 +1064,7 @@ $$
 
 F1 是 **precision** 和 **recall** 的调和平均，适合同时关注查准率和查全率的任务。
 
-### 第六步：模型使用
+#### 第六步：模型使用
 
 模型训练和评估完成后，就可以用于新图片分类。
 
@@ -1065,7 +1075,7 @@ F1 是 **precision** 和 **recall** 的调和平均，适合同时关注查准�
 - 或对应概率 / **Confidence Score**。
 
 
-### 为什么这个案例效果不高
+#### 为什么这个案例效果不高
 
 **KNN** 示例 **Accuracy** 约为 0.44，低于理想效果。
 
@@ -1098,7 +1108,7 @@ F1 是 **precision** 和 **recall** 的调和平均，适合同时关注查准�
 
 ---
 
-## 四类图像理解任务对比
+### 四类图像理解任务对比
 
 | 任务 | 输入 | 输出 | 解决的问题 | 典型模型 / 工具 |
 |---|---|---|---|---|

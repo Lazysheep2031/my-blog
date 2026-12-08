@@ -7,9 +7,11 @@ category: 笔记
 draft: false
 ---
 
-## Lock-Based Protocols
+## Locking and Two-Phase Protocols
 
-### Lock 的基本思想
+### Lock-Based Protocols
+
+#### Lock 的基本思想
 
 **Lock** 是控制并发事务访问同一数据项的机制。
 
@@ -29,7 +31,7 @@ draft: false
 - 多个事务可以同时读同一个数据项
 - 某事务持有 `X` 锁时，其他事务不能在该数据项上持有任何锁
 
-### **Lock-Compatibility Matrix（锁相容矩阵）**
+#### **Lock-Compatibility Matrix（锁相容矩阵）**
 
 | 已持有 \ 请求 | S | X |
 |---|---:|---:|
@@ -44,7 +46,7 @@ draft: false
 
 如果请求锁无法立即授予，请求事务必须等待，直到所有不相容锁被释放。
 
-### 只加锁还不够
+#### 只加锁还不够
 
 考虑事务：
 
@@ -74,7 +76,7 @@ display(A+B);
 **Locking protocol** 就是一组事务申请和释放锁的规则。  
 锁协议通过限制可能产生的调度来保证 **serializability**。
 
-### Lock-Based Protocols 的陷阱
+#### Lock-Based Protocols 的陷阱
 
 基于锁的协议容易产生 **deadlock** 。
 
@@ -113,13 +115,13 @@ lock-S(B);      // 需要等待 T3 释放 B
 并发控制管理器需要设计公平的等待队列和 victim 选择策略，避免 starvation。
 
 
-## **Two-Phase Locking（两阶段封锁协议，2PL）**
+### **Two-Phase Locking（两阶段封锁协议，2PL）**
 
 **2PL** 是本章最重要的锁协议。
 
 它保证产生的调度是 **conflict-serializable** 。
 
-### 两个阶段
+#### 两个阶段
 
 **2PL** 将事务的加锁 / 解锁过程分成两个阶段：
 
@@ -152,7 +154,7 @@ display(A+B);
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260609134736.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Lock Point
+#### Lock Point
 
 **Lock Point，LP** 是事务获得最后一个锁的时间点。
 
@@ -163,7 +165,7 @@ display(A+B);
 - 所有事务可以按照 lock point 的先后顺序串行化
 
 
-## **Two-Phase Locking** 的证明
+#### **Two-Phase Locking** 的证明
 
 要证明：
 
@@ -171,7 +173,7 @@ display(A+B);
 
 证明使用 **precedence graph（前驱图）** 。
 
-### 关键引理
+##### 关键引理
 
 设某个调度的 **precedence graph** 中存在边：
 
@@ -217,7 +219,7 @@ LP(Ti) < LP(Tj)
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260609134755.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />。
 
-### 推出 **precedence graph** 无环
+##### 推出 **precedence graph** 无环
 
 如果 **precedence graph** 中存在环：
 
@@ -235,7 +237,7 @@ LP(T1) < LP(T2) < ... < LP(Tk) < LP(T1)
 
 所以 **precedence graph** 无环，调度是 conflict-serializable。
 
-### 另一种证明角度：最小 Lock Point
+##### 另一种证明角度：最小 Lock Point
 
 也可以取所有事务中 lock point 最小的事务 `Ti`。
 
@@ -252,9 +254,9 @@ LP(Tj) < LP(Ti)
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260609134805.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
 
-## **2PL** 的变种
+#### **2PL** 的变种
 
-### **Basic 2PL（基本两阶段封锁）**
+##### **Basic 2PL（基本两阶段封锁）**
 
 **Basic 2PL** 只要求事务遵循两个阶段：
 
@@ -266,7 +268,7 @@ LP(Tj) < LP(Ti)
 - 可能产生不可恢复调度
 - 可能导致 cascading rollback
 
-### **Strict Two-Phase Locking（严格两阶段封锁，Strict 2PL）**
+##### **Strict Two-Phase Locking（严格两阶段封锁，Strict 2PL）**
 
 **Strict 2PL** ：
 
@@ -282,7 +284,7 @@ LP(Tj) < LP(Ti)
 - 其他事务无法读到未提交事务写过的数据
 - 如果写事务最后 abort，不会导致已经读到脏数据的事务跟着回滚
 
-### **Rigorous Two-Phase Locking（强两阶段封锁，Rigorous 2PL）**
+##### **Rigorous Two-Phase Locking（强两阶段封锁，Rigorous 2PL）**
 
 **Rigorous 2PL** ：
 
@@ -294,7 +296,7 @@ LP(Tj) < LP(Ti)
 - 事务可以按照 commit 顺序串行化
 - 很多数据库实现的“ **2PL** ”实际更接近 **rigorous 2PL**
 
-### **2PL** 是充分条件，非必要条件
+##### **2PL** 是充分条件，非必要条件
 
 **2PL** 保证 **Conflict Serializability**，但存在 conflict-serializable 调度无法由 **2PL** 产生。
 
@@ -350,7 +352,7 @@ unlock(A);
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260609134858.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Lock Conversion
+##### Lock Conversion
 
 **2PL** 可以允许锁转换。
 
@@ -374,13 +376,15 @@ unlock(A);
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260609134919.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
 
-## Lock Manager
+## Lock Management and Deadlocks
+
+### Lock Manager
 
 实际系统中，事务一般不会显式写 `lock-S`、`lock-X`。
 
 应用程序只执行普通 `read(Q)`、`write(Q)`，DBMS 内部由 lock manager 自动处理锁请求。
 
-### read(D) 的处理
+#### read(D) 的处理
 
 ```text
 read(D):
@@ -398,7 +402,7 @@ read(D):
 - 如果没有锁，需要等待其他事务释放 `D` 上的 `X` 锁
 - 然后授予 `S` 锁并执行读
 
-### write(D) 的处理
+#### write(D) 的处理
 
 ```text
 write(D):
@@ -421,7 +425,7 @@ write(D):
 
 在严格 / 强 **2PL** 中，所有锁通常在 commit 或 abort 后统一释放。
 
-### Lock Table
+#### Lock Table
 
 lock manager 维护 **lock table** ，通常是内存中的 hash table：
 
@@ -453,9 +457,9 @@ transaction -> list of locks held by transaction
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260609134945.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
 
-## Deadlock Handling
+### Deadlock Handling
 
-### 死锁定义
+#### 死锁定义
 
 如果存在一组事务，使得集合中的每个事务都在等待集合中另一个事务释放锁，则系统进入 **deadlock** 。
 
@@ -489,13 +493,13 @@ T2: wait for lock-X(A)
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260609140212.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Deadlock Prevention
+#### Deadlock Prevention
 
 死锁预防的目标是让系统永远不会进入死锁状态。
 
 常见方法：
 
-#### Predeclaration
+##### Predeclaration
 
 事务开始前一次性锁住所有需要的数据项。
 
@@ -510,7 +514,7 @@ T2: wait for lock-X(A)
 - 锁持有时间可能过长
 - 并发度较低
 
-#### 数据项偏序
+##### 数据项偏序
 
 对所有数据项规定一个偏序。事务只能按照该顺序请求锁。
 
@@ -518,7 +522,7 @@ T2: wait for lock-X(A)
 
 这类方法与后面的 graph-based protocol 相关。
 
-#### Timeout-Based Schemes
+##### Timeout-Based Schemes
 
 事务等待锁超过一定时间后自动回滚。
 
@@ -533,7 +537,7 @@ T2: wait for lock-X(A)
 - timeout 阈值难设
 - starvation 仍可能出现
 
-### Wait-Die 与 Wound-Wait
+#### Wait-Die 与 Wound-Wait
 
 这两种协议只用 **Timestamp（时间戳）** 做死锁预防。
 
@@ -542,7 +546,7 @@ T2: wait for lock-X(A)
 - older transaction： **Timestamp** 更小
 - younger transaction： **Timestamp** 更大
 
-#### Wait-Die
+##### Wait-Die
 
 **wait-die** 是 non-preemptive 方法。
 
@@ -559,7 +563,7 @@ T2: wait for lock-X(A)
 | old | young | old waits |
 | young | old | young dies |
 
-#### Wound-Wait
+##### Wound-Wait
 
 **wound-wait** 是 preemptive 方法。
 
@@ -581,7 +585,7 @@ T2: wait for lock-X(A)
 > 被回滚事务重启时保留原 **Timestamp**，所以事务变老后优先级升高，可以避免 starvation。
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260609143700.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Deadlock Detection
+#### Deadlock Detection
 
 死锁也可以不预防，改为检测。
 
@@ -612,7 +616,7 @@ Ti -> Tj
 
 > [插图占位｜slides p.24] 截取整页图：wait-for graph 的定义。建议在图旁边标注 `Ti -> Tj` 表示 `Ti` 等待 `Tj`。
 
-### Deadlock Recovery
+#### Deadlock Recovery
 
 检测到死锁后，需要选择某个事务作为 **victim** 回滚。
 
@@ -633,7 +637,7 @@ Ti -> Tj
 
 为了避免 starvation，需要把“事务已经被回滚的次数”加入 victim 选择成本。
 
-### 例题：根据 lock table 判断死锁
+#### Example: 根据 lock table 判断死锁
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260609143744.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
@@ -679,7 +683,9 @@ transaction -> list of locks held by transaction
 这样事务 commit / abort 时，可以快速释放它持有的全部锁。
 
 
-## Graph-Based Protocols
+## Locking Structures and Index Concurrency
+
+### Graph-Based Protocols
 
 Graph-based protocols 是 **2PL** 的替代方案。
 
@@ -691,7 +697,7 @@ Graph-based protocols 是 **2PL** 的替代方案。
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260609144523.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />。
 
-### Tree Protocol
+#### Tree Protocol
 
 **Tree protocol** 是一种简单的 graph protocol。
 
@@ -710,7 +716,7 @@ Graph-based protocols 是 **2PL** 的替代方案。
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260609145055.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Tree Protocol 的优缺点
+#### Tree Protocol 的优缺点
 
 优点：
 
@@ -732,9 +738,9 @@ Graph-based protocols 是 **2PL** 的替代方案。
 - 有些调度可以由 **2PL** 产生，但不能由 tree protocol 产生
 
 
-## Multiple Granularity
+### Multiple Granularity
 
-### 为什么需要 **Multiple-Granularity Locking（多粒度封锁）**
+#### 为什么需要 **Multiple-Granularity Locking（多粒度封锁）**
 
 如果所有锁都加在 record 级别：
 
@@ -759,14 +765,14 @@ database
 当事务显式锁住某个节点时，会隐式锁住该节点的所有后代节点。
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260609164611.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### 粒度选择
+#### 粒度选择
 
 | 粒度 | 位置 | 优点 | 缺点 |
 |---|---|---|---|
 | fine granularity | 层次树较低处 | 并发度高 | 锁开销大 |
 | coarse granularity | 层次树较高处 | 锁开销小 | 并发度低 |
 
-### **Intention Locks（意向锁）**
+#### **Intention Locks（意向锁）**
 
 只用 `S` 和 `X` 不够，因为高层节点需要知道低层是否已经被锁。
 
@@ -788,7 +794,7 @@ database
 - 如果有事务正在表内某些 record 上写，需要在 table 或其祖先上持有 `IX`
 - `S` 与 `IX` 不相容，系统在 table 层就能发现冲突
 
-### 多粒度 **Lock-Compatibility Matrix**
+#### 多粒度 **Lock-Compatibility Matrix**
 
 | 已持有 \ 请求 | IS | IX | S | SIX | X |
 |---|---:|---:|---:|---:|---:|
@@ -806,7 +812,7 @@ database
 - `X` 与任何锁都不相容
 
 
-### **Multiple-Granularity Locking** 协议
+#### **Multiple-Granularity Locking** 协议
 
 事务 `Ti` 给节点 `Q` 加锁时必须遵守：
 
@@ -824,7 +830,7 @@ database
 解锁顺序：leaf -> root
 ```
 
-### **Multiple-Granularity Locking** 例子
+#### Example: **Multiple-Granularity Locking**
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260609164812.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
 对应锁模式：
@@ -841,7 +847,7 @@ database
 - 要读底层 record，需要在路径祖先上放 `IS`
 - 如果一边读整个文件，一边写其中少数 record，可用 `SIX`
 
-### Lock Granularity Escalation
+#### Lock Granularity Escalation
 
 如果某事务在某一层持有过多低层锁，系统可以进行 **lock escalation** ：
 
@@ -861,9 +867,9 @@ database
 - 降低并发度
 
 
-## Insert、Delete 与 Phantom
+### Insert、Delete 与 Phantom
 
-### Insert / Delete 的基本规则
+#### Insert / Delete 的基本规则
 
 在 **2PL** 下：
 
@@ -872,7 +878,7 @@ database
 
 但只锁 tuple 仍会导致一个特殊问题： **phantom phenomenon（幽灵现象）** 。
 
-### **Phantom Phenomenon**
+#### **Phantom Phenomenon**
 
 课件例子：
 
@@ -903,7 +909,7 @@ T2: insert a new account at Perryridge
 新增的第 101 条记录像“幽灵”一样出现。
 
 
-### 锁 relation membership 信息
+#### 锁 relation membership 信息
 
 一种简单解决方案：
 
@@ -918,7 +924,7 @@ T2: insert a new account at Perryridge
 - 并发度很低
 - 所有 insert/delete 都会与 relation scan 冲突
 
-### Index Locking Protocol
+#### Index Locking Protocol
 
 更高并发的方案是 **index locking** 。
 
@@ -939,7 +945,7 @@ T2: insert a new account at Perryridge
 - 二者会产生冲突
 - phantom 得到避免
 
-### Next-Key Locking
+#### Next-Key Locking
 
 锁整个 index leaf 可能并发度较差。
 
@@ -973,9 +979,9 @@ T2: insert a new account at Perryridge
 如果另一个事务想插入 `18`，它会与这个范围锁冲突，从而避免 phantom。
 
 
-## Index Concurrency
+### Index Concurrency
 
-### 索引并发的特殊性
+#### 索引并发的特殊性
 
 Index 与普通数据项不同。
 
@@ -987,7 +993,7 @@ Index 与普通数据项不同。
 
 > 只要索引结构保持正确，并且能把访问引导到正确 **leaf node**，索引内部节点上的并发访问本身不必满足严格 **serializability**。
 
-### Crabbing Protocol
+#### Crabbing Protocol
 
 B+-tree 常用思想是 **crabbing** ，也叫 **latch coupling** 。
 
@@ -1021,9 +1027,11 @@ B+-tree 常用思想是 **crabbing** ，也叫 **latch coupling** 。
 
 
 
-## Multiversion Schemes
+## Multiversion, Timestamp, and Validation Protocols
 
-### 基本思想
+### Multiversion Schemes
+
+#### 基本思想
 
 多版本协议保留数据项的旧版本。
 
@@ -1047,7 +1055,7 @@ Q: <Q1, 1>, <Q2, 2>, <Q3, 3>
 - tuple 中需要保存版本 **Metadata（元数据）**
 - 旧版本需要 garbage collection
 
-### Multiversion **Two-Phase Locking**
+#### Multiversion **Two-Phase Locking**
 
 多版本 **2PL** 区分两类事务：
 
@@ -1056,7 +1064,7 @@ SET TRANSACTION READ ONLY;
 SET TRANSACTION READ WRITE;
 ```
 
-#### Update Transactions
+##### Update Transactions
 
 更新事务：
 
@@ -1104,7 +1112,7 @@ Q: <Q1, 1>, <Q2, 2>, <Q3, 3>, <Q4, 4>
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260609164909.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### Read-Only Transactions
+##### Read-Only Transactions
 
 只读事务：
 
@@ -1130,7 +1138,7 @@ Q: <Q1,1>, <Q2,2>, <Q3,3>, <Q4,4>
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260609164923.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Garbage Collection
+#### Garbage Collection
 
 多版本会产生过期版本，需要回收。
 
@@ -1152,7 +1160,7 @@ Q: <Q1,1>, <Q2,2>, <Q3,3>, <Q4,4>
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260609164936.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Multiversion **Timestamp** Ordering
+#### Multiversion **Timestamp** Ordering
 
 每个数据项 `Q` 有一组版本：
 
@@ -1187,7 +1195,7 @@ TS(Tj) > R-timestamp(Qk)
 R-timestamp(Qk) = TS(Tj)
 ```
 
-#### 读规则
+##### 读规则
 
 事务 `Ti` 执行 `read(Q)` 时，找到版本 `Qk`：
 
@@ -1199,7 +1207,7 @@ Qk = W-timestamp <= TS(Ti) 的最新版本
 
 读操作总能成功。
 
-#### 写规则
+##### 写规则
 
 事务 `Ti` 执行 `write(Q)` 时，也先找到：
 
@@ -1223,9 +1231,9 @@ Qk = W-timestamp <= TS(Ti) 的最新版本
 该协议保证 **serializability**。
 
 
-## Timestamp-Based Protocols
+### Timestamp-Based Protocols
 
-### 基本思想
+#### 基本思想
 
 每个事务进入系统时获得一个 **Timestamp** `TS(Ti)`。
 
@@ -1246,7 +1254,7 @@ Timestamp-ordering protocol 要求：
 | `W-timestamp(Q)` | 成功执行 `write(Q)` 的事务中的最大 **Timestamp** |
 | `R-timestamp(Q)` | 成功执行 `read(Q)` 的事务中的最大 **Timestamp** |
 
-### Read Rule
+#### Read Rule
 
 事务 `Ti` 执行 `read(Q)`：
 
@@ -1265,7 +1273,7 @@ TS(Ti) < W-timestamp(Q)
 R-timestamp(Q) = max(R-timestamp(Q), TS(Ti))
 ```
 
-### Write Rule
+#### Write Rule
 
 事务 `Ti` 执行 `write(Q)`：
 
@@ -1293,7 +1301,7 @@ TS(Ti) < W-timestamp(Q)
 W-timestamp(Q) = TS(Ti)
 ```
 
-### 例子
+#### Example: Applying Timestamp Ordering to Reads and Writes
 
 设事务 **Timestamp**：
 
@@ -1326,7 +1334,7 @@ T5: write(Z)      // T5 时间戳最大，一般可以继续写
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260609164955.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### 正确性
+#### 正确性
 
 Timestamp-ordering protocol 保证 **serializability**。
 
@@ -1345,7 +1353,7 @@ Timestamp-ordering protocol 保证 **serializability**。
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260609165004.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### **Recoverability** 问题
+#### **Recoverability** 问题
 
 如果：
 
@@ -1371,7 +1379,7 @@ Ti abort
 2. 使用有限形式的 locking：读数据前等待写事务提交
 3. 使用 commit dependencies 保证 **Recoverability**
 
-### Thomas' Write Rule
+#### Thomas' Write Rule
 
 Thomas' Write Rule 修改 timestamp-ordering 的写规则。
 
@@ -1395,9 +1403,9 @@ Thomas' Write Rule 认为：
 - 允许一些 view-serializable 但非 conflict-serializable 的调度
 
 
-## Validation-Based Protocols
+### Validation-Based Protocols
 
-### 基本思想
+#### 基本思想
 
 Validation-based protocol 也称 **optimistic concurrency control** 。
 
@@ -1407,7 +1415,7 @@ Validation-based protocol 也称 **optimistic concurrency control** 。
 
 > 先让事务自由执行，提交前再检查是否会破坏 **serializability**。
 
-### 三个阶段
+#### 三个阶段
 
 事务 `Ti` 执行分成三阶段：
 
@@ -1423,7 +1431,7 @@ Validation-based protocol 也称 **optimistic concurrency control** 。
 
 > validation phase 和 write phase 原子地、串行地执行，即同一时刻只有一个事务在验证 / 写回。
 
-### 三个 **Timestamp**
+#### 三个 **Timestamp**
 
 每个事务 `Ti` 有三个时间：
 
@@ -1441,7 +1449,7 @@ TS(Ti) = Validation(Ti)
 
 这样比事务一开始就固定串行顺序更灵活，冲突少时回滚更少。
 
-### Validation Test
+#### Validation Test
 
 对正在验证的事务 `Tj`，对所有满足：
 
@@ -1451,7 +1459,7 @@ TS(Ti) < TS(Tj)
 
 的事务 `Ti`，如果满足以下任一条件，则 `Tj` 验证通过。
 
-#### 条件一
+##### 条件一
 
 ```text
 Finish(Ti) < Start(Tj)
@@ -1463,7 +1471,7 @@ Finish(Ti) < Start(Tj)
 - 二者没有重叠执行
 - 不会冲突
 
-#### 条件二
+##### 条件二
 
 ```text
 Start(Tj) < Finish(Ti) < Validation(Tj)
@@ -1478,7 +1486,7 @@ write_set(Ti) ∩ read_set(Tj) = ∅
 
 若检查失败，`Tj` abort。
 
-### 例子
+#### Example: Validating Overlapping Transactions T25 and T26
 
 两个事务：
 
@@ -1510,7 +1518,7 @@ write(A)
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260609165036.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### 适用场景
+#### 适用场景
 
 适合：
 
@@ -1525,9 +1533,11 @@ write(A)
 - 事务执行很久后才在 validation 阶段失败，回滚代价大
 
 
-## Snapshot Isolation
+## Isolation and Interactive Transactions
 
-### 动机
+### Snapshot Isolation
+
+#### 动机
 
 决策支持查询经常读取大量数据，而 OLTP 事务通常只更新少量行。
 
@@ -1539,7 +1549,7 @@ write(A)
 
 多版本思想可以给事务一个逻辑快照，让读操作不阻塞写操作。
 
-### 两类方案
+#### 两类方案
 
 方案一：
 
@@ -1568,7 +1578,7 @@ read-write transactions 使用普通 locking
 - 可能出现 **lost update（丢失修改）** 等异常
 - snapshot isolation 使用 first-committer-wins 作为部分补救
 
-### Snapshot Isolation 的规则
+#### Snapshot Isolation 的规则
 
 事务 `T1` 在 snapshot isolation 下：
 
@@ -1583,7 +1593,7 @@ first-committer-wins：
 
 > 如果另一个与当前事务并发的事务已经提交，并写过当前事务也想写的数据项，则当前事务 abort。
 
-### Snapshot Isolation 例子：提交冲突
+#### Example: Snapshot Isolation 下的提交冲突
 
 例子：
 
@@ -1615,7 +1625,7 @@ T2: Abort
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260609165104.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Snapshot Read 例子
+#### Example: Snapshot Read
 
 例子：
 
@@ -1658,7 +1668,7 @@ X2 = 50, Y1 = 50
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260609165117.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Snapshot Write：First Committer Wins
+#### Snapshot Write：First Committer Wins
 
 课件例子：
 
@@ -1690,7 +1700,7 @@ commit2
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260609165132.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### First-Updater-Wins
+#### First-Updater-Wins
 
 first-updater-wins 是 first-committer-wins 的变体。
 
@@ -1707,7 +1717,7 @@ first-updater-wins 是 first-committer-wins 的变体。
 
 Oracle 使用 first-updater-wins 及一些额外机制。
 
-### Snapshot Isolation 的优点
+#### Snapshot Isolation 的优点
 
 Snapshot Isolation 的读操作：
 
@@ -1722,7 +1732,7 @@ Snapshot Isolation 的读操作：
 - non-repeatable read
 - predicate-based phantom
 
-### Snapshot Isolation 的问题
+#### Snapshot Isolation 的问题
 
 Snapshot Isolation 并不总能产生 serializable execution。
 
@@ -1736,7 +1746,7 @@ Snapshot Isolation 并不总能产生 serializable execution。
 
 所以二者可能互相看不到对方结果，破坏某些 **Integrity Constraint（完整性约束）**。
 
-### Write Skew
+#### Write Skew
 
 例子：
 
@@ -1784,7 +1794,7 @@ x = 17, y = 3
 
 两个并发事务可能基于同一个旧最大值生成相同订单号。
 
-### SI 的实践注意点
+#### SI 的实践注意点
 
 SI 破坏 **serializability** 的典型模式：
 
@@ -1800,7 +1810,7 @@ SI 破坏 **serializability** 的典型模式：
 - 使用 snapshot 检查 **primary key（主键）** / **foreign key（外键）** 可能导致不一致
 - **Integrity Constraint** 检查通常需要在 snapshot 外部处理
 
-### 数据库实现提示
+#### 数据库实现提示
 
 - Oracle 的 `serializable` **Isolation Level（隔离级别）** 使用 SI 变体
 - PostgreSQL 9.1 之前的 `serializable` 也接近 SI
@@ -1808,7 +1818,7 @@ SI 破坏 **serializability** 的典型模式：
 - PostgreSQL 9.1 引入 **Serializable Snapshot Isolation, SSI**
 - SSI 能保证真正 **serializability**，包括 predicate reads
 
-### Select For Update
+#### Select For Update
 
 某些查询可以用 `select ... for update` 绕开 SI 的问题。
 
@@ -1837,13 +1847,13 @@ for update;
 
 > [插图占位｜slid
 
-## Weak Levels of Consistency
+### Weak Levels of Consistency
 
 实践中并不总是要求 **serializability**。
 
 有些场景更重视吞吐量和响应时间，只需要较弱一致性。
 
-### Degree-Two Consistency
+#### Degree-Two Consistency
 
 Degree-two consistency 与 **2PL** 的区别：
 
@@ -1856,7 +1866,7 @@ Degree-two consistency 与 **2PL** 的区别：
 - 不保证 **serializability**
 - 程序员需要保证不会产生错误数据库状态
 
-### Cursor Stability
+#### Cursor Stability
 
 Cursor stability 是 degree-two consistency 的特例。
 
@@ -1872,7 +1882,7 @@ unlock tuple immediately
 
 它可以避免部分 **lost update**，但隔离性弱于 serializable。
 
-### SQL **Isolation Levels**
+#### SQL **Isolation Levels**
 
 SQL 允许非串行化执行。
 
@@ -1892,7 +1902,7 @@ set isolation level serializable;
 ```
 
 
-## Transactions across User Interaction
+### Transactions across User Interaction
 
 很多应用需要跨用户交互保持事务语义。
 
@@ -1908,7 +1918,7 @@ set isolation level serializable;
 - 长时间持锁会严重阻塞其他事务
 - 不希望每个用户长期占用一个数据库连接
 
-### 应用层并发控制
+#### 应用层并发控制
 
 常见做法：给 tuple 增加 version number。
 

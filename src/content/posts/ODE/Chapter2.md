@@ -7,9 +7,11 @@ category: 笔记
 draft: false
 ---
 
-## Introduction: Second-Order Linear Equations
+## Linear Equations and Their Solution Spaces
 
-### Basic Form
+### Introduction: Second-Order Linear Equations
+
+#### Basic Form
 
 一般的二阶 ODE 可以写成
 
@@ -42,7 +44,7 @@ $$
   y''=yy',\qquad y''+(y')^2+y^3=0.
   $$
 
-### **Homogeneous（齐次）** and **Nonhomogeneous Equations（非齐次方程）**
+#### **Homogeneous（齐次）** and **Nonhomogeneous Equations（非齐次方程）**
 
 若右端为零，
 
@@ -63,7 +65,7 @@ $$
 > [!TIP]
 > 对 linear equations 来说，所谓 **homogeneous**，最直接的判断标准就是： **right-hand side 是否等于 0** 。
 
-### **Initial Conditions（初始条件）**
+#### **Initial Conditions（初始条件）**
 
 一个典型的二阶线性 **Initial Value Problem（初值问题，IVP）** 写成
 
@@ -75,9 +77,9 @@ $$
 
 因为二阶方程的 **General Solution（通解）** 通常含有两个任意常数，所以通常需要 **两个Initial Condition** 才能确定 **particular solution（特解）**。
 
-## Superposition, Uniqueness, and **General Solutions**
+### Superposition, Uniqueness, and **General Solutions**
 
-### Principle of Superposition
+#### Principle of Superposition
 
 对 **homogeneous linear equation（齐次线性方程）**
 
@@ -106,7 +108,7 @@ $$
 > [!IMPORTANT]
 > **Superposition** 只对 **linear homogeneous equations** 直接成立。对 nonlinear equations 或一般的 **nonhomogeneous equations**，不能直接这样相加。
 
-### Existence and Uniqueness
+#### Existence and Uniqueness
 
 对 **IVP**
 
@@ -124,7 +126,7 @@ $$
 - 若两个解在某一点有相同的 $y$ 和 $y'$，那它们在该区间上其实就是同一个解；
 - 线性 **IVP** 的行为通常比很多非线性方程更规则。
 
-### Linear Independence and the Wronskian
+#### Linear Independence and the Wronskian
 
 若两个函数 $y_1,y_2$ 互不是彼此的常数倍，就称它们在区间 $I$ 上 **linearly independent（线性无关）** 。
 
@@ -158,7 +160,7 @@ $$
 
 所以这两组函数都是 **linearly independent** 的。
 
-### **General Solution** of a **Homogeneous** Second-Order Equation
+#### **General Solution** of a **Homogeneous** Second-Order Equation
 
 若 $y_1,y_2$ 是方程
 
@@ -192,9 +194,9 @@ $$
 </details>
 
 
-## Linear Equations of Higher Order
+### Linear Equations of Higher Order
 
-### General Form
+#### General Form
 
 $n$ 阶 linear ODE 一般写成
 
@@ -210,7 +212,7 @@ $$
 y(x_0),y'(x_0),\dots,y^{(n-1)}(x_0).
 $$
 
-### **Homogeneous Solution（齐次解）** Space
+#### **Homogeneous Solution（齐次解）** Space
 
 二阶情形的结构会自然推广到更高阶：
 
@@ -223,7 +225,7 @@ $$
 
 就是 **homogeneous equation** 的 **General Solution**。
 
-### Structure of **Nonhomogeneous** Solutions
+#### Structure of **Nonhomogeneous** Solutions
 
 对 **nonhomogeneous equation**
 
@@ -240,7 +242,9 @@ $$
 
 > **总解 = complementary solution + particular solution** 。
 
-## **Homogeneous Equations** with Constant Coefficients
+## Constructing Homogeneous Solutions
+
+### **Homogeneous Equations** with Constant Coefficients
 
 现在考虑
 
@@ -248,7 +252,7 @@ $$
 \boxed{ay''+by'+cy=0,\qquad a,b,c\in\mathbb R,\ a\neq 0.}
 $$
 
-### **Characteristic Equation（特征方程）**
+#### **Characteristic Equation（特征方程）**
 
 尝试指数型解
 
@@ -276,7 +280,7 @@ $$
 
 也就是说，求这个 ODE 的关键变成了解一个二次代数方程。
 
-### Distinct Real Roots
+#### Distinct Real Roots
 
 若 **characteristic equation** 有两个不同实根 $r_1\neq r_2$，则
 
@@ -308,7 +312,7 @@ $$
 </details>
 
 
-### Repeated Real Roots
+#### Repeated Real Roots
 
 若 **characteristic equation** 有一个重实根 $r$，重数为 $m$，则对应解的结构为
 
@@ -353,7 +357,7 @@ $$
 > $$
 > 这样一串 **Linearly Independent** 解。
 
-### Complex Roots
+#### Complex Roots
 
 若 **Characteristic Equation** 有一对共轭复根
 
@@ -404,7 +408,7 @@ $$
 </details>
 
 
-### Repeated Complex Roots
+#### Repeated Complex Roots
 
 若复根对 $\alpha\pm \beta i$ 的重数为 $k$，则对应解的部分可写成
 
@@ -416,7 +420,7 @@ $$
 
 这就是“重复复根”的版本，本质上仍然是“重数带来额外的 $x^p$”。
 
-### Polynomial **Differential Operators（微分算子）**
+#### Polynomial **Differential Operators（微分算子）**
 
 为了更系统地理解 **Repeated Root** 现象，可以引入 **Differential Operator**
 
@@ -443,7 +447,7 @@ $$
 $$
 
 
-### Standard Workflow
+#### Standard Workflow
 
 求解常系数 **homogeneous** linear ODE 的标准步骤可以记成：
 
@@ -459,9 +463,9 @@ $$
 **Step 4.** 按对应模板写 **general solution**。  
 **Step 5.** 若有 **initial conditions**，再解常数。
 
-## Bonus: Euler Equations
+### Bonus: Euler Equations
 
-### Standard Form
+#### Standard Form
 
 **Euler equation** （也叫 equidimensional equation）的一般形式是
 
@@ -477,7 +481,7 @@ $$
 \boxed{a_0x^2y''+a_1xy'+a_2y=0.}
 $$
 
-### Change of Variables
+#### Change of Variables
 
 令
 
@@ -529,7 +533,7 @@ $$
 a_0\frac{d^2y}{dt^2}+(a_1-a_0)\frac{dy}{dt}+a_2y=0.
 $$
 
-### Euler **Characteristic Equation**
+#### Euler **Characteristic Equation**
 
 对二阶 **homogeneous** Euler equation
 
@@ -543,7 +547,7 @@ $$
 \boxed{a_0\lambda(\lambda-1)+a_1\lambda+a_2=0.}
 $$
 
-### Solution Forms
+#### Solution Forms
 
 Euler equation 的解型和 **Constant-Coefficient Equation** 非常平行，只是把 $e^{rx}$ 换成了 $x^\lambda$ 或带 $\ln x$ 的形式。
 
@@ -562,9 +566,9 @@ Euler equation 的解型和 **Constant-Coefficient Equation** 非常平行，只
 
 因此 Euler equation 的本质是：经过 $x=e^t$ 的代换后，它就是一个 disguised **constant-coefficient equation**。
 
-## Bonus: Reduction of Order
+### Bonus: Reduction of Order
 
-### Basic Idea
+#### Basic Idea
 
 考虑标准形式的 **homogeneous** second-order linear equation
 
@@ -582,7 +586,7 @@ $$
 
 直观上，它表示第二个解和第一个解“形状相近”，但相差一个非常数因子。
 
-### Reduction Formula
+#### Reduction Formula
 
 把 $y_2=v(x)y_1(x)$ 代入原方程并整理后，可得到公式
 
@@ -605,7 +609,9 @@ $$
 > y''+p(x)y'+q(x)y=0.
 > $$
 
-## **Nonhomogeneous Equations** and **Particular Solutions**
+## Particular Solutions, Boundary Conditions, and Applications
+
+### **Nonhomogeneous Equations** and **Particular Solutions**
 
 $$
 L[y]=f(x)
@@ -635,7 +641,7 @@ $$
 
 前者适用于 **constant-coefficient linear ODE** 且右端 $f(x)$ 属于某些“封闭”的特殊类型；后者更理论。
 
-### **Method of Undetermined Coefficients**
+#### **Method of Undetermined Coefficients**
 
 这一方法只适用于 **constant-coefficient nonhomogeneous linear ODE** ，并且右端必须是有限组合的“好函数”：
 
@@ -669,7 +675,7 @@ $$
   y_p=e^{rx}(A\cos kx+B\sin kx).
   $$
 
-### Duplication and Multiplication by $x^s$
+#### Duplication and Multiplication by $x^s$
 
 判断 **trial solution 是否与 $y_c$ 重合** 。
 
@@ -768,7 +774,7 @@ $$
 </details>
 
 
-### **Variation of Parameters**
+#### **Variation of Parameters**
 
 当右端 $f(x)$ 不再属于 **Method of Undetermined Coefficients** 可处理的“有限封闭类型”时，就需要更一般的方法。比如
 
@@ -856,7 +862,7 @@ $$
 > [!TIP]
 > 求 $u_1,u_2$ 时通常不写积分常数，因为这些常数最终只会回到 $C_1y_1+C_2y_2$，本质上属于 **Homogeneous Solution** 部分。
 
-### Example:
+#### Example: Finding Particular Solutions by Variation of Parameters
 **Example 1**
 $$
 y''+y=\tan x
@@ -1261,7 +1267,7 @@ $$
 </details>
 
 
-## Endpoint Problems and **Eigenvalues（特征值）**
+### Endpoint Problems and **Eigenvalues（特征值）**
 
 前面大部分内容都建立在 **IVP** 的唯一性之上。一个典型二阶 **IVP** 是
 
@@ -1281,14 +1287,14 @@ $$
 
 那么问题就变成 **endpoint problem** 或 **boundary value problem（边值问题，BVP）** 。这时情形和 **IVP** 非常不同：它可能没有 **Nontrivial Solution（非平凡解）**，也可能有无穷多个 **Nontrivial Solution**。
 
-### **IVP** and **BVP**
+#### **IVP** and **BVP**
 
 可以这样对比记忆：
 
 - **IVP** ：附加条件都放在同一个点，例如 $y(0),y'(0)$；
 - **BVP** ：附加条件放在不同的边界点，例如 $y(0),y(L)$ 或 $y(0),y'(L)$。
 
-### Example
+#### Example: Existence of Nontrivial Boundary-Value Solutions
 **Example 1: No Nontrivial Solution**
 
 考虑
@@ -1374,7 +1380,7 @@ $$
 </details>
 
 
-### **Eigenvalues** and Eigenfunctions
+#### **Eigenvalues** and Eigenfunctions
 
 把上述问题统一写成
 
@@ -1391,7 +1397,7 @@ $$
 > [!IMPORTANT]
 > 对同一个 **eigenvalue**，eigenfunction 的任意非零常数倍仍然是 eigenfunction，所以真正重要的是它的“形状”，而不是倍数。
 
-### Classical Model
+#### Classical Model
 $$
 y''+\lambda y=0, y(0)=0, y(L)=0
 $$
@@ -1571,7 +1577,7 @@ $$
 </details>
 
 
-### General Procedure: Determinant Equation
+#### General Procedure: Determinant Equation
 
 一种统一 procedure。
 
@@ -1609,11 +1615,11 @@ $$
 这和 linear algebra 中“ **Homogeneous Linear Equation** 组有非零解当且仅当行列式为 0”完全一致。
 
 
-## Bonus: Additional Examples and Applications
+### Further Applications of Linear Equations
 
 > **把问题转化成 ODE，再利用 ODE 的结构来解决。**
 
-### An ODE in the Guise of an Integral Equation
+#### An ODE in the Guise of an Integral Equation
 
 题目是
 
@@ -1767,7 +1773,7 @@ $$
 </details>
 
 
-### Two Integrals by the Feynman Method
+#### Two Integrals by the Feynman Method
 
 > **在积分号下对参数求导（differentiate under the integral sign）** 。
 
@@ -2019,10 +2025,10 @@ $$
 
 > **把一个看起来不容易直接算的积分，升级成一个带参数的函数，再去解它满足的微分方程。**
 
-### Kepler's First and Second Laws
+#### Kepler's First and Second Laws
 **怎样用 ODE + 极坐标把物理定律推成轨道方程。**
 
-#### 1. Basic Formulas in Polar Coordinates
+##### 1. Basic Formulas in Polar Coordinates
 
 在平面极坐标中，记
 
@@ -2063,7 +2069,7 @@ $$
 $$
 
 
-#### 2. Newton's Law of Gravitation and Equations of Motion
+##### 2. Newton's Law of Gravitation and Equations of Motion
 
 中心天体质量为 $M$，行星质量为 $m$。万有引力大小为
 
@@ -2095,7 +2101,7 @@ $$
 \boxed{2\dot r\dot\theta+r\ddot\theta=0.}
 $$
 
-#### 3. Kepler Second Law
+##### 3. Kepler Second Law
 
 第二个方程可以整理成
 
@@ -2135,7 +2141,7 @@ $$
 
 从 ODE 的角度看，它来自切向方程的一个 first integral。
 
-#### 4. Kepler First Law
+##### 4. Kepler First Law
 
 接下来处理径向方程。令
 

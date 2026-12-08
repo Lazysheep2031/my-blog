@@ -7,11 +7,13 @@ category: 笔记
 draft: false
 ---
 
-## Basic Steps in Query Processing
+## Query Processing and Cost
+
+### Basic Steps in Query Processing
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260519111742.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Parsing and Translation
+#### Parsing and Translation
 
 第一步是把用户写的 SQL 查询翻译成数据库内部表示。
 
@@ -43,7 +45,7 @@ $$
 :::
 
 
-### Optimization
+#### Optimization
 
 同一个 SQL 查询可以对应多个等价的 **Relational Algebra** 表达式，也可以对应多个不同的物理 **Evaluation Plan（执行计划）**。
 
@@ -64,13 +66,13 @@ $$
 > 越早过滤，后续 join 的输入越小。
 :::
 
-### Evaluation
+#### Evaluation
 
 最后一步是执行。
 
 查询执行引擎接收 optimizer 产生的 query-evaluation plan，按计划运行各个操作，访问存储系统并返回结果。
 
-### **Evaluation Plan**
+#### **Evaluation Plan**
 
 **evaluation plan** 指明了：
 
@@ -93,7 +95,7 @@ $$
 - projection 后还需要 sort 去重。
 :::
 
-### EXPLAIN
+#### EXPLAIN
 
 大多数数据库支持查看优化器选出的 **Evaluation Plan**。
 
@@ -129,9 +131,9 @@ startup_cost..total_cost
 - `total_cost`：产生全部结果的总代价。
 
 
-## Measures of Query Cost
+### Measures of Query Cost
 
-### **Cost Model（代价模型）**
+#### **Cost Model（代价模型）**
 
 查询总代价通常可以从多个角度衡量：
 
@@ -172,7 +174,7 @@ $$
 真实数据库系统会把 CPU、内存、并发、网络等因素也纳入优化器 **Cost Model**。这里只是为了推导算法代价，先抓最主要的 I/O 因素。
 :::
 
-### buffer 对代价估计的影响
+#### buffer 对代价估计的影响
 
 很多算法都能利用额外 buffer 降低 I/O。
 
@@ -191,7 +193,9 @@ $$
 如果实际运行时数据已经在 buffer 中，真实代价可能显著低于估计代价。
 
 
-## Selection Operation
+## Physical Operators
+
+### Selection Operation
 
 selection 的目标是从 relation 中找出满足条件的 tuple。
 
@@ -233,9 +237,9 @@ selection 的核心问题是：
 很多代价公式的差别，都来自这三点。
 :::
 
-### File Scan
+#### File Scan
 
-#### A1 Linear Search
+##### A1 Linear Search
 
 最直接的方法是线性扫描整个文件。
 
@@ -299,7 +303,7 @@ linear search 的优点是适用性最强：
 所以除非有索引，否则直接对数据文件做 binary search 通常不是好方案。
 :::
 
-### Index Scan
+#### Index Scan
 
 index scan 使用索引来定位 tuple。
 
@@ -333,7 +337,7 @@ A: 10, 30, 5, 60, 30, 0, 50, 30
 - secondary index 中，满足条件的记录可能散落在很多 data blocks 中。
 :::
 
-#### A2 Clustering B+-tree Index, Equality on Key
+##### A2 Clustering B+-tree Index, Equality on Key
 
 条件形式：
 
@@ -392,7 +396,7 @@ $$
 真实系统中 root 和上层 internal nodes 往往在 buffer 中，所以实际代价可能更小。
 :::
 
-#### A3 Clustering B+-tree Index, Equality on Nonkey
+##### A3 Clustering B+-tree Index, Equality on Nonkey
 
 条件仍然是 equality，但属性不是 key。
 
@@ -455,7 +459,7 @@ b(t_S+t_T)
 $$
 :::
 
-#### A4 Secondary B+-tree Index, Equality on Key
+##### A4 Secondary B+-tree Index, Equality on Key
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260519112817.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
@@ -494,7 +498,7 @@ where email = 'a@zju.edu.cn';
 不会因为是 secondary index 就找不到。
 :::
 
-#### A4' Secondary B+-tree Index, Equality on Nonkey
+##### A4' Secondary B+-tree Index, Equality on Nonkey
 
 这是很容易变贵的一种情况。
 
@@ -557,7 +561,7 @@ secondary index on nonkey 在匹配结果很多时可能非常差。
 如果匹配了表中 30% 的记录，使用 secondary index 可能产生大量随机 I/O。此时一次 linear file scan 反而可能更便宜。
 :::
 
-### Selections Involving Comparisons
+#### Selections Involving Comparisons
 
 比较条件包括：
 
@@ -569,7 +573,7 @@ $$
 
 > 满足条件的记录能不能连续读？
 
-#### A5 Clustering B+-tree Index, Comparison
+##### A5 Clustering B+-tree Index, Comparison
 
 如果 relation 按 $A$ 排序，并且有 **clustering index**：
 
@@ -636,7 +640,7 @@ where A <= 30
 使用 index 只能帮你找到边界，但仍然要读前面那一大段，反而多了索引访问成本。
 :::
 
-#### A6 Secondary B+-tree Index, Comparison
+##### A6 Secondary B+-tree Index, Comparison
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260519113218.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
@@ -665,11 +669,11 @@ where A <= 30
 所以如果范围很大，A6 可能比 linear scan 更差。
 :::
 
-### Implementation of Complex Selections
+#### Implementation of Complex Selections
 
 复杂 selection 条件通常由 conjunction、disjunction、negation 构成。
 
-#### A7 Conjunctive Selection Using One Index
+##### A7 Conjunctive Selection Using One Index
 
 条件形式：
 
@@ -711,7 +715,7 @@ where dept_name = 'Music' and salary > 90000;
 如果 `Music` 系有 1000 人，而 `salary > 90000` 只有 10 人，但 salary 没有 index，系统仍只能先用 `dept_name` index 再过滤。
 :::
 
-#### A8 Conjunctive Selection Using **Composite Index（复合索引）**
+##### A8 Conjunctive Selection Using **Composite Index（复合索引）**
 
 如果存在 **composite index**，例如：
 
@@ -763,7 +767,7 @@ where dept_name < 'Finance' and salary = 80000
 原因是 B+ 树按 lexicographic order 排序。一旦第一个属性是范围条件，第二个属性通常难以继续精确定位。
 :::
 
-#### A9 Conjunctive Selection by Intersection of Identifiers
+##### A9 Conjunctive Selection by Intersection of Identifiers
 
 如果每个条件都有相应索引，并且索引返回 record pointer 或 record id：
 
@@ -795,7 +799,7 @@ intersection        -> {r3, r20}
 最后只需要访问 `r3` 和 `r20` 对应的数据记录。
 :::
 
-#### A10 Disjunctive Selection by Union of Identifiers
+##### A10 Disjunctive Selection by Union of Identifiers
 
 条件形式：
 
@@ -839,7 +843,7 @@ A or B
 
 只要 `B` 没有索引，就无法只靠索引找全所有满足 `B` 的 tuple，最终仍要扫表。
 
-#### Negation
+##### Negation
 
 条件形式：
 
@@ -863,7 +867,7 @@ where dept_name <> 'Music'
 
 如果满足 $\lnot \theta$ 的记录极少，且 $\theta$ 上有可用索引，也可以考虑利用索引间接处理。但一般情况下，否定条件对索引不友好。
 
-### Bitmap Index Scan
+#### Bitmap Index Scan
 
 PostgreSQL 的 bitmap index scan 用来弥合两种极端：
 
@@ -913,7 +917,7 @@ bitmap:  0 1 0 1 0 0 1 0
 :::
 
 
-## Sorting
+### Sorting
 
 排序在数据库系统中很重要，原因有两个：
 
@@ -944,7 +948,7 @@ order by salary;
 所以“有索引能得到顺序”不等于“一定便宜”。
 :::
 
-### External Sort-Merge
+#### External Sort-Merge
 
 **External Sorting** 最常用的是 external sort-merge。
 
@@ -966,7 +970,7 @@ Phase 2: merge runs
 
 > 内存一次只能装一小段，就先把每一小段内部排好序；然后像 **Merge Sort（归并排序）** 一样，把很多有序小段合成一个全局有序文件。
 
-#### Create Sorted Runs
+##### Create Sorted Runs
 
 先创建初始有序归并段。
 
@@ -1015,7 +1019,7 @@ R9: 第 901-1000 blocks 排好序
 注意：每个 run 内部有序，但不同 runs 之间还没有整体有序。
 :::
 
-#### Merge Runs
+##### Merge Runs
 
 如果：
 
@@ -1115,7 +1119,7 @@ $$
 ```
 :::
 
-### Cost of External Sort-Merge
+#### Cost of External Sort-Merge
 
 设 merge pass 数为：
 
@@ -1125,7 +1129,7 @@ $$
 
 更精确地说，括号内可写成初始 run 数 $\lceil b_r/M \rceil$。
 
-#### block transfer cost
+##### block transfer cost
 
 创建初始 runs：
 
@@ -1190,7 +1194,7 @@ merge 时读初始 runs 1000
 ```
 :::
 
-#### seek cost
+##### seek cost
 
 simple version 中，每次只按一个 block 读写。
 
@@ -1256,7 +1260,7 @@ $$
 这个数字看起来大，是因为 simple version 假设 merge 时每次只读写 1 个 block，导致频繁 seek。
 :::
 
-### advanced version
+#### advanced version
 
 simple version 的问题是：
 
@@ -1347,7 +1351,7 @@ $b_b$ 增大时，每次 seek 后能连续读写更多 blocks；但一轮能合�
 :::
 
 
-## Join Operation
+### Join Operation
 
 join 是查询处理中最重要也最昂贵的操作之一。
 
@@ -1380,7 +1384,7 @@ join 是查询处理中最重要也最昂贵的操作之一。
 
 > join 的代价主要来自“为了找匹配 tuple，需要反复读另一张表，还是能用排序 / hash / index 快速定位”。
 
-### Nested-Loop Join
+#### Nested-Loop Join
 
 计算 theta join：
 
@@ -1522,7 +1526,7 @@ $$
 因为只需把 `student` 读入内存一次，再扫描 `takes` 一次。
 :::
 
-### Block Nested-Loop Join
+#### Block Nested-Loop Join
 
 nested-loop join 按 tuple 配对，block nested-loop join 按 block 配对。
 
@@ -1596,7 +1600,7 @@ $$
 原因是一个 `student` block 里有很多 student tuples。block nested-loop 把这个 block 中的所有 tuples 一起和 `takes` 当前 block 比较，避免对每条 student tuple 都重新扫描 `takes`。
 :::
 
-#### 使用更多 buffer 的改进
+##### 使用更多 buffer 的改进
 
 如果内存有 $M$ 个 blocks，可以把 outer relation 按 $M-2$ 个 blocks 为单位读入。
 
@@ -1692,7 +1696,7 @@ $$
 这样上一轮刚读到 buffer 里的尾部 blocks，下一轮可能还能继续使用，减少重新读盘。
 :::
 
-### Indexed Nested-Loop Join
+#### Indexed Nested-Loop Join
 
 如果满足：
 
@@ -1813,7 +1817,7 @@ Indexed nested-loop join 不一定总是快。
 例如 `dept_name` 上的 secondary index，每个 department 有大量员工，查一次可能返回很多随机 data blocks。此时 indexed nested-loop 可能输给 block nested-loop 或 hash join。
 :::
 
-### Merge Join
+#### Merge Join
 
 merge join 也叫 sort-merge join。
 
@@ -1925,7 +1929,7 @@ $$
 - $\lceil b_r/b_b\rceil$：读 $r$ 时，每次 seek 后连续读 $b_b$ blocks；
 - $\lceil b_s/b_b\rceil$：读 $s$ 同理。
 
-#### buffer 分配优化
+##### buffer 分配优化
 
 设总 buffer memory 为 $M$ pages，分给 relation $r$ 的 buffer 数为 $x_r$，分给 relation $s$ 的 buffer 数为 $x_s$。
 
@@ -1991,7 +1995,7 @@ $$
 原因是 buffer 的边际收益递减。给大表更多 buffer 是合理的，但不需要按表大小线性分配。
 :::
 
-### Hybrid Merge Join
+#### Hybrid Merge Join
 
 如果：
 
@@ -2037,7 +2041,7 @@ hybrid merge join 的做法是：
 这样把很多随机访问转换成较顺序的访问。
 :::
 
-### Hash Join
+#### Hash Join
 
 hash join 适用于：
 
@@ -2099,7 +2103,7 @@ student partition 0 只需要和 takes partition 0 比较
 这避免了全表两两比较。
 :::
 
-#### build input 和 probe input
+##### build input 和 probe input
 
 通常选择较小的 relation 作为 build input。
 
@@ -2137,7 +2141,7 @@ $$
 这样理想情况下每个 build partition 大约 20 blocks，可以放进内存。
 :::
 
-#### hash join 算法
+##### hash join 算法
 
 ```text
 1. Partition build input s using hash function h.
@@ -2183,7 +2187,7 @@ scan takes_2, for each tuple probe hash table
 由于相同 ID 一定在同编号 partition 中，`takes_0` 不需要和 `student_1` 或 `student_2` 比较。
 :::
 
-#### Recursive Partitioning
+##### Recursive Partitioning
 
 如果 partition 数大于可用 buffer 数，就不能一次分成足够多 partitions。
 
@@ -2247,7 +2251,7 @@ M > \sqrt{b_s}
 $$
 :::
 
-#### Partition Skew and Overflow
+##### Partition Skew and Overflow
 
 partitioning skew 指某些 partitions 明显比其他 partitions 大。
 
@@ -2283,7 +2287,7 @@ fallback：
 
 > 对 overflowed partitions 使用 block nested-loop join。
 
-#### Cost of Hash Join
+##### Cost of Hash Join
 
 如果不需要 recursive partitioning，hash join 的 block transfers 为：
 
@@ -2389,7 +2393,7 @@ $$
 $$
 :::
 
-### Hybrid Hash Join
+#### Hybrid Hash Join
 
 hybrid hash join 适合：
 
@@ -2438,9 +2442,9 @@ hybrid hash join 的直观理解：
 hybrid hash join 发现：既然内存够放一个 build partition，就不要把它写出去了。probe relation 中对应 partition 到来时，直接和内存中的 build partition join。
 :::
 
-### Complex Joins
+#### Complex Joins
 
-#### conjunctive join condition
+##### conjunctive join condition
 
 条件形式：
 
@@ -2483,7 +2487,7 @@ r.B > s.B
 这样可以利用 equi-join 算法处理其中一部分条件。
 :::
 
-#### disjunctive join condition
+##### disjunctive join condition
 
 条件形式：
 
@@ -2523,7 +2527,7 @@ r.C = s.C 的 join
 要注意去重，因为同一对 tuple 可能同时满足两个条件。
 :::
 
-### **Semijoin（半连接）**
+#### **Semijoin（半连接）**
 
 **semijoin** 记作：
 
@@ -2587,7 +2591,7 @@ Cindy 无匹配            -> 不输出
 - **semijoin** 常用于减少数据传输或减少后续操作输入规模。
 :::
 
-### Joins over Spatial Data
+#### Joins over Spatial Data
 
 空间数据 join 的条件通常不是等值比较，而是：
 
@@ -2633,13 +2637,13 @@ for each hotel:
 :::
 
 
-## Other Operations
+### Other Operations
 
-### Duplicate Elimination
+#### Duplicate Elimination
 
 duplicate elimination 可以通过 sorting 或 hashing 实现。
 
-#### sorting 方法
+##### sorting 方法
 
 排序后，重复 tuple 会相邻出现。
 
@@ -2651,7 +2655,7 @@ duplicate elimination 可以通过 sorting 或 hashing 实现。
 - 在 intermediate merge 阶段继续删除重复项；
 - 最终 run 中没有重复项。
 
-#### hashing 方法
+##### hashing 方法
 
 重复 tuple 会落入同一个 bucket。
 
@@ -2668,7 +2672,7 @@ SQL 默认保留重复项。
 原因是 duplicate elimination 代价较高，所以 SQL 只有在显式使用 `DISTINCT` 时才要求去重。
 :::
 
-### Projection
+#### Projection
 
 projection 的基本过程是：
 
@@ -2686,7 +2690,7 @@ from instructor;
 
 如果 `ID` 是 key，则不需要额外去重。
 
-### Aggregation
+#### Aggregation
 
 aggregation 与 duplicate elimination 类似，都需要把同组 tuple 放到一起。
 
@@ -2737,7 +2741,7 @@ avg = \frac{sum}{count}
 $$
 :::
 
-### Set Operations
+#### Set Operations
 
 集合操作包括：
 
@@ -2750,7 +2754,7 @@ $$
 1. 先排序，再类似 merge join 同步扫描；
 2. 使用 hash join 的变体。
 
-#### hashing 实现
+##### hashing 实现
 
 第一步：用同一个 hash function 分区：
 
@@ -2761,7 +2765,7 @@ s -> s0, s1, ..., sn
 
 然后逐 partition 处理。
 
-##### union
+###### union
 
 对每个 partition $i$：
 
@@ -2769,7 +2773,7 @@ s -> s0, s1, ..., sn
 2. 扫描 $s_i$，如果 tuple 不在 hash index 中，就加入；
 3. 扫描结束后输出 hash index 中所有 tuples。
 
-##### intersection
+###### intersection
 
 对每个 partition $i$：
 
@@ -2777,7 +2781,7 @@ s -> s0, s1, ..., sn
 2. 扫描 $s_i$；
 3. 如果 $s_i$ 中 tuple 出现在 hash index 中，则输出。
 
-##### difference
+###### difference
 
 计算 $r-s$。
 
@@ -2788,11 +2792,11 @@ s -> s0, s1, ..., sn
 3. 如果 $s_i$ 中 tuple 出现在 hash index 中，则从 index 删除；
 4. 最后输出 hash index 中剩余 tuples。
 
-### **Outer Join（外连接）**
+#### **Outer Join（外连接）**
 
 **outer join** 可以通过两种方式实现。
 
-#### join 后补 null
+##### join 后补 null
 
 以 left **outer join** 为例：
 
@@ -2814,7 +2818,7 @@ $$
 
 再把这些 tuple 用 $s$ 的属性补上 null，加入结果。
 
-#### 修改 join 算法
+##### 修改 join 算法
 
 也可以直接修改 join 算法。
 
@@ -2830,7 +2834,7 @@ $$
 
 right **outer join** 和 full **outer join** 可以类似处理。
 
-### Keyword Queries
+#### Keyword Queries
 
 关键词查询常用 **inverted index** 。
 
@@ -2870,7 +2874,9 @@ K1, K2, ..., Kn
 用于排序和 top-k retrieval。
 
 
-## Evaluation of Expressions
+## Plan Execution and Memory
+
+### Evaluation of Expressions
 
 前面讨论的是单个 **Relational Algebra** 操作。
 
@@ -2881,7 +2887,7 @@ K1, K2, ..., Kn
 1. **Materialization**
 2. **Pipelining**
 
-### Materialization
+#### Materialization
 
 materialized evaluation 的做法是：
 
@@ -2937,7 +2943,7 @@ sum of costs of individual operations
 
 前面单个操作的 cost formula 通常忽略中间结果写盘，所以做整体计划估计时必须额外加上。
 
-#### Double Buffering
+##### Double Buffering
 
 materialization 中可以使用 double buffering。
 
@@ -2949,7 +2955,7 @@ materialization 中可以使用 double buffering。
 
 这样可以把磁盘写和计算部分重叠，减少总执行时间。
 
-### Pipelining
+#### Pipelining
 
 pipelined evaluation 的做法是：
 
@@ -2975,7 +2981,7 @@ pipelined evaluation 的做法是：
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260519131546.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Demand-Driven Pipelining
+#### Demand-Driven Pipelining
 
 demand-driven 也叫 lazy evaluation 或 pull model。
 
@@ -2996,7 +3002,7 @@ demand-driven 也叫 lazy evaluation 或 pull model。
 - 控制流从 root 往 leaf 传递请求；
 - 数据流从 leaf 往 root 返回 tuple。
 
-### Producer-Driven Pipelining
+#### Producer-Driven Pipelining
 
 producer-driven 也叫 eager evaluation 或 push model。
 
@@ -3017,7 +3023,7 @@ producer-driven 也叫 eager evaluation 或 push model。
 - input 已准备好；
 - 可以继续处理的 operators。
 
-### Iterator Model
+#### Iterator Model
 
 demand-driven pipelining 常用 iterator model 实现。
 
@@ -3029,7 +3035,7 @@ next()
 close()
 ```
 
-#### open
+##### open
 
 初始化 operator。
 
@@ -3038,7 +3044,7 @@ close()
 - file scan：把文件指针置到文件开始位置；
 - merge join：先排序输入，并把两个输入指针置到开头。
 
-#### next
+##### next
 
 返回下一条输出 tuple，并更新内部 state。
 
@@ -3047,7 +3053,7 @@ close()
 - file scan：输出当前 tuple，然后指针前移；
 - merge join：从上次保存的状态继续 merge，直到找到下一条输出 tuple。
 
-#### close
+##### close
 
 释放资源。
 
@@ -3057,7 +3063,7 @@ iterator model 的关键是 state。
 每次 `next()` 返回后，operator 必须知道下一次从哪里继续。
 :::
 
-### Blocking Operators
+#### Blocking Operators
 
 有些算法不能一边读输入一边输出完整结果。
 
@@ -3074,7 +3080,7 @@ iterator model 的关键是 state。
 - hybrid hash join：partition 0 留在内存中，probe relation 的 partition 0 读入时可以立即产生结果；
 - double-pipelined hash join：同时缓存两个 relation 的 partition 0，新 tuple 到来时与另一侧已有 tuple 匹配并输出。
 
-#### Continuous Stream Data
+##### Continuous Stream Data
 
 pipeline 也适用于 continuous-stream data。
 
@@ -3087,7 +3093,7 @@ pipeline 也适用于 continuous-stream data。
 因此 stream processing 更依赖 pipeline。
 
 
-## Query Processing in Memory
+### Query Processing in Memory
 
 前面的分析主要围绕磁盘 I/O。
 
@@ -3098,13 +3104,13 @@ pipeline 也适用于 continuous-stream data。
 - tuple interpretation overhead；
 - memory bandwidth。
 
-### Cache-Conscious Algorithms
+#### Cache-Conscious Algorithms
 
 目标：
 
 > 减少 cache misses，充分利用每次读入 cache line 的数据。
 
-#### sorting
+##### sorting
 
 排序时，可以让初始 runs 大小接近 L3 cache。
 
@@ -3112,7 +3118,7 @@ pipeline 也适用于 continuous-stream data。
 
 之后仍然按 merge-sort 思路合并。
 
-#### hash join
+##### hash join
 
 hash join 可以两层分区：
 
@@ -3121,7 +3127,7 @@ hash join 可以两层分区：
 
 这样 probe 阶段访问 hash table 时 cache miss 更少。
 
-#### tuple layout
+##### tuple layout
 
 属性布局也会影响 cache。
 
@@ -3131,13 +3137,13 @@ hash join 可以两层分区：
 
 这能提高 cache line 利用率。
 
-#### multithreading
+##### multithreading
 
 使用多线程可以隐藏部分 cache miss stall。
 
 当一个线程因 cache miss 停顿时，其他线程仍然可以继续执行。
 
-### Query Compilation
+#### Query Compilation
 
 传统数据库执行引擎通常解释执行 query plan。
 
@@ -3163,7 +3169,7 @@ query compilation 的思想是：
 - OLAP 查询；
 - 重复执行或处理大量 tuple 的查询。
 
-### **Column-Oriented Storage（列式存储）**
+#### **Column-Oriented Storage（列式存储）**
 
 **column-oriented storage** 对查询处理也很重要。
 

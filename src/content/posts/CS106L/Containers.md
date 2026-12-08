@@ -12,7 +12,7 @@ draft: true
 ## 目录
 
 - [**Sequence Containers**](#sequence-containers)
-  - [std::vector](#stdvector)
+  - [std:: vector](#std-vector)
   - [std::deque](#stddeque)
 - [**Container Adapters**](#container-adapters)
   - [std::stack](#stdstack)
@@ -27,7 +27,7 @@ draft: true
   - [Brief Recap](#brief-recap)
   - [Multimaps](#multimaps)
   - [选择原则](#选择原则)
-  - [Examples——词频统计](#examples词频统计)
+  - [Example: 词频统计](#example-词频统计)
 
 ## **Sequence Containers**
 
@@ -152,7 +152,7 @@ for (auto it = v.begin(); it != v.end(); ++it) {
 
 ---
 
-#### 完整示例
+#### Example: Traversing and Printing a Vector of Names
 
 ```cpp
 #include <vector>
@@ -617,7 +617,7 @@ Adapter 的作用：
 
 ---
 
-### Examples——词频统计
+### Example: 词频统计
 
 #### 整体功能
 

@@ -7,9 +7,11 @@ category: 笔记
 draft: false
 ---
 
-## File Concept
+## Files and Access Methods
 
-### File and File Structure
+### File Concept
+
+#### File and File Structure
 
 **文件（File）** 是存储在外存中的、有名字的一组相关信息。操作系统通过文件，把不同存储设备上的数据组织成统一的逻辑对象。
 
@@ -25,7 +27,7 @@ draft: false
 
 在字节序列中加入分隔符、长度字段或标签，就可以表示记录和复杂结构。系统直接支持的结构越多，应用使用越方便，系统自身也越复杂；采用统一字节接口时，格式解析主要由应用完成。装载可执行程序时，系统仍需要识别相应的可执行格式。
 
-#### Example
+##### Example: Comparing CSV, Fixed-Length Records, and XML
 
 **CSV、定长数据库记录与 XML 分别怎样组织数据？**
 
@@ -70,7 +72,7 @@ Smythe | John | 9 Fuentes Dr | 555-7136
 
 </details>
 
-### File Attributes
+#### File Attributes
 
 文件除了内容，还需要保存用于管理的 **Metadata（元数据）**：
 
@@ -86,7 +88,7 @@ Smythe | John | 9 Fuentes Dr | 555-7136
 
 文件名在不同目录中可以重复，标识符则用来区分文件对象。同一个文件也可以有多个名字。
 
-#### Example
+##### Example: Allocating a 1949-Byte File in 512-Byte Blocks
 
 **文件大小与实际占用空间为什么不同？**
 
@@ -105,7 +107,7 @@ $$
 
 </details>
 
-### File Operations
+#### File Operations
 
 可以把文件看成一种 **Abstract Data Type（抽象数据类型，ADT）**：内容和属性是状态，创建、读写、定位等操作提供接口。
 
@@ -127,7 +129,7 @@ $$
 
 **打开文件后，后续读写可以直接使用句柄，无需每次重新按完整路径查找。** 打开文件也无需把全部内容装入内存。
 
-### Open-File Tables
+#### Open-File Tables
 
 打开文件后，系统需要保存两类信息：
 
@@ -147,7 +149,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261117204017.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### Example
+##### Example: Independent Read Positions for Two Opens of a.txt
 
 **两个进程都打开 `a.txt`，读到的位置一定相同吗？**
 
@@ -164,7 +166,7 @@ $$
 
 </details>
 
-### File Locking
+#### File Locking
 
 多个进程访问同一个文件时，可以通过 **File Lock（文件锁）** 协调读写。锁可以覆盖整个文件，也可以只覆盖某个字节区间。
 
@@ -180,7 +182,7 @@ $$
 
 共享/排他描述“哪些锁能共存”，强制/建议描述“由谁保证遵守”。
 
-#### Example
+##### Example: Locking Two Regions of a File in Java
 
 **Java：修改 `file.txt` 的前半部分，再读取后半部分。**
 
@@ -235,7 +237,7 @@ public class LockingExample {
 
 </details>
 
-### File Types and Extensions
+#### File Types and Extensions
 
 扩展名便于识别文件类型、选择关联程序。**修改扩展名只改变名称，文件内部格式保持原样。**
 
@@ -260,7 +262,7 @@ public class LockingExample {
 
 同一扩展名可能对应不同格式，应用还需要检查内容能否正确解析。
 
-### Executable Formats and Magic Bytes
+#### Executable Formats and Magic Bytes
 
 可执行文件需要保存代码、数据及装载信息。以 **PE（Portable Executable）** 格式为例，整体分为文件头和若干节：
 
@@ -272,7 +274,7 @@ public class LockingExample {
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261117204143.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### Example
+##### Example: Identifying a Windows Executable by Its Magic Bytes
 
 **用十六进制编辑器查看 `C:\Windows\System32\calc.exe`。**
 
@@ -315,9 +317,9 @@ public class LockingExample {
 
 这里列出的是对应格式的签名示例；具体版本和字节序也会影响签名形式。
 
-## Access Methods
+### Access Methods
 
-### **Sequential Access（顺序访问）**
+#### **Sequential Access（顺序访问）**
 
 **Sequential Access** 按当前位置依次处理文件内容，适合扫描文本、编译源文件、顺序处理日志等任务。
 
@@ -331,7 +333,7 @@ public class LockingExample {
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261117204332.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### **Direct Access（直接访问）**
+#### **Direct Access（直接访问）**
 
 **Direct Access** 把文件看成一组固定长度的记录或逻辑块，可以按相对编号访问任意一项。
 
@@ -347,7 +349,7 @@ $$
 
 例如，若航班 713 的信息存放在文件的第 713 块，就可以直接定位并查询余票，无需逐条扫描前面的航班。
 
-#### Example
+##### Example: Implementing Sequential Access with Direct Access
 
 **怎样用Direct Access实现Sequential Access？**
 
@@ -366,7 +368,7 @@ $$
 
 </details>
 
-### Access Pattern and Performance
+#### Access Pattern and Performance
 
 顺序和随机描述实际访问次序：按 `1、2、3、4、5、6、7、8` 读取具有局部性，按 `1、3、7、2、8、6、4、5` 读取则频繁改变位置。
 
@@ -376,7 +378,7 @@ $$
 
 **接口支持Direct Access，程序仍可以按顺序使用它。**
 
-#### Example
+##### Example: Comparing Sequential and Random Access across Devices
 
 **比较硬盘、SSD 和内存的顺序/随机访问。**
 
@@ -399,13 +401,13 @@ $$
 
 </details>
 
-### **Indexed Access（索引访问）**
+#### **Indexed Access（索引访问）**
 
 **Indexed Access** 建立“查找键 → 记录位置”的映射。访问时先查索引，再按得到的记录号或块号 **Direct Access** 数据。
 
 索引通常比原始数据小，可以放入内存；索引过大时，还可以对索引再建立索引，形成多级结构。
 
-#### Example
+##### Example: Locating the Record for Smith with a Surname Index
 
 **按姓查找 Smith 的记录。**
 
@@ -424,7 +426,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261117204403.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### Example
+##### Example: Sizing a Product Index and Its Data File
 
 **商品编号索引为什么比完整商品文件小？**
 
@@ -445,9 +447,11 @@ $$
 
 </details>
 
-## Directory Structure
+## Directories and Mounting
 
-### Directories and File-System Organization
+### Directory Structure
+
+#### Directories and File-System Organization
 
 **目录（Directory）** 保存文件和子目录的目录项，用来根据名字找到对应对象。目录本身也要存储在设备上；备份文件系统时，需要同时保存文件内容及其目录组织。
 
@@ -461,7 +465,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261117204416.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Directory Operations
+#### Directory Operations
 
 目录需要支持：
 
@@ -474,19 +478,19 @@ $$
 
 目录组织要同时考虑 **查找效率、命名方便和逻辑分组**。不同用户希望使用相同文件名，同一个文件也可能需要多个名字；Java 程序、游戏等不同用途的文件则适合分别归组。
 
-### **Single-Level Directory（单层目录）**
+#### **Single-Level Directory（单层目录）**
 
 **Single-Level Directory** 让所有用户的文件都放在同一个目录中。
 
 结构简单，但所有文件名必须互不相同，用户之间容易命名冲突，也无法建立子目录来分组。
 
-#### Example
+##### Example: Filename Conflicts in a Single-Level Directory
 
 文件 `cat`、`bo`、`a`、`test`、`data`、`mail`、`cont`、`hex`、`records` 都处于同一层。某位用户已经创建 `test` 后，另一位用户就不能在同一目录中再创建同名文件。
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261117204428.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### **Two-Level Directory（两级目录）**
+#### **Two-Level Directory（两级目录）**
 
 **Two-Level Directory** 为每个用户建立独立目录：
 
@@ -495,7 +499,7 @@ $$
 
 不同用户可以使用相同文件名，查找范围也缩小到相应用户目录。每个用户内部仍然只有一层，无法继续按项目分组；跨用户访问需要使用包含用户目录的路径。
 
-#### Example
+##### Example: Reusing Filenames in Separate User Directories
 
 `user1` 中有 `cat、bo、a、test`，`user2` 中有 `a、data`，`user3` 中有 `a、test`，`user4` 中有 `x、data、a`。
 
@@ -503,7 +507,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261117204443.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Tree-Structured Directories
+#### Tree-Structured Directories
 
 **Tree-Structured Directory（树形目录）** 允许目录继续包含子目录，形成从根目录向下展开的层次结构。
 
@@ -513,14 +517,14 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261117204455.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Path Names
+#### Path Names
 
 - **Absolute Path（绝对路径）**：从根目录开始，例如 `/spell/mail/prog/list`。
 - **Relative Path**：从当前目录开始，例如当前目录为 `/spell/mail` 时，`prog/list` 指向同一个文件。
 
 `.` 表示当前目录，`..` 表示父目录。解析路径时，系统按路径分量逐层查找。
 
-#### Example
+##### Example: Finding a File after Changing the Working Directory
 
 **改变当前目录后，怎样访问 `list`？**
 
@@ -547,7 +551,7 @@ cat list
 
 </details>
 
-### Creating and Deleting Directories
+#### Creating and Deleting Directories
 
 使用相对名称创建文件或子目录时，新目录项建立在当前目录下。
 
@@ -558,7 +562,7 @@ rm filename
 
 `mkdir` 创建目录，`rm filename` 删除指定文件名。
 
-#### Example
+##### Example: Creating a Subdirectory under /mail
 
 **当前目录为 `/mail`，执行 `mkdir count` 后发生什么？**
 
@@ -578,7 +582,7 @@ rm filename
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261117204519.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Acyclic-Graph Directories
+#### Acyclic-Graph Directories
 
 **Acyclic-Graph Directory（无环图目录）** 允许多个目录项指向同一个文件或子目录，从而支持共享。
 
@@ -586,7 +590,7 @@ rm filename
 
 共享对象具有多个名字，也称 **别名（Aliasing）**。通过任意名字访问，最终到达同一个对象；其中的修改也会反映在其他名字对应的访问中。
 
-#### Example
+##### Example: Sharing a Subdirectory in an Acyclic Graph
 
 **`dict` 与 `spell` 共享哪些内容？**
 
@@ -605,7 +609,7 @@ rm filename
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261117204540.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Links and File Deletion
+#### Links and File Deletion
 
 **链接（Link）** 为已有文件增加访问入口。解析链接时，系统沿着对应关系找到目标。
 
@@ -625,7 +629,7 @@ ln -s source shortcut
 - **Backpointer（反向指针）**：为对象记录所有引用它的目录项，需要统一删除引用时可以逐一找到。引用列表可能很长，大小也不固定。
 - **Link Count（链接计数）**：只记录指向对象的 **Hard Link** 数量；新建 **Hard Link** 时加一，删除目录项时减一。
 
-#### Example
+##### Example: Deleting One of Two Links to a File
 
 **`/dict/count` 与 `/spell/count` 指向同一个文件，删除前者后会怎样？**
 
@@ -642,7 +646,7 @@ ln -s source shortcut
 
 </details>
 
-### General Graph Directories
+#### General Graph Directories
 
 **General Graph Directory（一般图目录）** 允许链接形成环。例如 `/avi/book` 指向某个目录，该目录中的 `avi` 又指回上层 `avi` 目录。
 
@@ -657,7 +661,7 @@ ln -s source shortcut
 
 后者的空间回收方式属于 **Garbage Collection（垃圾回收）**。
 
-#### Example
+##### Example: Why Reference Counts Can Leave Cyclic Directories
 
 **为什么仅靠引用计数，可能收不回有环的目录？**
 
@@ -674,11 +678,11 @@ ln -s source shortcut
 
 </details>
 
-### Structure of a Directory File
+#### Structure of a Directory File
 
 目录项建立名字与文件标识的对应关系，文件的 inode 再关联属性和数据位置。
 
-#### Example
+##### Example: Mapping Directory Entries to Inode Numbers
 
 根目录的 inode 号为 256，目录内容包含以下映射：
 
@@ -699,9 +703,9 @@ ln -s source shortcut
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261117204708.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-## File-System Mounting
+### File-System Mounting
 
-### Device Names and Partitions
+#### Device Names and Partitions
 
 Linux 用 `/dev` 下的设备文件表示设备，分区也有相应路径。传统设备命名示例包括：
 
@@ -714,13 +718,13 @@ Linux 用 `/dev` 下的设备文件表示设备，分区也有相应路径。传
 
 这些旧式命名用于理解“通过路径表示设备”的方法；设备名称和编号范围随设备类型及系统配置而变化。
 
-### **Master Boot Record（主引导记录，MBR）** Partitioning
+#### **Master Boot Record（主引导记录，MBR）** Partitioning
 
 传统 **MBR** 分区表有四个主分区表项。其中一个可以用作 **扩展分区（Extended Partition）**，在内部继续组织多个 **逻辑分区（Logical Partition）**。
 
 Linux 的这种编号方式中，1–4 留给主分区表项，逻辑分区从 5 开始编号。
 
-#### Example
+##### Example: Reading an MBR Partition Layout
 
 一块 `/dev/hda` 磁盘上的示例分区：
 
@@ -736,7 +740,7 @@ L5: /dev/hda9
 
 `hda5` 表示第一个逻辑分区。GPT 使用另一种分区表结构，不受 **MBR** 四个表项的限制。
 
-### Mount Points
+#### Mount Points
 
 **挂载（Mount）** 把一个文件系统接入当前目录树。接入的位置称为 **Mount Point（挂载点）**，通常是已有目录。
 
@@ -744,7 +748,7 @@ L5: /dev/hda9
 
 不同文件系统可以接在同一棵目录树中，各自保留原有的磁盘格式。访问者通过路径进入对应文件系统。
 
-#### Example
+##### Example: Mounting a File System at /users
 
 **把 `/dev/dsk` 上的文件系统挂载到 `/users`。**
 
@@ -785,9 +789,11 @@ umount /users
 
 系统启动时会挂载根文件系统，也可以根据配置挂载其他文件系统。U 盘可以自动挂载，远程服务器导出的目录同样可以挂入本地目录树。
 
-## File Sharing
+## Sharing and Protection
 
-### Multiple Users
+### File Sharing
+
+#### Multiple Users
 
 多用户系统希望让多个用户共享文件，同时控制每个人可以做什么。
 
@@ -796,7 +802,7 @@ umount /users
 
 文件记录所有者和所属组，系统根据访问者的身份检查权限。用户可以属于多个组；跨机器访问时，还需要统一或映射身份，避免相同 UID 在不同机器上代表不同的人。
 
-### Remote File Systems
+#### Remote File Systems
 
 通过网络访问文件有几种方式：
 
@@ -808,7 +814,7 @@ umount /users
 
 UNIX 环境中的常见例子是 **NFS（Network File System）**；Windows 文件共享通常与 SMB 协议族相关，CIFS 是其中的历史协议名称。
 
-#### Example
+##### Example: Mounting Remote Directories from Two NFS Clients
 
 **NFS 服务器把 `/remote` 提供给两台客户端。**
 
@@ -833,7 +839,7 @@ mount server:/remote /remote
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261117204906.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Naming and Identity Services
+#### Naming and Identity Services
 
 远程访问需要解决“服务器在哪里”和“访问者是谁”等问题。
 
@@ -842,7 +848,7 @@ mount server:/remote /remote
 
 客户端能够找到服务器后，还需要完成身份识别与授权，服务器才能决定是否允许这次访问。
 
-### Failure Modes
+#### Failure Modes
 
 远程文件系统除了本地磁盘故障，还会遇到网络断开、网络分区、服务器停止运行、请求或响应丢失等问题。
 
@@ -854,7 +860,7 @@ mount server:/remote /remote
 
 **Distributed System（分布式系统）** 中的依赖可以很远：一台用户没有直接接触过的远程机器发生故障，也可能使本机正在进行的任务无法完成。
 
-### **Consistency Semantics（一致性语义）**
+#### **Consistency Semantics（一致性语义）**
 
 **Consistency Semantics** 规定一个用户的修改何时对其他用户可见。
 
@@ -866,7 +872,7 @@ mount server:/remote /remote
 
 另一种简化共享的方式是让发布后的共享文件不可修改，需要更新时生成新版本。
 
-#### Example
+##### Example: When a Second Process Sees a File Update
 
 **A、B 都已打开同一个文件，A 把其中的值从 10 改成 20。B 什么时候看到 20？**
 
@@ -880,7 +886,7 @@ mount server:/remote /remote
 
 </details>
 
-### GFS and HDFS
+#### GFS and HDFS
 
 当大文件的数据量超过单台机器的容量或吞吐能力时，可以把文件拆成块，分散存到多个节点。
 
@@ -900,7 +906,7 @@ Secondary NameNode 定期合并 **Metadata** 镜像和编辑日志，生成 **Ch
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261117204930.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Replication
+#### Replication
 
 **副本（Replica）** 是同一份数据的复制。把副本放在不同节点或机架上，可以在部分设备失效时继续访问数据，并根据距离、可用性选择读取位置。
 
@@ -908,7 +914,7 @@ Secondary NameNode 定期合并 **Metadata** 镜像和编辑日志，生成 **Ch
 
 HDFS 写入可以采用流水线：客户端把数据发送到第一个 DataNode，该节点保存并转发给第二个，第二个再转发给第三个。读取时可以选择较近的可用副本。
 
-#### Example
+##### Example: Choosing Replication Factors for HDFS Files
 
 **同一个 HDFS 中，不同文件可以采用不同副本数。**
 
@@ -931,7 +937,7 @@ NameNode 保存如下信息：
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261117204946.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Replica Consistency and Consensus
+#### Replica Consistency and Consensus
 
 副本提高可用性，也带来问题：**多个节点上的同一数据发生更新时，怎样确定一致的结果？**
 
@@ -939,7 +945,7 @@ NameNode 保存如下信息：
 
 **共识（Consensus）** 用来让参与节点对同一个决定达成一致。复制系统可以据此协调 **Metadata** 更新、确定主节点或形成一致的操作日志。
 
-#### Example
+##### Example: Coordinating Replicas under Byzantine Faults
 
 **拜占庭将军为什么需要协调行动？**
 
@@ -958,9 +964,9 @@ NameNode 保存如下信息：
 
 ZooKeeper 使用 **Zab** 协议维护有序的状态更新；HBase 等系统可借助 ZooKeeper 完成分布式协调。
 
-## Protection
+### Protection
 
-### Types of Access
+#### Types of Access
 
 **文件保护（File Protection）** 要决定两件事：谁可以访问，以及可以进行哪些操作。
 
@@ -975,7 +981,7 @@ ZooKeeper 使用 **Zab** 协议维护有序的状态更新；HBase 等系统可�
 
 不同权限可以分别授予。例如日志写入者可以只获得追加权限，从而保留已有记录。
 
-### Access-Control Lists
+#### Access-Control Lists
 
 **Access-Control List（访问控制列表，ACL）** 为文件记录用户或用户组及其允许的操作。
 
@@ -983,7 +989,7 @@ ZooKeeper 使用 **Zab** 协议维护有序的状态更新；HBase 等系统可�
 
 **ACL** 灵活，但用户多时列表和管理工作也会增加。常见的简化方法是把用户归为所有者、组成员、其他用户三类，再为每类保存基本权限；需要更细的授权时再用 **ACL** 扩展。
 
-### UNIX Permissions
+#### UNIX Permissions
 
 UNIX 的基本权限分为三组：
 
@@ -1001,7 +1007,7 @@ $$
 
 基本三组权限按访问者身份选择对应的一组进行检查。所有者不会自动获得全部权限，也不会把 owner、group、others 三组权限相加。
 
-#### Example
+##### Example: Setting Owner, Group, and Execute Permissions for game
 
 **让 `game` 的所有者有全部权限，组成员可以读写，其他用户只能执行。**
 
@@ -1029,7 +1035,7 @@ rwxrw---x
 
 </details>
 
-### File Permissions and Directory Permissions
+#### File Permissions and Directory Permissions
 
 同样的 `rwx` 用于目录时，控制的是目录项的访问：
 
@@ -1043,7 +1049,7 @@ rwxrw---x
 
 **删除文件主要涉及父目录中的名称关系。** 在通常的目录权限检查下，父目录的 `w+x` 决定能否删除其中的目录项；文件本身可写，并不能单独决定能否删除。
 
-#### Example
+##### Example: Permissions for the MySQL Data File and Its Directory
 
 **MySQL 进程读取或更新数据库文件，需要哪些权限？**
 
@@ -1058,11 +1064,11 @@ rwxrw---x
 
 </details>
 
-### Reading a UNIX Directory Listing
+#### Reading a UNIX Directory Listing
 
 `ls -l` 显示文件类型、权限、链接数、所有者、所属组、大小、修改时间和名称。
 
-#### Example
+##### Example: Interpreting a UNIX Directory Listing
 
 ```text
 -rw-rw-r--  1 pbg staff   31200 Sep  3 08:30 intro.ps
@@ -1106,11 +1112,11 @@ drwxrwxrwx  3 pbg staff     512 Jul  8 09:35 test/
 
 </details>
 
-### Windows **ACL** Management
+#### Windows **ACL** Management
 
 Windows 可以在文件属性的 Security 页面中，针对具体账户或用户组设置权限。
 
-#### Example
+##### Example: Setting the Windows ACL for 10.tex
 
 **为 `10.tex` 设置访问控制。**
 

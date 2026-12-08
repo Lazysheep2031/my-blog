@@ -7,7 +7,9 @@ category: 笔记
 draft: false
 ---
 
-## The Scheduler’s Job
+## Scheduler Goals and Early Linux
+
+### The Scheduler’s Job
 
 CPU 调度的基本路径仍然是：
 
@@ -33,9 +35,9 @@ CPU 调度的基本路径仍然是：
 
 同一进程的不同线程可以分别参与不同 CPU 的调度，因此，一个多线程进程可能同时使用多个 CPU 核心。
 
-## The Simplest Version: Linux 0.11
+### The Simplest Version: Linux 0.11
 
-### Selecting the Next Task
+#### Selecting the Next Task
 
 `schedule()` 核心部分如下。
 
@@ -102,7 +104,7 @@ void schedule(void)
 
 </details>
 
-### Replenishing the Counter
+#### Replenishing the Counter
 
 当扫描发现可运行任务的额度都用完，即最大 `counter` 为 0 时，代码执行：
 
@@ -137,7 +139,7 @@ $$
 
 </details>
 
-### Timer Interrupt and Rescheduling
+#### Timer Interrupt and Rescheduling
 
 紧接着展示了 `do_timer()` 与时钟中断的联系。下面按其含义改写为简化伪代码：
 
@@ -160,9 +162,11 @@ void do_timer(void)
 
 **硬件定时器提供重新取得控制权的机会，调度算法决定接下来选谁。** 这也对应之前讲过的 **机制与策略分离** 。
 
-## Scheduling Policies and Priorities
+## Policies and Scheduling Classes
 
-### Scheduling Policies
+### Scheduling Policies and Priorities
+
+#### Scheduling Policies
 
 以下是任务的策略字段及若干策略标识：
 
@@ -189,7 +193,7 @@ unsigned int policy;
 
 因此，`SCHED_FIFO` 中高优先级任务仍能抢占低优先级任务，不能直接套用第五章单一队列、非抢占 **First-Come, First-Served（先来先服务，FCFS）** 的全部性质。`SCHED_RR` 的轮转也要放在同优先级任务之间理解。
 
-### Nice Values and Internal Priorities
+#### Nice Values and Internal Priorities
 
 普通任务使用 **nice 值** 表达相对优先程度，范围为：
 
@@ -211,7 +215,7 @@ nice =  19  →  static_prio = 139
 
 在 **内核统一优先级编号** 中，数值越小，优先级越高：实时任务使用 `0–99` 区间，普通任务使用 `100–139` 区间。
 
-### Priority Fields in the **PCB**
+#### Priority Fields in the **PCB**
 
 ```c
 int prio;
@@ -228,9 +232,9 @@ unsigned int rt_priority;
 
 **`rt_priority`** ：实时策略相关的优先级字段。
 
-## Scheduling Classes and Entities
+### Scheduling Classes and Entities
 
-### The Scheduling-Related Part of the **PCB**
+#### The Scheduling-Related Part of the **PCB**
 
 **PCB** 中与调度相关的部分：
 
@@ -262,7 +266,7 @@ struct task_struct {
    └─ 算法所需的运行统计和连接信息？ se / rt / dl
 ```
 
-### A **Scheduling Class** as a **Callback（回调函数）** Interface
+#### A **Scheduling Class** as a **Callback（回调函数）** Interface
 
 **Scheduling Class** 给调度器提供一组操作接口，例如：
 
@@ -298,7 +302,7 @@ idle_sched_class
 
 调度时，需要先考虑类之间的次序，再进入相应类内部选择任务。 **策略与Scheduling Class并非一一对应** ：例如，代码中 FIFO 与 **RR** 都由实时 **Scheduling Class** 支持，普通调度使用公平 **Scheduling Class**。
 
-### Scheduling Entities
+#### Scheduling Entities
 
 **Scheduling Entity** 保存某类算法需要的调度信息。
 
@@ -325,9 +329,11 @@ struct sched_entity {
 
 其中，`load` 保存权重信息，`run_node` 让实体接入 **Red-Black Tree（红黑树）**，`sum_exec_runtime` 记录累计执行时间，`vruntime` 是 **Completely Fair Scheduler（完全公平调度器，CFS）** 进行比较的重要量。
 
-## **Completely Fair Scheduler**
+## Fair Scheduling and Run Queues
 
-### **Virtual Runtime（虚拟运行时间）**
+### **Completely Fair Scheduler**
+
+#### **Virtual Runtime（虚拟运行时间）**
 
 **CFS** 为普通任务维护 **Virtual Runtime `vruntime`** ，优先选择 `vruntime` 较小的可运行任务。
 
@@ -372,7 +378,7 @@ $$
 
 </details>
 
-### Scheduling Weight
+#### Scheduling Weight
 
 通过 `prio_to_weight` 查表，把 nice 值映射到调度权重。
 
@@ -411,7 +417,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261015122519.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### **Red-Black Tree** and Task Selection
+#### **Red-Black Tree** and Task Selection
 
 **CFS** 使用 **Red-Black Tree** 组织参与该类调度的实体，排序依据与 `vruntime` 有关。
 
@@ -431,9 +437,9 @@ vruntime 较小的任务位于树的左侧
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261015122618.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-## Linux Run Queues
+### Linux Run Queues
 
-### Per-CPU Organization
+#### Per-CPU Organization
 
 **每个 CPU 维护自己的Run Queue `rq`** ，其中又包含不同 **Scheduling Class** 别需要的结构。
 
@@ -459,7 +465,7 @@ CPU 0 的 rq                         CPU 1 的 rq
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261015122713.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Real-Time Scheduling Entities
+#### Real-Time Scheduling Entities
 
 实时 **Scheduling Entity** `sched_rt_entity` 中包含：
 
@@ -474,7 +480,7 @@ struct sched_rt_entity {
 
 `run_list` 将实体连接到队列，`time_slice` 保存 **Time Quantum** 相关信息。它与普通任务使用 `run_node` 接入树结构，体现了 **不同调度算法需要不同的组织方式** 。
 
-### Priority Queues and **Bitmap（位图）** Lookup
+#### Priority Queues and **Bitmap（位图）** Lookup
 
 实时优先级队列 `rt_prio_array` 将 **每个优先级的任务链表** 与 **Bitmap** 组合起来：
 
@@ -508,9 +514,9 @@ next = list_entry(queue->next,
 
 这避免了每次逐一检查所有优先级链表是否为空。
 
-## The Earlier O(1) Scheduler
+### The Earlier O(1) Scheduler
 
-### Active and Expired Arrays
+#### Active and Expired Arrays
 
 早期 O(1) 调度器：
 

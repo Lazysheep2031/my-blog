@@ -7,9 +7,11 @@ category: 笔记
 draft: false
 ---
 
-## What Operating Systems Do
+## Operating Systems and System Startup
 
-### Interface Between Users and Hardware
+### What Operating Systems Do
+
+#### Interface Between Users and Hardware
 
 **操作系统（Operating System，OS）** 是管理计算机硬件、为应用程序提供运行环境，并在用户与硬件之间起中介作用的系统软件。
 
@@ -24,7 +26,7 @@ draft: false
 
 **应用提出任务，操作系统提供机制并协调资源，硬件完成实际计算与数据传输。**
 
-### Four Components of a Computer System
+#### Four Components of a Computer System
 
 ```text
 用户：人、其他机器或其他计算机
@@ -50,7 +52,7 @@ draft: false
 
 > 数据库会自行管理一部分内存和存储。
 
-### Resource Allocator and Control Program
+#### Resource Allocator and Control Program
 
 从系统角度，操作系统有两个互补的角色。
 
@@ -70,7 +72,7 @@ draft: false
 
 </details>
 
-### Kernel, System Programs, and Applications
+#### Kernel, System Programs, and Applications
 
 操作系统的边界没有一个适用于所有产品的统一定义。
 
@@ -86,15 +88,15 @@ draft: false
 
 **内核一直存在，不表示 CPU 每一刻都在执行内核指令。** CPU 执行应用代码时，内核仍保留在系统中；出现中断、异常或服务请求时，控制可以转入内核。
 
-## Firmware and Booting
+### Firmware and Booting
 
-### Firmware and Operating Systems
+#### Firmware and Operating Systems
 
 **固件（Firmware）** 是与设备或平台紧密结合的底层软件。
 
 **嵌入式设备可以运行操作系统，也可以由专用控制代码直接完成任务**
 
-### Boot Process
+#### Boot Process
 
 **引导程序（Bootstrap Program）** 负责让计算机从刚上电的状态进入能够运行操作系统的状态。
 
@@ -116,9 +118,11 @@ draft: false
 
 上述流程是本章的概念模型。
 
-## Computer-System Organization
+## Hardware, I/O, and Storage
 
-### CPU, Memory, Devices, and Controllers
+### Computer-System Organization
+
+#### CPU, Memory, Devices, and Controllers
 
 一个基本组织模型：一个或多个 CPU、多个 **Device Controller（设备控制器）**，通过公共总线连接，共享对主存的访问。
 
@@ -138,7 +142,7 @@ CPU 与 I/O 设备可以并发工作。例如，磁盘传送数据时，CPU 可�
 
 数据先在 **设备与控制器的局部缓冲区** 之间传输，再由 CPU 在局部缓冲区与主存之间搬移。后面的 **Direct Memory Access（直接内存访问，DMA）** 改进了这一步的数据搬移方式。
 
-### Purpose of Interrupts
+#### Purpose of Interrupts
 
 **中断（Interrupt）** 使硬件能够通知 CPU：出现了需要处理的事件，例如 I/O 已经完成。
 
@@ -156,7 +160,7 @@ CPU 与 I/O 设备可以并发工作。例如，磁盘传送数据时，CPU 可�
 
 **System Call** 强调“程序向操作系统请求服务”。它与设备发出的完成中断具有不同的来源和目的。
 
-### Interrupt Handling
+#### Interrupt Handling
 
 **Interrupt Service Routine（中断服务程序，ISR）** 是负责处理相应中断的代码。 **Interrupt Vector（中断向量）** 用来定位相应处理入口，保存处理程序地址的表。
 
@@ -176,7 +180,7 @@ CPU 正在执行程序
 
 硬件与操作系统分工完成这一过程。硬件提供中断检测和控制转移等机制；操作系统设置处理入口、保存和恢复必要状态，并执行具体处理逻辑。
 
-#### Identifying Interrupt Sources
+##### Identifying Interrupt Sources
 
 | 方法 | 做法 | 特点 |
 | --- | --- | --- |
@@ -194,7 +198,7 @@ CPU 正在执行程序
 
 </details>
 
-### Example
+##### Example: Tracing Hello World through OS Services
 
 输出 Hello World 的执行路径
 
@@ -225,7 +229,7 @@ CPU 正在执行程序
 </details>
 
 
-### Interrupt Timeline
+#### Interrupt Timeline
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260916125741.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
@@ -236,9 +240,9 @@ CPU 正在执行程序
 图中最重要的是两段时间的区别： **设备传输时间可以与 CPU 计算重叠，中断处理本身仍占用 CPU 时间。** 图上的短暂下凹表示 CPU 处理完成事件，不能把整个 I/O 传输都算成 CPU 在处理中断。
 
 
-## I/O Structure
+### I/O Structure
 
-### Synchronous and Asynchronous I/O
+#### Synchronous and Asynchronous I/O
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260916125905.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
@@ -252,7 +256,7 @@ CPU 正在执行程序
 
 两种简单等待方式： **等待指令** 使 CPU 空闲直到出现中断； **等待循环** 持续检查状态，会消耗 CPU 时间，并可能增加内存访问竞争。
 
-#### Example
+##### Example: Synchronous and Asynchronous Reads of a 1 GB File
 
 **读取 1 GB 数据为什么可能让界面卡住?**
 
@@ -276,7 +280,7 @@ CPU 正在执行程序
 
 </details>
 
-#### Example
+##### Example: Disk Reads Completing Out of Submission Order
 
 **后提交的读取为什么可能先完成** ?
 
@@ -308,7 +312,7 @@ A 可能先进入队列等待；B 所在的设备能够立即处理，所以 B �
 
 </details>
 
-### Device-Status Tables and Request Queues
+#### Device-Status Tables and Request Queues
 
 异步执行后，系统需要记住哪些设备正在工作、有哪些请求还没有结束。
 
@@ -344,7 +348,7 @@ A 可能先进入队列等待；B 所在的设备能够立即处理，所以 B �
 
 </details>
 
-### **Direct Memory Access**
+#### **Direct Memory Access**
 
 如果大量数据的搬移都需要 CPU 逐次参与，CPU 会花很多时间在搬数据及处理相关事件上。高速设备传送大块数据时，这种开销尤其明显。
 
@@ -367,9 +371,9 @@ CPU 仍需要参与初始化、设置传输参数以及处理完成或错误状�
 
 **同步／异步、中断、DMA 分别回答三个问题：调用者何时继续、CPU 怎样得知事件、数据由谁搬移。** 它们可以组合使用。
 
-## Storage Structure and Caching
+### Storage Structure and Caching
 
-### Main Memory, Secondary Storage, and Disks
+#### Main Memory, Secondary Storage, and Disks
 
 **主存（Main Memory）** 保存 CPU 当前需要使用的指令与数据，是 CPU 可以直接寻址访问的大容量存储。主存通常使用 DRAM，断电后内容不能保留。
 
@@ -385,7 +389,7 @@ CPU 仍需要参与初始化、设置传输参数以及处理完成或错误状�
 
 **磁道（Track）** 与 **扇区（Sector）** 属于磁盘组织；不能直接把机械磁盘的结构套到所有存储介质上。
 
-### Storage Hierarchy
+#### Storage Hierarchy
 
 理想存储希望同时满足： **速度快、容量大、价格低、断电不丢失** 。实际设计需要在这些目标之间取舍，因此使用多层存储共同工作。
 
@@ -416,7 +420,7 @@ CPU 仍需要参与初始化、设置传输参数以及处理完成或错误状�
 
 这是理解层次的总体取舍，不能代替具体设备参数比较。 **Volatility（易失性）** 只描述断电后能否保留数据，也不能由它单独判断访问速度。
 
-### Caching Basics
+#### Caching Basics
 
 **缓存（Caching）** 把暂时需要的信息从较慢的存储复制到较快的存储，以缓解不同层之间的速度差距。
 
@@ -434,7 +438,7 @@ CPU 仍需要参与初始化、设置传输参数以及处理完成或错误状�
 
 缓存并不限于某一个硬件部件：处理器有硬件缓存，操作系统和应用也可以维护缓存。从磁盘的角度看，保存部分磁盘数据的主存也起到了更快一层缓存的作用。
 
-### Example
+##### Example: Caching Frequently Accessed Data
 
 少量热点数据为什么值得放进缓存
 
@@ -451,7 +455,7 @@ CPU 仍需要参与初始化、设置传输参数以及处理完成或错误状�
 
 经常使用的数据可以放在较快的层，长期不活跃的数据放在成本较低的层，需要时再调入。这里保留的是 **冷热分层的设计思路** ；
 
-### Storage Performance and Management
+#### Storage Performance and Management
 
 缓存不仅涉及“数据放在哪里”，还涉及 **各层有多快、由谁管理，以及数据怎样在层次之间移动** 。
 
@@ -466,7 +470,7 @@ CPU 仍需要参与初始化、设置传输参数以及处理完成或错误状�
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260918223739.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### Explicit and Implicit Data Movement
+##### Explicit and Implicit Data Movement
 
 | 方式 | 说明 |
 | --- | --- |
@@ -490,11 +494,11 @@ $$
 
 </details>
 
-### Multiple Data Copies
+#### Multiple Data Copies
 
 层次结构提高了速度，但也使 **同一份数据可能同时出现在磁盘、主存、缓存和寄存器中** 。一处修改后，其他副本不一定已经同步更新。
 
-#### Example
+##### Example: Following an Integer from Disk to a Register
 
 **整数 A 从磁盘到寄存器**
 
@@ -530,7 +534,7 @@ $$
 
 </details>
 
-### Cache Coherency
+#### Cache Coherency
 
 多个执行者共享数据时，需要保证它们使用正确的新值。
 
@@ -555,9 +559,11 @@ $$
 
 </details>
 
-## Operating-System Structure
+## OS Structure and Resource Management
 
-### **Multiprogramming（多道程序设计）**
+### Operating-System Structure
+
+#### **Multiprogramming（多道程序设计）**
 
 **Multiprogramming** 将多个作业组织起来，使一个作业等待 I/O 等事件时，CPU 可以执行另一个已经准备好的作业。主要目标是 **提高 CPU 利用率** 。
 
@@ -575,7 +581,7 @@ A 可以重新参与调度，等待下一次执行机会
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260918224143.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### **Time Sharing（分时）**
+#### **Time Sharing（分时）**
 
 **Time Sharing／Multitasking** 是多道程序的延伸：CPU 频繁地在任务之间切换，使用户能够在任务运行期间与它交互。
 
@@ -587,7 +593,7 @@ A 可以重新参与调度，等待下一次执行机会
 
 当多个任务都已准备好时，需要 **CPU 调度（CPU Scheduling）** 决定下一个运行谁。多个任务同时驻留又要求内存管理，并且需要限制任务之间的不当干扰。
 
-### Concurrency and Parallelism
+#### Concurrency and Parallelism
 
 **并发（Concurrency）** ：在同一段时间内推进多个任务，例如多个进程在一个 CPU 核心上交替运行。
 
@@ -595,9 +601,9 @@ A 可以重新参与调度，等待下一次执行机会
 
 因此， **多个程序同时驻留内存，并不等于它们的指令正在同一时刻执行。** 多道程序不要求一定有多个 CPU 核心。
 
-## Operating-System Operations
+### Operating-System Operations
 
-### Hardware Protection
+#### Hardware Protection
 
 共享机器时，系统必须应对程序陷入无限循环、执行非法操作、修改其他程序或操作系统数据等问题。仅依靠用户程序自觉遵守规则不够，需要硬件提供受保护的执行机制。
 
@@ -612,7 +618,7 @@ A 可以重新参与调度，等待下一次执行机会
 
 **Privileged Instruction** 是只允许在相应特权模式下执行的指令，例如对 I/O、定时器和中断的某些控制操作。 **User Mode** 直接执行这些指令时，硬件会将违规操作交给系统处理。
 
-### User-to-Kernel Mode Transition
+#### User-to-Kernel Mode Transition
 
 ```text
 用户程序执行
@@ -630,7 +636,7 @@ A 可以重新参与调度，等待下一次执行机会
 
 前文已经区分： **执行模式切换关注权限与代码路径，进程切换关注执行对象。** 进入内核不必然意味着运行了另一个进程。
 
-### Timer and CPU Control
+#### Timer and CPU Control
 
 若程序一直循环而不发起 **System Call**，操作系统仍须有办法收回 CPU。 **定时器（Timer）** 可在指定时间后产生中断，使控制权自动返回系统。
 
@@ -648,7 +654,7 @@ A 可以重新参与调度，等待下一次执行机会
 
 **修改定时器的操作必须受特权保护** ，否则用户程序可以不断修改它，使系统失去收回控制权的保证。
 
-#### Example
+##### Example: Identifying Privileged Instructions
 
 哪些指令应是 **Privileged Instruction**？
 
@@ -691,9 +697,9 @@ $$
 
 </details>
 
-## Process Management
+### Process Management
 
-### Programs and Processes
+#### Programs and Processes
 
 **进程（Process）** 是执行中的程序，是系统中的一个工作单位。 **程序是被动的代码与数据描述，进程是带有执行状态的活动实体。** [^os1-process]
 
@@ -706,7 +712,7 @@ $$
 
 进程还可能接收 **初始化数据** 。教材以浏览器为例：网址作为输入，进程通过指令和 **System Call** 获取、显示网页。进程结束时，操作系统回收可复用的资源。
 
-### Single and Multiple Threads
+#### Single and Multiple Threads
 
 单线程进程只有一条执行流，用一个 **PC** 记录下一条指令；多线程进程则 **每个线程都有自己的PC** 。
 
@@ -732,7 +738,7 @@ $$
 
 </details>
 
-### Process Management Activities
+#### Process Management Activities
 
 | 管理活动 | 需要解决的问题 |
 | --- | --- |
@@ -743,7 +749,7 @@ $$
 | 通信 | 进程之间怎样交换信息？ |
 | **Deadlock（死锁）** 处理 | 多个进程相互等待而无法继续时，系统怎样应对？ |
 
-### From Processes to Agent Tasks
+#### From Processes to Agent Tasks
 
 进程关注“程序正在执行”，智能体任务关注“正在完成什么目标”。
 
@@ -759,9 +765,9 @@ $$
 
 一个智能体任务的执行可以跨越多个进程和服务。
 
-## Memory Management
+### Memory Management
 
-### Memory Residency
+#### Memory Residency
 
 CPU 使用的指令与数据需要进入可访问的内存体系。系统中有多个进程时， **内存管理（Memory Management）** 决定哪些内容在何时驻留，以提高 CPU 利用率并改善响应。
 
@@ -773,7 +779,7 @@ CPU 使用的指令与数据需要进入可访问的内存体系。系统中有�
 
 前面的多道程序要求多个进程共存于内存；内存管理则负责为这种共存提供空间与状态管理。
 
-### Swapping and Virtual Memory
+#### Swapping and Virtual Memory
 
 当进程不能都容纳在内存中时，引入两种相关机制。
 
@@ -790,7 +796,7 @@ CPU 使用的指令与数据需要进入可访问的内存体系。系统中有�
 
 </details>
 
-### Memory and Context Management
+#### Memory and Context Management
 
 | 操作系统内存管理 | 智能体上下文管理 |
 | --- | --- |
@@ -801,9 +807,9 @@ CPU 使用的指令与数据需要进入可访问的内存体系。系统中有�
 
 共同问题是： **快速、直接可用的空间有限，哪些内容应该留在其中？**
 
-## Storage Management
+### Storage Management
 
-### File Systems
+#### File Systems
 
 不同介质的容量、访问速度、传输率、顺序／随机访问方式不同。操作系统通过 **文件（File）** 这一逻辑存储单位隐藏这些物理差异，再把文件映射到实际存储介质。
 
@@ -818,7 +824,7 @@ CPU 使用的指令与数据需要进入可访问的内存体系。系统中有�
 
 **应用使用的是文件这一抽象，系统还要落实它在介质上的存储和访问。**
 
-### Mass Storage
+#### Mass Storage
 
 主存放不下的数据，以及需要长期保存的数据，需要辅助存储。存储子系统及其管理算法可能成为整机性能的重要限制。
 
@@ -834,7 +840,7 @@ CPU 使用的指令与数据需要进入可访问的内存体系。系统中有�
 
 其中， **WORM** 表示一次写入、多次读取； **RW** 表示可读写。它们描述允许的操作方式，与存储层次的速度高低不同。
 
-### I/O Subsystem
+#### I/O Subsystem
 
 **I/O 子系统** 为系统提供通用的设备驱动接口，再由针对具体硬件的驱动处理设备差异，使应用和系统其他部分不必逐项了解每种设备的细节。其职责还包括用于 I/O 的缓冲、缓存和 **Spooling（假脱机）**。
 
@@ -860,7 +866,7 @@ CPU 使用的指令与数据需要进入可访问的内存体系。系统中有�
 应用提交输出与设备实际输出被分开。多个应用可以提交任务，不要求打印机同时打印多个作业；系统还可以提供查看队列、删除尚未打印的任务、暂停打印等操作。
 </details>
 
-### Coordinating Storage Management
+#### Coordinating Storage Management
 
 一次文件读写中的职责区分为：
 
@@ -874,9 +880,11 @@ I/O 子系统与驱动：怎样通过具体控制器完成传输与状态处理�
 
 每个系统不是都必须采用同样的模块调用顺序。中断、 **DMA** 和 **Device Queue（设备队列）**，属于实现这类工作的重要机制。
 
-## Protection and Security
+## Protection and Computing Environments
 
-### Access Control and Threat Defense
+### Protection and Security
+
+#### Access Control and Threat Defense
 
 **保护（Protection）** 控制进程和用户对系统资源的访问； **安全（Security）** 防御来自系统内部和外部的攻击。两者相关，但关注点不同。
 
@@ -896,7 +904,7 @@ I/O 子系统与驱动：怎样通过具体控制器完成传输与状态处理�
 
 </details>
 
-### Users, Groups, and Effective Identity
+#### Users, Groups, and Effective Identity
 
 系统通常先确定用户身份，再根据身份判断允许的操作。
 
@@ -910,13 +918,13 @@ I/O 子系统与驱动：怎样通过具体控制器完成传输与状态处理�
 
 **权限提升不等于用户自行改变 CPU 模式位。** 这里讨论的是访问资源时采用什么身份和权限；前面的 **User Mode** ／ **Kernel Mode** 讨论的是硬件执行模式。
 
-## Computing Environments
+### Computing Environments
 
 ```text
 大型机 → 小型机 → 个人计算机 → 桌面互联网 → 移动互联网
 ```
 
-### Distributed Systems
+#### Distributed Systems
 
 **Distributed System** 由物理上分离、可能异构的计算机通过网络连接，向用户提供对共享资源的访问。
 
@@ -927,7 +935,7 @@ I/O 子系统与驱动：怎样通过具体控制器完成传输与状态处理�
 
 下文的客户端—服务器与 **Peer-to-Peer（对等计算，P2P）**，是组织分布式服务的两种模型。
 
-### Client–Server Computing
+#### Client–Server Computing
 
 **客户端—服务器（Client–Server，C/S）** 模型中，服务器响应客户端发出的请求。
 
@@ -941,7 +949,7 @@ I/O 子系统与驱动：怎样通过具体控制器完成传输与状态处理�
 客户端 ←─ 结果 ─── 服务器
 ```
 
-### **Peer-to-Peer** Computing
+#### **Peer-to-Peer** Computing
 
 **P2P** 不固定区分客户端和服务器。节点作为对等参与者，既可以请求服务，也可以提供服务。
 
@@ -966,7 +974,7 @@ C/S 模型具有明确的请求者和服务提供者角色，多个客户端请�
 
 </details>
 
-### Web-Based Computing
+#### Web-Based Computing
 
 越来越多的设备通过网络访问 Web 服务，办公软件也可以通过 Web 提供，例如 Google Docs。
 
@@ -995,9 +1003,9 @@ C/S 模型具有明确的请求者和服务提供者角色，多个客户端请�
 
 </details>
 
-## AI and OS Boundaries
+### AI and OS Boundaries
 
-### From User Intent to Action
+#### From User Intent to Action
 
 | 层次 | 接收什么 | 主要负责什么 |
 | --- | --- | --- |

@@ -7,7 +7,9 @@ category: 笔记
 draft: false
 ---
 
-## 为什么体系结构课程要讨论安全
+## 缓存与微架构安全基础
+
+### 为什么体系结构课程要讨论安全
 
 在前面的章节中，Cache、 **Out-of-Order Execution（乱序执行）** 和 **Dynamic Branch Prediction（动态分支预测）** 始终作为 **性能优化技术** 出现：
 
@@ -36,9 +38,9 @@ draft: false
 - 做安全防护通常需要付出一定性能代价，不存在“完全无代价地提高安全性”的通用方案。
 
 
-## Cache **Side Channel（侧信道）** 的基本原理
+### Cache **Side Channel（侧信道）** 的基本原理
 
-### Cache 为什么会泄露信息
+#### Cache 为什么会泄露信息
 
 Cache 的正常作用是复用近期访问过的数据。对同一个地址而言：
 
@@ -73,7 +75,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260526192144.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### 共享 Cache 与隔离边界
+#### 共享 Cache 与隔离边界
 
 Cache 会被不同执行实体共享：
 
@@ -91,7 +93,7 @@ Cache 会被不同执行实体共享：
 
 > **利用共享微架构资源的可观察状态变化，绕开软件定义的安全隔离边界。**
 
-### **Architectural State（体系结构状态）** 与 **Microarchitectural State**
+#### **Architectural State（体系结构状态）** 与 **Microarchitectural State**
 
 理解 Meltdown 与 Spectre，需要区分两类状态。
 
@@ -129,7 +131,7 @@ Cache 会被不同执行实体共享：
 :::
 
 
-## CPU Cache 缺陷与 **Transient Execution**
+### CPU Cache 缺陷与 **Transient Execution**
 
 课件以一组依赖关系说明处理器为何会留下漏洞窗口：
 
@@ -176,9 +178,11 @@ secret 参与计算 probe[secret × stride]
 </div>
 
 
-## Meltdown：利用 **Out-of-Order Execution** 泄露内核数据
+## 瞬态执行漏洞与影响
 
-### 漏洞原理
+### Meltdown：利用 **Out-of-Order Execution** 泄露内核数据
+
+#### 漏洞原理
 
 **Meltdown** 的关键对象是用户态与内核态之间的内存隔离。
 
@@ -204,7 +208,7 @@ Meltdown 利用的是 **Out-of-Order Execution** 与异常处理之间的窗口�
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260526193033.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Example：probe array 编码秘密值
+#### Example: probe array 编码秘密值
 
 示例代码逻辑如下：
 
@@ -226,7 +230,7 @@ mov rbx, qword [rbx+rax] ; 访问 probe_array[secret × 4096]
 
 攻击过程可以分为四步。
 
-#### 第一步：准备指令与探测数组
+##### 第一步：准备指令与探测数组
 
 攻击者准备一个 `probe_array`，使不同秘密值能够映射到不同探测位置。
 
@@ -237,7 +241,7 @@ secret = 0x41
 访问位置 = probe_array[0x41 × 4096]
 ```
 
-#### 第二步： **Transient Execution** 秘密相关访问
+##### 第二步： **Transient Execution** 秘密相关访问
 
 `mov al, byte [rcx]` 属于无权限访问，最终一定会失败。  
 但在异常正式提交前，处理器可能已经执行：
@@ -248,7 +252,7 @@ mov rbx, qword [rbx+rax]
 
 于是与 `al` 对应的探测页进入 Cache。
 
-#### 第三步：异常处理恢复 **Architectural State**
+##### 第三步：异常处理恢复 **Architectural State**
 
 处理器发现用户态读取内核地址非法：
 
@@ -258,7 +262,7 @@ mov rbx, qword [rbx+rax]
 
 但 Cache 中被加载的页仍然存在。
 
-#### 第四步：通过计时恢复秘密
+##### 第四步：通过计时恢复秘密
 
 攻击者遍历所有候选探测页：
 
@@ -281,11 +285,11 @@ probe_array[255 × 4096]
 内核字节 → 数组索引 → Cache page → timing measurement → 恢复内核字节
 ```
 
-### 漏洞复现与缓解
+#### 漏洞复现与缓解
 
 这一部分具体参考slides
 
-#### Meltdown 缓解思路
+##### Meltdown 缓解思路
 
 **KAISER / Kernel Page-Table Isolation（内核页表隔离技术，KPTI）** 方向：
 
@@ -300,9 +304,9 @@ probe_array[255 × 4096]
 - 该类防护主要针对 Meltdown，并不能直接消除 Spectre。
 
 
-## Spectre：利用预测执行诱导受害程序泄密
+### Spectre：利用预测执行诱导受害程序泄密
 
-### 漏洞原理
+#### 漏洞原理
 
 **Spectre** 的核心不是用户程序直接越权读取内核空间，而是：
 
@@ -318,7 +322,7 @@ probe_array[255 × 4096]
 
 因此，Spectre 的攻击者不一定需要突破硬件权限检查，而是让目标程序在推测状态下 **自己访问并编码秘密** 。
 
-### Spectre 的三个阶段
+#### Spectre 的三个阶段
 
 Spectre 攻击划分为三个阶段：
 
@@ -334,7 +338,7 @@ Spectre 攻击划分为三个阶段：
 
    推测路径中的秘密相关访问将某个探测位置加载进 Cache。攻击者重新计时访问探测数组，即可推断秘密内容。
 
-### Example：越界检查绕过
+#### Example: 越界检查绕过
 
 典型代码为：
 
@@ -373,7 +377,7 @@ array2[array1[x] * 256]
 秘密值 → 某个可区分的 Cache 位置
 ```
 
-### Spectre 缓解措施
+#### Spectre 缓解措施
 
 三类缓解手段。
 
@@ -408,7 +412,7 @@ array2[array1[x] * 256]
 > Spectre 的困难在于它利用的是处理器广泛依赖的预测执行机制。完全关闭或大幅限制推测执行，会直接牺牲长期积累的性能收益。
 
 
-## Meltdown 与 Spectre 的比较
+### Meltdown 与 Spectre 的比较
 
 | 比较维度 | Meltdown | Spectre |
 | --- | --- | --- |
@@ -435,11 +439,13 @@ array2[array1[x] * 256]
 - Spectre 强调 **诱导受害者沿错误预测路径访问秘密** 。
 
 
-## 更广泛的 Cache 攻击面
+## 缓存威胁与防护
+
+### 更广泛的 Cache 攻击面
 
 Meltdown 与 Spectre 只是最具代表性的案例。slides 与课堂讲述还强调了若干更广泛的攻击方向。
 
-### 攻击所面临的现实约束
+#### 攻击所面临的现实约束
 
 真实攻击环境中会出现许多噪声和限制：
 
@@ -456,7 +462,7 @@ Meltdown 与 Spectre 只是最具代表性的案例。slides 与课堂讲述还�
 | 攻击精度 | 是否能在噪声下稳定辨认 Cache 痕迹 |
 | 信息泄露量 | 能恢复的秘密范围与带宽 |
 
-### TEE 与新的执行环境
+#### TEE 与新的执行环境
 
 某些商用 **TEE（Trusted Execution Environment）** 在 Cache **Side Channel** 面前并不天然安全。原因仍然是：
 
@@ -471,7 +477,7 @@ Meltdown 与 Spectre 只是最具代表性的案例。slides 与课堂讲述还�
 
 这些场景下，性能优化越积极，共享资源越多，越需要关注微架构 **Side Channel**。
 
-### 不同硬件平台的攻击分布
+#### 不同硬件平台的攻击分布
 
 - Intel、AMD、ARM 等主流商用平台都存在不同类型的缓存 **Side Channel** 风险；
 - 一部分攻击利用 Cache 共享、命中时延等通用性质，因此跨平台；
@@ -479,9 +485,9 @@ Meltdown 与 Spectre 只是最具代表性的案例。slides 与课堂讲述还�
 - 现有商用处理器仍难以对所有 Cache **Side Channel** 攻击提供完全防护。
 
 
-## Cache 安全增强方案
+### Cache 安全增强方案
 
-### 商用处理器缓解方式
+#### 商用处理器缓解方式
 
 Intel 与 ARM 面向已披露 **Transient Execution** 漏洞的部分缓解方式：
 
@@ -499,11 +505,11 @@ Intel 与 ARM 面向已披露 **Transient Execution** 漏洞的部分缓解方�
 - 这些方案通常具有针对性，未必覆盖全部 Cache **Side Channel** 变种；
 - 安全增强会带来不同程度的性能开销。
 
-### 基于软件的防御
+#### 基于软件的防御
 
 软件防御可以从三个层次展开。
 
-#### 1. 漏洞检测方法
+##### 1. 漏洞检测方法
 
 通过静态或动态程序分析，定位可能存在秘密相关访存或危险预测路径的代码。
 
@@ -513,7 +519,7 @@ Intel 与 ARM 面向已披露 **Transient Execution** 漏洞的部分缓解方�
 - 找出边界检查之后可能发生的瞬态泄露路径；
 - 为编译器插入防护提供位置依据。
 
-#### 2. 用户级防御措施
+##### 2. 用户级防御措施
 
 在应用程序中减少 timing leakage，例如：
 
@@ -522,7 +528,7 @@ Intel 与 ARM 面向已披露 **Transient Execution** 漏洞的部分缓解方�
 - 在必要位置清理或扰动 Cache 状态；
 - 对关键代码插入屏障或采用安全编程模式。
 
-#### 3. 系统级防御措施
+##### 3. 系统级防御措施
 
 由操作系统或虚拟机管理程序增强隔离，例如：
 
@@ -536,9 +542,9 @@ Intel 与 ARM 面向已披露 **Transient Execution** 漏洞的部分缓解方�
 - **优点** ：部署灵活，可以通过补丁、编译器或 OS 更新快速推广；
 - **缺点** ：防御效果依赖底层微架构；若要完整防护，往往需要硬件能力配合，且会引入运行时开销。
 
-### 基于硬件的防御
+#### 基于硬件的防御
 
-#### 缓存分组 / 分区方法
+##### 缓存分组 / 分区方法
 
 核心思想是：
 
@@ -564,7 +570,7 @@ Way 0  Way 1        Way 2  Way 3
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260526201801.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### **Cache Randomization（缓存随机化）** 方法
+##### **Cache Randomization（缓存随机化）** 方法
 
 传统 Cache 映射具有固定关系：
 
@@ -609,11 +615,11 @@ address → index → cache set
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260526201839.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### 软件硬件协同
+#### 软件硬件协同
 
 除了分区和随机化，slides 还给出了两类继续发展的方向。
 
-#### 针对目录结构的防御
+##### 针对目录结构的防御
 
 对于目录或一致性相关 **Side Channel**，可以从两个角度处理：
 
@@ -627,7 +633,7 @@ address → index → cache set
    - 检测跨核心 **Cache Line** 替换；
    - 在发现异常替换后，将被替换行重新加载至 L2 等结构中。
 
-#### 重新定义软硬件接口
+##### 重新定义软硬件接口
 
 仅在微架构内部“打补丁”难以长期覆盖所有新攻击，因此可以重新考虑 **ISA** 与程序语义：
 

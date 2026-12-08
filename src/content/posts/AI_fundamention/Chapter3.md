@@ -7,7 +7,9 @@ category: 笔记
 draft: true
 ---
 
-## 概述
+## 机器学习导读
+
+### 概述
 
 这一讲讨论的是 **Machine Learning（机器学习）** 。它回答的核心问题是：
 
@@ -28,23 +30,27 @@ draft: true
 
 ---
 
-## 目录
+### 目录
 
-- [概述](#概述)
-- [从规则到学习：为什么需要 **Machine Learning**](#从规则到学习为什么需要机器学习)
-- [**Machine Learning** 的基本概念](#machine-learning-的基本概念)
-- [**Machine Learning** 中的 **Feature Engineering**](#machine-learning-中的-feature-engineering)
-- [**Supervised Learning**](#supervised-learning)
-- [**Unsupervised Learning**](#unsupervised-learning)
-- [**Reinforcement Learning**](#reinforcement-learning)
-- [三类学习方法对比](#三类学习方法对比)
-- [这一讲最该记住的内容](#这一讲最该记住的内容)
+- [机器学习导读](#机器学习导读)
+  - [概述](#概述)
+- [学习问题与特征表示](#学习问题与特征表示)
+  - [为什么需要 **Machine Learning**](#为什么需要-machine-learning)
+  - [**Machine Learning** 的基本概念](#machine-learning-的基本概念)
+  - [**Machine Learning** 中的 **Feature Engineering**](#machine-learning-中的-feature-engineering)
+- [三类学习范式](#三类学习范式)
+  - [**Supervised Learning**](#supervised-learning)
+  - [**Unsupervised Learning**](#unsupervised-learning)
+  - [**Reinforcement Learning**](#reinforcement-learning)
+  - [三类学习方法对比](#三类学习方法对比)
 
 ---
 
-## 为什么需要 **Machine Learning**
+## 学习问题与特征表示
 
-### 基于知识的人工智能
+### 为什么需要 **Machine Learning**
+
+#### 基于知识的人工智能
 
 早期人工智能的一个重要思路是：
 
@@ -70,7 +76,7 @@ draft: true
 - **Expert System（专家系统）**；
 - 某些规则清晰、领域封闭的问题。
 
-### 基于知识方法的局限
+#### 基于知识方法的局限
 
 它的问题也很明显：
 
@@ -88,7 +94,7 @@ draft: true
 
 所以，人工智能逐渐从“把规则灌给机器”转向“让机器自己从数据里学规律”。
 
-### 基于学习的人工智能
+#### 基于学习的人工智能
 
 **Machine Learning** 的代表性起点通常追溯到 Arthur Samuel 在 1959 年提出的定义：
 
@@ -112,9 +118,9 @@ Samuel 在跳棋程序中的实验很经典：
 
 ---
 
-## **Machine Learning** 的基本概念
+### **Machine Learning** 的基本概念
 
-### 什么是 **Machine Learning**
+#### 什么是 **Machine Learning**
 
 **Machine Learning** 可以概括为：
 
@@ -134,11 +140,11 @@ Samuel 在跳棋程序中的实验很经典：
 
 > **从样本中抽象出可迁移的模式。**
 
-### **Machine Learning** 的三大类
+#### **Machine Learning** 的三大类
 
 从数据利用方式看， **Machine Learning** 通常分为三类：
 
-#### 1. **Supervised Learning**
+##### 1. **Supervised Learning**
 
 - 数据 **有标签** ；
 - 目标是学习输入到输出的映射；
@@ -146,7 +152,7 @@ Samuel 在跳棋程序中的实验很经典：
   - 分类（classification）
   - 回归（regression）
 
-#### 2. **Unsupervised Learning**
+##### 2. **Unsupervised Learning**
 
 - 数据 **无标签** ；
 - 目标是发现数据内部的结构、模式或分布；
@@ -154,7 +160,7 @@ Samuel 在跳棋程序中的实验很经典：
   - 聚类（clustering）
   - 降维（dimensionality reduction）
 
-#### 3. **Reinforcement Learning**
+##### 3. **Reinforcement Learning**
 
 - 数据不是静态样本，而是 **交互过程** ；
 - 学习主体通过与环境互动来学习；
@@ -182,9 +188,9 @@ Samuel 在跳棋程序中的实验很经典：
 
 ---
 
-## **Machine Learning** 中的 **Feature Engineering**
+### **Machine Learning** 中的 **Feature Engineering**
 
-### 什么是特征
+#### 什么是特征
 
 **特征（feature）** 是用于描述数据的属性或维度。
 
@@ -206,7 +212,7 @@ Samuel 在跳棋程序中的实验很经典：
 
 模型性能好不好，很多时候不只取决于算法本身，更取决于你给它看的“世界表示”是否合理。
 
-### 什么是 **Feature Engineering**
+#### 什么是 **Feature Engineering**
 
 **Feature Engineering** 是对原始数据进行处理、转换和优化的过程，使其更适合 **Machine Learning** 模型学习。
 
@@ -214,9 +220,9 @@ Samuel 在跳棋程序中的实验很经典：
 
 > **把原始数据变成模型更容易利用的信息。**
 
-### **Feature Engineering** 的目标
+#### **Feature Engineering** 的目标
 
-#### 1. 提高数据可用性
+##### 1. 提高数据可用性
 
 通过处理：
 
@@ -227,17 +233,17 @@ Samuel 在跳棋程序中的实验很经典：
 
 让数据更干净、更规范。
 
-#### 2. 增强模型预测能力
+##### 2. 增强模型预测能力
 
 通过构造更有意义的特征，让模型更容易发现潜在模式。
 
-#### 3. 简化模型训练
+##### 3. 简化模型训练
 
 通过筛选有效特征、降低维度，减少无关信息干扰，提高训练效率。
 
-### **Feature Engineering** 的一般步骤
+#### **Feature Engineering** 的一般步骤
 
-#### 1. **Data Cleaning（数据清洗）**
+##### 1. **Data Cleaning（数据清洗）**
 
 原始数据常见问题：
 
@@ -253,7 +259,7 @@ Samuel 在跳棋程序中的实验很经典：
 - 用统计方法检测异常值；
 - 对异常值进行修正、截断或删除。
 
-#### 2. **Feature Selection（特征选择）**
+##### 2. **Feature Selection（特征选择）**
 
 不是所有特征都有用。
 
@@ -270,13 +276,13 @@ Samuel 在跳棋程序中的实验很经典：
 - **过滤法（filter）** ：先用统计关系筛选，例如相关系数；
 - **包裹 / 递归思想** ：反复训练模型，看哪些特征带来更好结果。
 
-#### 3. **Feature Transformation（特征转换）**
+##### 3. **Feature Transformation（特征转换）**
 
 把原始特征变成模型更容易处理的形式。
 
 常见方法：
 
-##### **Normalization（归一化）**
+###### **Normalization（归一化）**
 
 把特征缩放到某个固定区间，常见是 $[0,1]$。
 
@@ -286,7 +292,7 @@ Samuel 在跳棋程序中的实验很经典：
 - 加快训练过程；
 - 防止某些大数值特征“压制”其他特征。
 
-##### **Standardization（标准化）**
+###### **Standardization（标准化）**
 
 把特征变成：
 
@@ -299,7 +305,7 @@ Samuel 在跳棋程序中的实验很经典：
 - **Support Vector Machine（支持向量机）**；
 - 基于距离的算法。
 
-#### 4. **Feature Construction（特征构造）**
+##### 4. **Feature Construction（特征构造）**
 
 由已有特征生成新的特征。
 
@@ -311,18 +317,18 @@ Samuel 在跳棋程序中的实验很经典：
 
 > **很多时候，模型不是不会学，而是你根本没把有用信息显式提供给它。**
 
-#### 5. 类别特征编码
+##### 5. 类别特征编码
 
 很多模型不能直接处理字符串类别，因此要转成数字。
 
 常见方法：
 
-##### **Label Encoding（标签编码）**
+###### **Label Encoding（标签编码）**
 
 - 给每个类别一个整数编号；
 - 例如：男 = 0，女 = 1。
 
-##### **One-Hot Encoding（独热编码）**
+###### **One-Hot Encoding（独热编码）**
 
 - 把类别变成二进制向量；
 - 例如：
@@ -331,7 +337,7 @@ Samuel 在跳棋程序中的实验很经典：
 
 **One-Hot Encoding** 通常更安全，因为它不会人为引入类别之间的大小顺序。
 
-### **Feature Engineering** 为什么重要
+#### **Feature Engineering** 为什么重要
 
 > **在Machine Learning中，数据质量往往比模型选择更重要。**
 
@@ -349,9 +355,11 @@ Samuel 在跳棋程序中的实验很经典：
 
 ---
 
-## **Supervised Learning**
+## 三类学习范式
 
-### **Supervised Learning** 的定义
+### **Supervised Learning**
+
+#### **Supervised Learning** 的定义
 
 **Supervised Learning** 使用的是 **带标签数据** 。
 
@@ -378,17 +386,17 @@ $$
 - 输入一个样本；
 - 输出尽量接近真实标签的预测结果。
 
-### **Supervised Learning** 的三个核心元素
+#### **Supervised Learning** 的三个核心元素
 
-#### 1. 标注数据：学什么
+##### 1. 标注数据：学什么
 
 模型需要知道“什么是正确答案”。
 
-#### 2. 学习模型：如何学
+##### 2. 学习模型：如何学
 
 也就是用什么模型来表达输入与输出的关系。
 
-#### 3. **Loss Function（损失函数）**：学到否
+##### 3. **Loss Function（损失函数）**：学到否
 
 **Loss Function** 用来衡量：
 
@@ -396,7 +404,7 @@ $$
 - 错了多少；
 - 参数该往哪个方向调整。
 
-### **Loss Function**
+#### **Loss Function**
 
 **Loss Function** 衡量预测值与真实值之间的差距。
 
@@ -410,9 +418,9 @@ $$
 
 > **找到一组参数，使Training Set上的总损失尽可能小。**
 
-#### 常见 **Loss Function**
+##### 常见 **Loss Function**
 
-##### 1. 0-1 损失
+###### 1. 0-1 损失
 
 $$
 Loss(y, f(x))=
@@ -424,7 +432,7 @@ $$
 
 适合表达分类对错，但优化时往往不方便。
 
-##### 2. **Squared Loss（平方损失）**
+###### 2. **Squared Loss（平方损失）**
 
 $$
 Loss(y, f(x)) = (y - f(x))^2
@@ -432,7 +440,7 @@ $$
 
 回归任务非常常见。
 
-##### 3. **Absolute Loss（绝对损失）**
+###### 3. **Absolute Loss（绝对损失）**
 
 $$
 Loss(y, f(x)) = |y - f(x)|
@@ -440,21 +448,21 @@ $$
 
 对异常值的敏感度通常小于 **Squared Loss**。
 
-### **Training Set**、 **Validation Set（验证集）**、 **Test Set（测试集）**
+#### **Training Set**、 **Validation Set（验证集）**、 **Test Set（测试集）**
 
 这是 **Supervised Learning** 最基本的实验设置。
 
-#### 1. **Training Set**
+##### 1. **Training Set**
 
 - 用来训练模型参数；
 - 相当于学生平时做练习。
 
-#### 2. **Validation Set**
+##### 2. **Validation Set**
 
 - 用来调参、选模型；
 - 相当于模拟考。
 
-#### 3. **Test Set**
+##### 3. **Test Set**
 
 - 用来评估最终性能；
 - 相当于正式考试。
@@ -465,9 +473,9 @@ $$
 
 否则测试结果就不可信。
 
-### **Empirical Risk（经验风险）** 与 **Expected Risk（期望风险）**
+#### **Empirical Risk（经验风险）** 与 **Expected Risk（期望风险）**
 
-#### **Empirical Risk**
+##### **Empirical Risk**
 
 模型在 **Training Set** 上的平均损失。
 
@@ -475,7 +483,7 @@ $$
 
 - 你在已见过的数据上表现怎样。
 
-#### **Expected Risk**
+##### **Expected Risk**
 
 模型在真实数据分布上的平均损失。
 
@@ -490,9 +498,9 @@ $$
 
 这正是泛化问题的根源。
 
-### **Overfitting（过拟合）** 与 **Underfitting（欠拟合）**
+#### **Overfitting（过拟合）** 与 **Underfitting（欠拟合）**
 
-#### **Underfitting**
+##### **Underfitting**
 
 模型太简单：
 
@@ -500,7 +508,7 @@ $$
 - 训练误差大；
 - 测试误差通常也大。
 
-#### **Overfitting**
+##### **Overfitting**
 
 模型太复杂：
 
@@ -508,7 +516,7 @@ $$
 - 训练误差很小；
 - 测试误差却变大。
 
-### **Structural Risk Minimization（结构风险最小化）**
+#### **Structural Risk Minimization（结构风险最小化）**
 
 **Empirical Risk Minimization（经验风险最小化）** 只关心：
 
@@ -533,11 +541,11 @@ $$
 
 > **不要只追求把Training Set拟合得特别好，还要控制模型别太复杂。**
 
-### 回归任务与分类任务
+#### 回归任务与分类任务
 
 **Supervised Learning** 常见任务分两大类。
 
-#### 1. 回归（regression）
+##### 1. 回归（regression）
 
 预测的是 **连续数值** 。
 
@@ -548,7 +556,7 @@ $$
 - 销量预测；
 - 二氧化碳浓度预测。
 
-#### 2. 分类（classification）
+##### 2. 分类（classification）
 
 预测的是 **离散类别** 。
 
@@ -559,7 +567,7 @@ $$
 - 垃圾邮件 / 正常邮件；
 - 良性 / 恶性。
 
-### **Linear Regression（线性回归）**
+#### **Linear Regression（线性回归）**
 
 最简单的回归模型就是一元 **Linear Regression**：
 
@@ -578,7 +586,7 @@ $$
 - 假设输入和输出之间大体满足线性关系；
 - 再从数据中估计最合适的 $a,b$。
 
-#### 参数怎么求
+##### 参数怎么求
 
 对每个样本点 $(x_i, y_i)$，模型预测值记为：
 
@@ -600,7 +608,7 @@ $$
 
 这就是 **Ordinary Least Squares（最小二乘法，OLS）** 的核心思想。
 
-#### **Multiple Linear Regression（多元线性回归）**
+##### **Multiple Linear Regression（多元线性回归）**
 
 如果输入不止一个特征，就得到：
 
@@ -619,7 +627,7 @@ $$
 - 每个特征都有一个权重；
 - 最后加权求和得到预测值。
 
-### Logistic Regression
+#### Logistic Regression
 
 **Linear Regression** 有个典型问题：
 
@@ -651,7 +659,7 @@ $$
 - 可以解释为概率；
 - 特别适合二分类问题。
 
-#### sigmoid 的直观理解
+##### sigmoid 的直观理解
 
 - 当 $z$ 很大时，输出接近 1；
 - 当 $z$ 很小时，输出接近 0；
@@ -659,7 +667,7 @@ $$
 
 所以它天然适合作为“属于正类的概率”。
 
-### 分类任务的一个直观例子
+#### Example: 根据颜色和大小给水果分类
 
 假设模型写成：
 
@@ -693,14 +701,14 @@ $$
 - 再定义损失；
 - 然后不断调参数最小化损失。
 
-### 模型评估：分类指标
+#### 模型评估：分类指标
 
 - TP：真正例
 - FP：假正例
 - TN：真反例
 - FN：假反例
 
-#### 1. **Accuracy（准确率）**
+##### 1. **Accuracy（准确率）**
 
 $$
 Accuracy = \frac{TP+TN}{P+N}
@@ -712,13 +720,13 @@ $$
 
 - 当类别极不平衡时， **Accuracy** 可能具有误导性。
 
-#### 2. **Error Rate（错误率）**
+##### 2. **Error Rate（错误率）**
 
 $$
 ErrorRate = \frac{FP+FN}{P+N} = 1 - Accuracy
 $$
 
-#### 3. **Precision（精确率）**
+##### 3. **Precision（精确率）**
 
 $$
 Precision = \frac{TP}{TP+FP}
@@ -728,7 +736,7 @@ $$
 
 - 被模型预测为正例的样本中，真正为正例的比例。
 
-#### 4. **Recall（召回率）**
+##### 4. **Recall（召回率）**
 
 $$
 Recall = \frac{TP}{TP+FN} = \frac{TP}{P}
@@ -738,7 +746,7 @@ $$
 
 - 所有真正正例中，被找回来的比例。
 
-#### 5. F1-score
+##### 5. F1-score
 
 $$
 F1 = 2 \cdot \frac{Precision \cdot Recall}{Precision + Recall}
@@ -750,9 +758,9 @@ $$
 
 - 当你既关心查准率，也关心查全率时。
 
-### **Supervised Learning** 的优势与局限
+#### **Supervised Learning** 的优势与局限
 
-#### 优势
+##### 优势
 
 1. 目标明确
    - 有输入，也有标准答案，训练目标清晰。
@@ -766,7 +774,7 @@ $$
 4. 效果强
    - 在大量高质量标注数据支持下，性能常常很高。
 
-#### 局限
+##### 局限
 
 1. 强依赖标注数据
    - 标注成本高，尤其在医学、法律等专业领域。
@@ -785,9 +793,9 @@ $$
 
 ---
 
-## **Unsupervised Learning**
+### **Unsupervised Learning**
 
-### **Unsupervised Learning** 的定义
+#### **Unsupervised Learning** 的定义
 
 **Unsupervised Learning** 不使用标签。
 
@@ -810,7 +818,7 @@ $$
 - 想先探索数据本身长什么样；
 - 不知道应该如何定义答案的场景。
 
-### **Unsupervised Learning** 的直观例子
+#### Example: 无监督学习中的聚类
 
 假设收集了一堆水果图片，但不知道它们的名字。
 
@@ -827,7 +835,7 @@ $$
 
 这就是 **聚类（clustering）** 。
 
-### 聚类的核心思想
+#### 聚类的核心思想
 
 聚类就是：
 
@@ -841,7 +849,7 @@ $$
 - **Image Segmentation（图像分割）**；
 - **Anomaly Detection（异常检测）** 前处理。
 
-### **K-Means Clustering（K 均值聚类）**
+#### **K-Means Clustering（K 均值聚类）**
 
 这是最经典的 **Unsupervised Learning** 算法之一。
 
@@ -851,12 +859,12 @@ $$
 - 把它们划分到 $k$ 个簇（cluster）中；
 - 使同一簇内更相似，不同簇间更不同。
 
-#### 输入与输出
+##### 输入与输出
 
 - 输入：$n$ 个样本，无标签；
 - 输出：$k$ 个聚类结果。
 
-#### 相似度度量
+##### 相似度度量
 
 **K-Means Clustering** 常用 **Euclidean Distance（欧氏距离）** ：
 
@@ -866,21 +874,21 @@ $$
 
 距离越小，说明样本越相似。
 
-#### 算法步骤
+##### 算法步骤
 
-##### 第一步：确定簇数 $k$
+###### 第一步：确定簇数 $k$
 
 这是用户事先指定的。
 
-##### 第二步：初始化 **Centroid（质心）**
+###### 第二步：初始化 **Centroid（质心）**
 
 随机选取 $k$ 个点作为初始 **Centroid**。
 
-##### 第三步：分配样本
+###### 第三步：分配样本
 
 对每个数据点，计算它到每个 **Centroid** 的距离，并把它分配给最近的那个 **Centroid** 对应的簇。
 
-##### 第四步：更新 **Centroid**
+###### 第四步：更新 **Centroid**
 
 对每个簇，计算簇内样本均值，把这个均值作为新的 **Centroid**。
 
@@ -890,30 +898,30 @@ $$
 c_j = \frac{1}{|S_j|} \sum_{x_i \in S_j} x_i
 $$
 
-##### 第五步：重复迭代
+###### 第五步：重复迭代
 
 不断重复“分配样本”和“更新 **Centroid** ”两个步骤，直到：
 
 - 达到最大迭代次数；
 - 或前后两次 **Centroid** 几乎不再变化。
 
-### **K-Means Clustering** 的直观理解
+#### **K-Means Clustering** 的直观理解
 
 - 先随便放几个“代表点”；
 - 再让每个样本找到离自己最近的代表点；
 - 然后让代表点移动到各自成员的中心位置；
 - 反复几轮以后，分组就稳定了。
 
-### **K-Means Clustering** 的应用
+#### **K-Means Clustering** 的应用
 
 - **Image Segmentation**；
 - 文档聚类；
 - 商品推荐；
 - 大规模论文自动归类。
 
-### **Unsupervised Learning** 的优势与局限
+#### **Unsupervised Learning** 的优势与局限
 
-#### 优势
+##### 优势
 
 1. 不需要标签
    - 节省大量人工标注成本。
@@ -927,7 +935,7 @@ $$
 4. 能作为其他任务前处理
    - 例如可视化、降维、推荐、 **Anomaly Detection**。
 
-#### 局限
+##### 局限
 
 1. 结果难评估
    - 因为没有标准答案，常需要结合领域知识解释。
@@ -946,9 +954,9 @@ $$
 
 ---
 
-## **Reinforcement Learning**
+### **Reinforcement Learning**
 
-### **Reinforcement Learning** 的基本思想
+#### **Reinforcement Learning** 的基本思想
 
 **Reinforcement Learning** 不是“看题做题”，而是“边试边学”。
 
@@ -965,9 +973,9 @@ $$
 
 > **用奖励信号代替直接监督，让Agent（智能体）通过试错逐步学会策略。**
 
-### **Reinforcement Learning** 的六个核心概念
+#### **Reinforcement Learning** 的六个核心概念
 
-#### 1. **Agent**
+##### 1. **Agent**
 
 执行动作、做决策的主体。
 
@@ -978,7 +986,7 @@ $$
 - 自动驾驶系统；
 - 棋类 AI。
 
-#### 2. 环境（environment）
+##### 2. 环境（environment）
 
 **Agent** 之外的一切。
 
@@ -988,7 +996,7 @@ $$
 - 改变状态；
 - 返回奖励。
 
-#### 3. 状态（state）
+##### 3. 状态（state）
 
 **Agent** 对当前环境的描述或编码。
 
@@ -996,18 +1004,18 @@ $$
 
 - “我现在处在什么情况？”
 
-#### 4. 动作（action）
+##### 4. 动作（action）
 
 **Agent** 在当前状态下采取的行为。
 
-#### 5. 奖励（reward）
+##### 5. 奖励（reward）
 
 环境对动作结果给出的反馈。
 
 - 正奖励：鼓励；
 - 负奖励：惩罚。
 
-#### 6. 策略（policy）
+##### 6. 策略（policy）
 
 策略是“在什么状态下做什么动作”的规则。
 
@@ -1015,25 +1023,25 @@ $$
 
 经过反复试错，策略逐渐优化。
 
-### **Reinforcement Learning** 的特点
+#### **Reinforcement Learning** 的特点
 
-#### 1. 没有显式标签
+##### 1. 没有显式标签
 
 它不会告诉你“这一步的标准答案是什么”。
 
-#### 2. 通过互动学习
+##### 2. 通过互动学习
 
 必须和环境不断交互。
 
-#### 3. 重视长期收益
+##### 3. 重视长期收益
 
 有时一个动作眼前没收益，但能为后续带来更大奖励。
 
-#### 4. 适合序列决策问题
+##### 4. 适合序列决策问题
 
 因为动作会影响下一时刻状态。
 
-### **Reinforcement Learning** 的应用
+#### **Reinforcement Learning** 的应用
 
 - AlphaGo：围棋；
 - AlphaStar：星际争霸；
@@ -1041,7 +1049,7 @@ $$
 - 自动驾驶决策；
 - 复杂资源调度与路径规划。
 
-### **Reinforcement Learning** 的难点
+#### **Reinforcement Learning** 的难点
 
 1. **探索 vs 利用**
    - 已知有效的动作要不要继续用？
@@ -1060,23 +1068,23 @@ $$
 
 ---
 
-## 三类学习方法对比
+### 三类学习方法对比
 
-### 1. **Supervised Learning**
+#### 1. **Supervised Learning**
 
 - **有没有标签** ：有
 - **学什么** ：输入到输出的映射
 - **典型任务** ：分类、回归
 - **代表关键词** ： **Loss Function**、 **Training Set**、泛化、 **Overfitting**
 
-### 2. **Unsupervised Learning**
+#### 2. **Unsupervised Learning**
 
 - **有没有标签** ：没有
 - **学什么** ：数据内部结构
 - **典型任务** ：聚类、降维
 - **代表关键词** ：相似性、簇、模式发现
 
-### 3. **Reinforcement Learning**
+#### 3. **Reinforcement Learning**
 
 - **有没有标签** ：没有直接标签，但有奖励
 - **学什么** ：状态到动作的策略

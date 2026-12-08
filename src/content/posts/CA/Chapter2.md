@@ -7,7 +7,9 @@ category: 笔记
 draft: false
 ---
 
-## What is Pipelining
+## Pipeline Fundamentals and Performance
+
+### What is Pipelining
 
 如果一个人从头到尾把一个任务的所有步骤都做完，那么系统是严格串行的；如果把一个任务拆成若干阶段，让不同的人分别负责不同阶段，那么多个任务就可以像接力一样前后错开地推进。
 
@@ -17,7 +19,7 @@ draft: false
 - 而是把多条指令在不同阶段 **同时推进** 。
 
 
-### 从顺序执行到重叠执行
+#### 从顺序执行到重叠执行
 
 为了说明流水线是怎么来的，slides 先把一条指令粗略分成 3 个阶段：
 
@@ -46,7 +48,7 @@ $$
 - 当前阶段工作时，其他阶段对应的硬件经常在空闲。
 
 
-### Single Overlapping Execution
+#### Single Overlapping Execution
 
 接下来是 **single overlapping execution（一次重叠执行）** 。  
 它的思想是：当第 $k$ 条指令进入 EX 时，可以同时去取第 $k+1$ 条指令。
@@ -71,7 +73,7 @@ $$
 - 但控制逻辑已经开始复杂起来。
 
 
-### Twice Overlapping Execution
+#### Twice Overlapping Execution
 
 进一步再做一次重叠，就得到 **twice overlapping execution（二次重叠执行）** 。
 
@@ -108,7 +110,7 @@ $$
 :::
 
 
-### 重叠执行不等于成熟流水线
+#### 重叠执行不等于成熟流水线
 
 如果各阶段耗时不一样，简单重叠会很快遇到问题。
 
@@ -126,7 +128,7 @@ $$
 - 更系统的控制机制。
 
 
-### Pipelining 的定义
+#### Pipelining 的定义
 
 > **Pipelining** 是一种实现技术，它把一条指令的处理过程分成若干个时间大致相等的子过程，并让多条相邻指令在这些子过程上错开、重叠地执行。
 
@@ -157,7 +159,7 @@ $$
 - **排空阶段（drain）** ：最后几条任务还需要走完剩余阶段。
 
 
-### 访存冲突与 Instruction Buffer
+#### 访存冲突与 Instruction Buffer
 
 **memory access conflict（存储器访问冲突）** 。
 
@@ -187,9 +189,9 @@ slides 后面提到的 **advance control** 本质上也是这个思路：
 ![image.png](https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202603301113013.png)
 
 
-## Classes of Pipelining
+### Classes of Pipelining
 
-### 基本术语
+#### 基本术语
 
 1. **stage / segment**
 
@@ -218,7 +220,7 @@ slides 后面提到的 **advance control** 本质上也是这个思路：
 它们反映的就是流水线的 **建立** 和 **排空** 开销。
 
 
-### 流水线的一般特征
+#### 流水线的一般特征
 
 流水线通常具有以下共同特点：
 
@@ -235,7 +237,7 @@ slides 后面提到的 **advance control** 本质上也是这个思路：
 - 可以持续“喂饱”流水线的工作负载。
 
 
-### 单功能流水线与多功能流水线
+#### 单功能流水线与多功能流水线
 
 1. **Single-function pipelining**
 
@@ -271,7 +273,7 @@ slides 里举的是浮点运算相关例子：同一组 segment 可以按不同�
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202603301116237.png" alt="Multi-function Pipeline" style="width: 320px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
 
-### Static 与 Dynamic Multi-function Pipelining
+#### Static 与 Dynamic Multi-function Pipelining
 
 对于多功能流水线，还可以继续分成：
 
@@ -300,7 +302,7 @@ slides 里举的是浮点运算相关例子：同一组 segment 可以按不同�
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202603301118648.png" alt="Dynamic Pipeline" style="width: 320px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
 
-### 按层次分类
+#### 按层次分类
 
 按流水线作用的层次来分。
 
@@ -326,7 +328,7 @@ slides 里举的是浮点运算相关例子：同一组 segment 可以按不同�
 - 多处理器之间的宏观流水。
 
 
-### Linear 与 **Nonlinear Pipelining（非线性流水线）**
+#### Linear 与 **Nonlinear Pipelining（非线性流水线）**
 
 1. **Linear pipelining**
 
@@ -355,7 +357,7 @@ $$
 这就是后面 **nonlinear pipeline scheduling** 要解决的问题。
 
 
-### Ordered 与 Disordered Pipelining
+#### Ordered 与 Disordered Pipelining
 
 1. **Ordered pipelining**
 
@@ -370,7 +372,7 @@ $$
 它反映的是流水线内部是否允许更灵活的调度和完成顺序。
 
 
-### Scalar 与 Vector Pipelining
+#### Scalar 与 Vector Pipelining
 
 1. **Scalar processor（标量处理器）**
 
@@ -382,9 +384,9 @@ $$
 对于大量同构数据运算，向量流水线往往更能发挥硬件吞吐率优势。
 
 
-## Performance Evaluation of Pipelining
+### Performance Evaluation of Pipelining
 
-### 一个最基本的时钟周期例子
+#### Example: 计算流水线的时钟周期
 
 一个 5 阶段 datapath 的时延表：
 
@@ -420,7 +422,7 @@ $$
 - 流水线则把一条长路径拆散，让时钟周期向 **最慢阶段** 靠齐。
 
 
-### Throughput
+#### Throughput
 
 对于 $m$ 段、段长均为 $\Delta t_0$ 的理想流水线，执行 $n$ 个任务需要：
 
@@ -446,7 +448,7 @@ $$
 - 就能完成一个任务。
 
 
-### **Speedup（加速比）**
+#### **Speedup（加速比）**
 
 如果不用流水线，执行 $n$ 个任务需要：
 
@@ -471,7 +473,7 @@ $$
 这说明在理想情况下，流水线的最大 **Speedup** 接近阶段数。
 
 
-### Efficiency
+#### Efficiency
 
 流水线效率定义为：
 
@@ -492,7 +494,7 @@ $$
 - 管线建立和排空的损失相对可以忽略。
 
 
-### 当 stage 不均衡时： **Bottleneck Segment**
+#### 当 stage 不均衡时： **Bottleneck Segment**
 
 真实流水线往往并不完美平衡。  
 如果各段时延分别是 $\Delta t_1,\Delta t_2,\dots,\Delta t_m$，则时钟周期必须至少取最大值：
@@ -524,7 +526,7 @@ $$
 也就是说，虽然大多数阶段都很快，但整个流水线节拍只能跟着最慢的 $S_2$ 走。
 
 
-### 解决 **Bottleneck Segment** 的两种常见办法
+#### 解决 **Bottleneck Segment** 的两种常见办法
 
 1. **Subdivision**
 
@@ -561,7 +563,7 @@ $$
 - 数据分发和回收也要控制好。
 
 
-### Example 1：静态双功能流水线上的向量点积
+#### Example: 静态双功能流水线上的向量点积
 
 - 向量 $A(a_1,a_2,a_3,a_4)$
 - 向量 $B(b_1,b_2,b_3,b_4)$
@@ -616,7 +618,7 @@ $$
 - 所以实际效率会明显低于理想值。
 
 
-### Example 2：动态双功能流水线上的向量点积
+#### Example: 动态双功能流水线上的向量点积
 
 一个 **dynamic dual-function pipeline** 的点积例子。
 
@@ -660,7 +662,7 @@ $$
 因此最终 **Speedup** 并没有显著超过前一个静态例子。
 
 
-### 对流水线性能的几点讨论
+#### 对流水线性能的几点讨论
 
 1. **为什么流水线能提速**
 
@@ -711,9 +713,11 @@ $$
 :::
 
 
-## Hazards of Pipelining
+## Hazards, Scheduling, and Prediction
 
-### Dependence 不等于 Hazard
+### Hazards of Pipelining
+
+#### Dependence 不等于 Hazard
 
 区分两个容易混淆的词：
 
@@ -735,7 +739,7 @@ $$
 真正的 data hazard，通常来自某种 dependence 在流水线中暴露成时序冲突。
 
 
-### 三类 Hazard
+#### 三类 Hazard
 
 1. **Structural hazard**
    - 某个需要的硬件资源正在被占用
@@ -749,7 +753,7 @@ $$
 这三类几乎覆盖了基础流水线里最重要的时序问题。
 
 
-### **Data Dependence**
+#### **Data Dependence**
 
 最基本的真相关（true dependence）例子是：
 
@@ -764,7 +768,7 @@ FADD.D  F4, F0, F2
 这类相关是真正的 **Data Stream** 关系，因此不能靠简单改名消除。
 
 
-### **Name Dependence（名相关）**
+#### **Name Dependence（名相关）**
 
 **name dependence** 不是“值被依赖”，而是“名字撞上了”。  
 slides 给了两个典型例子。
@@ -806,7 +810,7 @@ FSUB.D  F2, F6, F14
 - **register renaming（寄存器重命名）** 可以消除 **name dependence**。
 
 
-### **Control Dependence**
+#### **Control Dependence**
 
 
 ```text
@@ -826,7 +830,7 @@ if p2 {
 - 已经取来的指令是不是其实走错了路径。
 
 
-### Structural Hazards
+#### Structural Hazards
 
 结构冒险的本质是： **两个阶段想用同一个资源，但资源只有一个** 。
 
@@ -852,7 +856,7 @@ if p2 {
 - 或者至少在前端增加合适缓冲。
 
 
-### Data Hazards
+#### Data Hazards
 
 最常见的数据冒险是 **RAW（Read After Write）** 。  
 例如：
@@ -905,7 +909,7 @@ FSUB.D  F2, F6, F14
 WAR 和 WAW 更容易在 **Out-of-Order Execution（乱序执行）**、多周期功能部件里变得显著。
 
 
-### **Forwarding（数据前递）**：最常见的数据冒险缓解方法
+#### **Forwarding（数据前递）**：最常见的数据冒险缓解方法
 
 **forwarding** 也叫 **bypassing** 。  
 它的思想非常直接：
@@ -926,7 +930,7 @@ WAR 和 WAW 更容易在 **Out-of-Order Execution（乱序执行）**、多周�
 也就是说，如果消费者需要值的时刻早于生产者真正产生值的时刻，那么单纯 **forwarding** 仍然不够，还是得 stall。
 
 
-### Load-Use Hazard
+#### Load-Use Hazard
 
 最典型的 **forwarding** 也救不了的例子是 **load-use hazard** ：
 
@@ -960,7 +964,7 @@ SD    R5, 12(R1)
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202603301144254.png" alt="Load-Use Hazard" style="width: 520px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
 
-### Code Scheduling：用编译器重排来隐藏 Stall
+#### Code Scheduling：用编译器重排来隐藏 Stall
 
 除了硬件旁路，还有 **compiler scheduling / code scheduling** 。
 
@@ -969,7 +973,7 @@ SD    R5, 12(R1)
 - 不要让“马上要用 load 结果的指令”紧跟在 load 后面；
 - 尽量插入一些彼此独立的指令，把空拍隐藏掉。
 
-#### Example 1
+##### Example: Scheduling Independent Addition and Subtraction
 
 ```text
 A = B + C
@@ -1004,7 +1008,7 @@ SD    Rd, D
 
 这里把与前一个结果无关的 `LD Re, E` 往前提，就能让 `DADD` 的等待时间更少。
 
-#### Example 2
+##### Example: Reordering Loads for Two Sums with a Shared Operand
 
 ```text
 A = B + E
@@ -1044,7 +1048,7 @@ sw   $t5, 16($t0)
 - 哪些独立指令可以前移填补 **bubble**。
 
 
-## Data Hazards: **Forwarding** vs. Stalling
+### Data Hazards: **Forwarding** vs. Stalling
 
 这里则进一步讨论：
 
@@ -1053,7 +1057,7 @@ sw   $t5, 16($t0)
 - **什么时候必须 stall**
 
 
-### 一个基础序列
+#### 一个基础序列
 
 下面这组 ALU 指令来引出 **forwarding** 检测：
 
@@ -1074,7 +1078,7 @@ sw   $15, 100($2)
 为了回答这个问题，必须把寄存器号沿着 pipeline 一起传下去。
 
 
-### 需要比较哪些寄存器号
+#### 需要比较哪些寄存器号
 
 关键信号是：
 
@@ -1100,7 +1104,7 @@ sw   $15, 100($2)
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202603301148794.png" alt="Forwarding" style="width: 500px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
 
-### **Forwarding** 的基本条件
+#### **Forwarding** 的基本条件
 
 但仅仅寄存器号相等还不够，slides 还强调了两个额外限制：
 
@@ -1114,7 +1118,7 @@ sw   $15, 100($2)
 
 于是常见 **forwarding** 条件写成：
 
-#### EX hazard
+##### EX hazard
 
 若 EX/MEM 中的结果正好是当前 EX 阶段要用的源寄存器，则：
 
@@ -1128,7 +1132,7 @@ if (EX/MEM.RegWrite and (EX/MEM.RegisterRd != 0)
     ForwardB = 10
 ```
 
-#### MEM hazard
+##### MEM hazard
 
 若 MEM/WB 中的结果匹配当前 EX 源寄存器，则：
 
@@ -1148,7 +1152,7 @@ if (MEM/WB.RegWrite and (MEM/WB.RegisterRd != 0)
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202603301148781.png" alt="Forwarding" style="width: 500px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
 
-### Double Data Hazard：要选“最近的那个值”
+#### Double Data Hazard：要选“最近的那个值”
 
 一个经典例子：
 
@@ -1175,7 +1179,7 @@ add  $1, $1, $4
 这一步非常关键，因为它体现了 **forwarding** 并不是“有匹配就转发”，而是要保证拿到的是 **最新版本** 。
 
 
-### Load-Use Hazard 的检测条件
+#### Load-Use Hazard 的检测条件
 
 当上一条是 `lw` 时，问题就不一样了。  
 这时消费者在 ID 阶段就应该被识别出来，因为再晚就来不及阻止错误推进。
@@ -1200,7 +1204,7 @@ if (ID/EX.MemRead and
 一旦检测到这种情况，就必须 stall 并插入 **bubble**。
 
 
-### How to Stall the Pipeline
+#### How to Stall the Pipeline
 
 stall 的实现：
 
@@ -1226,9 +1230,9 @@ stall 的实现：
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202603301149767.png" alt="Hazard Detection" style="width: 600px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
 
-## Control Hazards and **Dynamic Branch Prediction（动态分支预测）**
+### Control Hazards and **Dynamic Branch Prediction（动态分支预测）**
 
-### 为什么 branch 会破坏流水线
+#### 为什么 branch 会破坏流水线
 
 control hazard 的根源是：
 
@@ -1247,7 +1251,7 @@ control hazard 的根源是：
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202603301330390.png" alt="Stall on Branch" style="width: 500px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
 
-### 基本分支类型
+#### 基本分支类型
 
 控制转移包括：
 
@@ -1261,7 +1265,7 @@ control hazard 的根源是：
 其中真正让流水线头疼的是 conditional branch，因为它的方向在执行前不确定。
 
 
-### Stall on Branch
+#### Stall on Branch
 
 最保守的方法是：
 
@@ -1281,7 +1285,7 @@ control hazard 的根源是：
 所以这种办法通常只适合作为最基础的正确性方案，而不是高性能方案。
 
 
-### Predict Not Taken
+#### Predict Not Taken
 
 比完全等待更积极的办法是 **predict not taken（预测不跳转）** 。
 
@@ -1300,7 +1304,7 @@ control hazard 的根源是：
 
 
 
-### **Static Branch Prediction（静态分支预测）**
+#### **Static Branch Prediction（静态分支预测）**
 
 在真正进入动态预测前，slides 还先提了一种更朴素的思路： **Static Branch Prediction** 。
 
@@ -1320,7 +1324,7 @@ slides 给出的经验规则是：
 这类规则虽然粗糙，但实现简单，在没有复杂预测器时也能带来一定收益。
 
 
-### **Delayed Branch（延迟分支）**
+#### **Delayed Branch（延迟分支）**
 
 另一种经典思路是 **Delayed Branch** 。  
 其核心语义是：
@@ -1349,7 +1353,7 @@ slides 后面借 RISC-V 手册专门提醒：
 :::
 
 
-### Branch Operand 的 **Data Dependence**
+#### Branch Operand 的 **Data Dependence**
 
 分支本身还会受到 **Data Dependence** 影响。  
 因为 branch 需要比较寄存器，如果这些寄存器恰好是前面指令刚写出来的，那么 branch 也可能要等。
@@ -1371,7 +1375,7 @@ slides 后面借 RISC-V 手册专门提醒：
 - branch 自己使用的操作数，也可能触发 data hazard。
 
 
-### **Dynamic Branch Prediction**
+#### **Dynamic Branch Prediction**
 
 随着流水线变深、甚至进入 **superscalar（超标量）** 场景，branch penalty 会越来越不能接受。  
 于是就需要 **Dynamic Branch Prediction** 。
@@ -1393,7 +1397,7 @@ slides 后面借 RISC-V 手册专门提醒：
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202603301337549.png" alt="BHT" style="width: 500px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
 
-### 1-Bit Predictor 的缺点
+#### 1-Bit Predictor 的缺点
 
 - 内层循环在最后一次迭代时会从 taken 变成 not taken；
 - 这一拍会误判一次；
@@ -1405,7 +1409,7 @@ slides 后面借 RISC-V 手册专门提醒：
 一次偶然变化就会把状态完全翻转。
 
 
-### 2-Bit Predictor
+#### 2-Bit Predictor
 
 为了解决 1-bit predictor 过于脆弱的问题，常用的是 **2-bit saturating predictor** 。
 
@@ -1429,7 +1433,7 @@ slides 后面借 RISC-V 手册专门提醒：
 - 平均误判率比 1-bit predictor 更低。
 
 
-### BTB：不仅要猜方向，还要更快拿到目标地址
+#### BTB：不仅要猜方向，还要更快拿到目标地址
 
 即使预测器猜对了“会跳”，处理器仍然还要计算 branch target。  
 如果这一步还得再花 1 个周期，那么 taken branch 仍然会有额外代价。
@@ -1467,7 +1471,7 @@ BTB 的进一步好处：
   - 某些无条件跳转甚至可做到几乎无延迟
 
 
-### Integrated Instruction Fetch Unit
+#### Integrated Instruction Fetch Unit
 
 随着前端越来越复杂，instruction fetch 也不再只是一个简单 stage。  
 **integrated instruction fetch unit** 会把几件事情整合在一起：

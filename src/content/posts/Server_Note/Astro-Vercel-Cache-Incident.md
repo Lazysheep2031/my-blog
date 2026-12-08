@@ -8,6 +8,8 @@ category: 日志
 draft: false
 ---
 
+## 现象与初步排查
+
 在写完数据库系统第七章的 Markdown 后，我把它推上 GitHub，触发了 Vercel 的自动部署。但是迟迟没有在网站上看到文章更新，于是我开始了排查，首先是检查文章的fronttier，确认没有问题。然后我又检查了 Markdown 的语法，确认也没有问题。接着我又检查了 Vercel 的构建日志，发现构建成功了，但文章内容却没有更新。
 
 于是我删除了文章所有内容有一次推送，此时成功了文章内容更新了，我本能地怀疑了是文章内容的问题，但其实不然。
@@ -28,7 +30,7 @@ draft: false
 
 这次真正的问题就在这里。
 
-**最终原因**
+## 缓存问题的原因与证据
 
 > **Vercel 恢复了上一次部署的 build cache，而构建命令使用的是普通 `astro build`，没有强制清理 Astro 的 content cache，导致最新文章内容没有真正进入新的部署产物。**
 
@@ -60,6 +62,8 @@ draft: false
 ```text
 Restored build cache from previous deployment
 ```
+
+## 强制重建与部署验证
 
 修复方法其实很直接：
 

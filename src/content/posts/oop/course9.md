@@ -7,9 +7,11 @@ category: 笔记
 draft: false
 ---
 
-## Copy 行为的基本场景
+## 复制语义与逐成员复制
 
-### 函数传值会触发 copy
+### Copy 行为的基本场景
+
+#### 函数传值会触发 copy
 
 copy 的基本含义是：
 
@@ -40,7 +42,7 @@ func(bucks);  // bucks 被 copy 到形参 p
 只要函数参数是值类型对象，传参时就会产生 copy。若对象较大，或者 copy 行为复杂，通常应考虑使用 `const T&` 传参。
 :::
 
-### 用 HowMany 观察对象数量
+#### 用 HowMany 观察对象数量
 
 先看一个`HowMany` 类，用全局变量记录当前活着的对象数量。
 
@@ -149,9 +151,9 @@ int main() {
 :::
 
 
-## **Copy constructor**
+### **Copy constructor**
 
-### **Function Signature（函数签名）**
+#### **Function Signature（函数签名）**
 
 **copy constructor** 的标准形式是：
 
@@ -175,7 +177,7 @@ public:
 - 参数是同类型对象的引用；
 - 通常使用 `const T&`，表示只读取被复制对象，不修改它。
 
-### 为什么参数必须是引用
+#### 为什么参数必须是引用
 
 **copy constructor** 不能写成：
 
@@ -200,7 +202,7 @@ HowMany(HowMany other);  // 错误设计
 HowMany(const HowMany& other);
 ```
 
-### 编译器自动生成的 **copy constructor**
+#### 编译器自动生成的 **copy constructor**
 
 如果你没有定义 **copy constructor**，C++ 会自动生成一个。
 
@@ -219,9 +221,9 @@ HowMany(const HowMany& other);
 这就是 raw pointer 成员危险的根源。
 
 
-## Member-wise copy
+### Member-wise copy
 
-### class-type member 会递归调用 **copy constructor**
+#### class-type member 会递归调用 **copy constructor**
 
 看一个更直接的例子：
 
@@ -272,7 +274,7 @@ A copy ctor
 
 这就是 member-wise copy 的递归含义。
 
-### 自己写空 **copy constructor** 的问题
+#### 自己写空 **copy constructor** 的问题
 
 如果你自己写了一个空的 **copy constructor**：
 
@@ -314,7 +316,7 @@ struct B {
 **Constructor** 体执行前，成员已经被初始化完了。 **copy constructor** 中要复制成员，优先写在 **initializer list** 里。
 :::
 
-### 普通类型和指针类型的区别
+#### 普通类型和指针类型的区别
 
 对于下面这些成员：
 
@@ -348,9 +350,11 @@ B::B(const B& other)
 指针的地址被复制后，两个对象会指向同一块资源。
 
 
-## 包含 raw pointer 的类
+## 资源所有权与赋值
 
-### Person 的基本实现
+### 包含 raw pointer 的类
+
+#### Person 的基本实现
 
 来看一个 `Person` 类。这里故意使用 `char*`，不用 `std::string`，目的是暴露资源管理问题。
 
@@ -414,7 +418,7 @@ new char[...]
 delete[]
 ```
 
-### 默认 **Shallow Copy（浅拷贝）** 的问题
+#### 默认 **Shallow Copy（浅拷贝）** 的问题
 
 如果没有自己写 **copy constructor**：
 
@@ -451,7 +455,7 @@ p2.name ----/
 
 这类默认行为称为 **Shallow Copy** 。
 
-### **Deep Copy（深拷贝）** 的 **copy constructor**
+#### **Deep Copy（深拷贝）** 的 **copy constructor**
 
 正确行为应该是：
 
@@ -518,9 +522,9 @@ int main() {
 :::
 
 
-## Initialization vs. Assignment
+### Initialization vs. Assignment
 
-### 两种语义
+#### 两种语义
 
 这三行代码语义不同：
 
@@ -560,7 +564,7 @@ a.operator=(b);
 
 每个对象只会被构造一次、析构一次，但构造完成后可以被赋值很多次。
 
-### 默认生成的 operator=
+#### 默认生成的 operator=
 
 如果你没有定义 `operator=`，编译器会自动生成一个 **copy assignment operator**。
 
@@ -580,7 +584,7 @@ T& T::operator=(const T& rhs);
 
 对于普通类型和 pointer，会做普通值赋值。
 
-### raw pointer 下的赋值问题
+#### raw pointer 下的赋值问题
 
 继续使用 `Person`：
 
@@ -619,7 +623,7 @@ p2.name ----/
 
 所以 raw pointer 下，赋值比拷贝构造更复杂：赋值前，左侧对象已经管理着一份资源，必须先处理旧资源。
 
-### 正确的 **copy assignment operator**
+#### 正确的 **copy assignment operator**
 
 一个基本正确的写法是：
 
@@ -711,7 +715,7 @@ a = b = c;
 
 需要 `operator=` 返回左侧对象自身的引用。
 
-### self-assignment
+#### self-assignment
 
 `self-assignment` 指的是：
 
@@ -761,9 +765,9 @@ T& T::operator=(const T& rhs) {
 :::
 
 
-## Rule of Zero 与 Rule of Three
+### Rule of Zero 与 Rule of Three
 
-### 用 string 替代 char*
+#### 用 string 替代 char*
 
 如果把 `Person` 改成：
 
@@ -804,7 +808,7 @@ Person& operator=(const Person&);
 
 > 大多数情况下，不要自己写 **destructor（析构函数）**、 **copy constructor**、 **copy assignment operator**。让成员对象自己管理资源，让编译器生成默认行为。
 
-### 自动生成的三个 **Special Member Function（特殊成员函数）**
+#### 自动生成的三个 **Special Member Function（特殊成员函数）**
 
 编译器会自动生成三类 **Special Member Function**：
 
@@ -827,7 +831,7 @@ this->p = other.p;
 
 这通常不是资源管理类想要的行为。
 
-### 什么时候需要自己写
+#### 什么时候需要自己写
 
 判断标准很实用：
 
@@ -850,9 +854,11 @@ this->p = other.p;
 :::
 
 
-## **Copy constructor** 什么时候会被调用
+## 复制时机、性能与限制
 
-### 初始化
+### **Copy constructor** 什么时候会被调用
+
+#### 初始化
 
 ```cpp
 Person baby_a("Fred");
@@ -863,7 +869,7 @@ Person baby_c(baby_a);   // copy constructor
 
 这两行都在创建新对象，所以都是 initialization。
 
-### **Pass-by-Value Parameter（传值参数）**
+#### **Pass-by-Value Parameter（传值参数）**
 
 ```cpp
 void roster(Person p) {
@@ -876,7 +882,7 @@ roster(child);  // child 被 copy 到形参 p
 
 `p` 是一个新的局部对象，由 `child` copy 构造出来。
 
-### **Return by Value（按值返回）**
+#### **Return by Value（按值返回）**
 
 ```cpp
 Person captain() {
@@ -891,7 +897,7 @@ Person who = captain();
 
 但现代编译器常会做 copy elision，所以实际输出可能看不到 **copy constructor** 被调用。
 
-### copy elision
+#### copy elision
 
 看一个用于观察 copy 的例子：
 
@@ -954,9 +960,9 @@ g++ -std=c++17 -fno-elide-constructors main.cpp -o main
 :::
 
 
-## Copy 与性能：vector 例子
+### Example: Copy 与性能：vector
 
-### push_back 为什么会产生额外 copy
+#### push_back 为什么会产生额外 copy
 
 `std::vector` 是动态数组。它有两个概念：
 
@@ -1045,7 +1051,7 @@ int main() {
 现代 C++ 中，如果类型有 **move constructor（移动构造函数）**，`vector` 扩容时可能移动元素而不是拷贝元素。本讲还没有展开 **move semantics（移动语义）**，所以这里用 **copy constructor** 来观察核心机制。
 :::
 
-### reserve 减少扩容 copy
+#### reserve 减少扩容 copy
 
 如果你提前知道大概需要多少元素，可以使用：
 
@@ -1097,7 +1103,7 @@ int main() {
 
 但仍然会有从临时对象 copy 进 vector 的 3 次 copy。
 
-### emplace_back 原地构造
+#### emplace_back 原地构造
 
 `emplace_back` 的优势是：可以把 **Constructor** 参数直接传给容器，让对象在 vector 内部原地构造。
 
@@ -1161,7 +1167,7 @@ int main() {
 ```
 
 
-## 禁止 copy
+### 禁止 copy
 
 有些类型不应该被 copy。
 

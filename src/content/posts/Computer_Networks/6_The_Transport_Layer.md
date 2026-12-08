@@ -2404,7 +2404,7 @@ TCP、UDP 都通过端口区分应用。端口号为 16 位无符号整数，取
 
 需要可靠传输、持续交换大量数据时，TCP 提供完整的传输机制。短查询或重视发送时机的应用可以使用 UDP，并根据需要自行处理超时、重试和速率控制。
 
-### Common Application Examples
+### Application Protocols and Ports
 
 | 应用 | 常见传输协议 | 默认服务端口 |
 |---|---|---:|

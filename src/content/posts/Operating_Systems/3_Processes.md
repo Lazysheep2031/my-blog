@@ -7,9 +7,11 @@ category: 笔记
 draft: false
 ---
 
-## Process Concept
+## Processes and Their Lifecycle
 
-### Process and Program
+### Process Concept
+
+#### Process and Program
 
 **进程（Process）是正在执行的程序。** 程序文件保存指令与数据；运行起来后，还需要记录执行到哪里、当前数据是什么、使用了哪些资源。
 
@@ -24,7 +26,7 @@ draft: false
 
 一个进程可以包含多个线程；线程是进程内的执行单元，多个线程共享进程的地址空间和资源，但各自有独立的执行状态。
 
-### Process in Memory
+#### Process in Memory
 
 进程的典型内存布局包含四部分：
 
@@ -39,7 +41,7 @@ draft: false
 
 图中低地址处是代码段、数据段，堆向高地址方向增长，栈向低地址方向增长。
 
-#### Example
+##### Example: Dynamic Allocation
 
 **Dynamic Allocation**
 
@@ -69,7 +71,7 @@ public:
 
 </details>
 
-### Heap and Stack
+#### Heap and Stack
 
 **堆用于动态分配，栈用于组织函数调用。**
 
@@ -85,7 +87,7 @@ public:
 
 递归过深或局部对象过大可能耗尽可用栈空间，发生 **Stack Overflow（栈溢出）** 。动态内存需求过大可能造成 **内存不足（Out of Memory）** 。
 
-#### Example
+##### Example: Binary Heap
 
 **Binary Heap**
 
@@ -105,7 +107,7 @@ public:
 
 </details>
 
-### Process State
+#### Process State
 
 进程在执行过程中会在以下状态之间转换：
 
@@ -141,7 +143,7 @@ I/O 完成只说明等待条件已经满足。进程还要竞争 CPU，因此先
 
 </details>
 
-### **Process Control Block（进程控制块，PCB）**
+#### **Process Control Block（进程控制块，PCB）**
 
 **PCB** 是操作系统为每个进程维护的管理数据结构，通常保存在受保护的内核内存中。
 
@@ -168,9 +170,9 @@ I/O 完成只说明等待条件已经满足。进程还要竞争 CPU，因此先
 
 图的上半部分是内核中的 **PCB**，下半部分是各进程的用户地址空间。 **PCB** 通过地址或指针关联相应内存与资源； **代码、堆、栈的全部内容不会被塞进 PCB。**
 
-## Process Scheduling
+### Process Scheduling
 
-### Process Scheduling Queues
+#### Process Scheduling Queues
 
 操作系统把进程组织到不同队列中，进程随着状态变化在队列之间移动。
 
@@ -199,7 +201,7 @@ I/O 完成只说明等待条件已经满足。进程还要竞争 CPU，因此先
 
 </details>
 
-### Representation of Process Scheduling
+#### Representation of Process Scheduling
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260922170129.png" alt="Queueing-diagram representation of process scheduling" style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
@@ -213,7 +215,7 @@ I/O 完成只说明等待条件已经满足。进程还要竞争 CPU，因此先
 
 进程一生中可能多次重复“就绪 → 运行 → 等待 → 就绪”。
 
-### Schedulers
+#### Schedulers
 
 **调度器（Scheduler）** 是操作系统中负责作出调度选择的程序。不同层次解决的问题不同：
 
@@ -240,7 +242,7 @@ $$
 
 </details>
 
-### Medium-Term Scheduling
+#### Medium-Term Scheduling
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260922171351.png" alt="Addition of Medium Term Scheduling" style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
@@ -251,7 +253,7 @@ $$
 
 **中期调度中的换出，与Time Quantum用完后从 Running 回到 Ready 是两类操作。** 普通抢占只让出 CPU，进程仍可留在内存中等待下一次调度。
 
-### **I/O-Bound（I/O 密集型进程）** and CPU-Bound Processes
+#### **I/O-Bound（I/O 密集型进程）** and CPU-Bound Processes
 
 **CPU Burst（CPU 计算段）** 是进程连续进行 CPU 计算、尚未转去等待 I/O 的一段执行。
 
@@ -262,7 +264,7 @@ $$
 
 调度时希望形成合适的组合：一个进程等待 I/O 时，让其他进程使用 CPU，使处理器与设备尽量同时工作。若进程都频繁等待 I/O，CPU 可能空闲；若都长期占用 CPU，I/O 设备可能利用不足。
 
-### Context Switch
+#### Context Switch
 
 **上下文切换（Context Switch）** ：保存当前进程的执行现场，再恢复另一个进程的现场，使 CPU 能从它之前停下的位置继续执行。
 
@@ -294,9 +296,9 @@ $$
 
 </details>
 
-## Operations on Processes
+### Operations on Processes
 
-### Process Creation
+#### Process Creation
 
 **父进程（Parent Process）** 可以创建 **子进程（Child Process）** ，子进程又可以继续创建其他进程，从而形成 **进程树（Process Tree）** 。
 
@@ -314,7 +316,7 @@ $$
 
 **并发执行不要求父子一定同时占用两个 CPU** ；在单核上也可以交替推进。
 
-### fork()
+#### fork()
 
 在 UNIX 风格的创建方式中， **`fork()` 创建一个新的子进程** 。成功后，父子进程都会从本次 `fork()` 返回的位置继续执行。
 
@@ -335,7 +337,7 @@ $$ \boxed{ fork()= \begin{cases} <0 & \text{创建失败}\\ 0 & \text{当前是 
 
 地址空间复制描述的是父子可观察到的数据语义；例如 Linux 可采用 **Copy-on-Write（写时复制）** 来减少立即复制物理页的开销。
 
-### exec()
+#### exec()
 
 **`exec` 族用新程序替换当前进程的程序映像** ，包括其代码与数据等。当前进程继续存在，PID 保持不变，随后开始执行新程序。
 
@@ -351,7 +353,7 @@ execlp("/bin/ls", "ls", (char *)NULL);
 
 **`fork()` 增加进程；`exec` 更换当前进程执行的程序。** 常见用法是在子进程中调用 `exec`，也可以直接在已有进程中调用。
 
-#### Example
+##### Example: What Runs after exec()?
 
 下面的 `printf()` 是否执行？
 
@@ -368,7 +370,7 @@ printf("This is a child\n");
 
 </details>
 
-### wait()
+#### wait()
 
 **`wait()` 用来等待子进程结束，并取得或回收相应退出信息。**
 
@@ -387,7 +389,7 @@ pid_t child_pid = wait(&status);
 
 `wait()` 传递的是退出状态等信息，子进程打印的输出或任意计算结果不会自动成为它的返回值。
 
-### Example
+##### Example: Process Creation with fork(), exec(), and wait()
 
 1. **fork(), exec(), and wait()**
 
@@ -482,7 +484,7 @@ $$
 
 </details>
 
-### Process Termination
+#### Process Termination
 
 进程完成最后的工作后，可以通过退出机制请求系统终止自己。程序常使用 `exit(status)`，或从 `main()` 返回；运行库与内核配合完成退出处理。
 
@@ -510,9 +512,11 @@ $$
 
 </details>
 
-## Cooperating Processes
+## Cooperation and Communication
 
-### Independent and Cooperating Processes
+### Cooperating Processes
+
+#### Independent and Cooperating Processes
 
 **独立进程（Independent Process）** 的执行不通过共享数据等方式影响其他进程，也不依赖其他进程提供的数据。
 
@@ -525,7 +529,7 @@ $$
 - **模块化** ：按功能拆分系统，各模块承担相对独立的职责。
 - **使用便利** ：用户可以同时进行编辑、编译、浏览等多个相关活动。
 
-### **Producer–Consumer Problem（生产者—消费者问题）**
+#### **Producer–Consumer Problem（生产者—消费者问题）**
 
 **Producer–Consumer Problem** 是进程协作的典型模型：一个进程产生数据或任务，另一个进程取走并使用它们，中间通过缓冲区衔接。
 
@@ -536,7 +540,7 @@ $$
 
 “无界”是本问题的抽象条件，现实内存仍然有限。
 
-### **Bounded Buffer**
+#### **Bounded Buffer**
 
 **Shared Data** ：
 
@@ -641,7 +645,7 @@ while (true) {
 
 在具有抢占调度的单核系统中， **Busy Waiting** 进程仍可被时钟中断抢占，另一个进程仍有机会运行；其主要问题是浪费 CPU 时间。
 
-#### Example
+##### Example: Round Table
 
 **Round Table**
 
@@ -690,13 +694,13 @@ $$
 
 </details>
 
-## **Interprocess Communication（进程间通信，IPC）**
+### **Interprocess Communication（进程间通信，IPC）**
 
 **IPC** 为合作进程提供交换信息、协调执行顺序的机制。
 
 两种基本模型是 **Shared Memory（共享内存）** 和 **Message Passing（消息传递）** 。
 
-### Communication Models
+#### Communication Models
 
 - **Shared Memory** ：建立一块多个进程都能访问的内存区域，进程通过读写这块区域交换数据。前面的生产者—消费者环形缓冲区就是一个例子。
 - **Message Passing** ：进程调用 `send()`、`receive()` 交换消息，应用程序无需通过共同读写共享变量完成通信。
@@ -708,7 +712,7 @@ $$
 > **Shared Memory** 的建立需要操作系统参与；建立后，读写共享区域通常与普通内存访问一样，无须每次通过消息发送 **System Call**，因此适合频繁交换较大量的数据。但进程需要自行保证访问顺序、处理并发冲突。
 > **Message Passing** 常通过 **System Call** 实现，便于交换少量数据，也更容易用于不同计算机之间的通信。
 
-### Message-Passing Systems
+#### Message-Passing Systems
 
 消息系统至少提供两个基本操作：
 
@@ -733,7 +737,7 @@ receive(message)
 5. 消息长度固定还是可变？
 6. 链路是单向还是双向？
 
-### Direct Communication
+#### Direct Communication
 
 **直接通信（Direct Communication）** 要求在操作中明确指定对方：
 
@@ -752,7 +756,7 @@ receive(Q, message)  // 接收来自进程 Q 的消息
 > 以上是双方都指定对方的对称寻址。也可以让发送者指定接收者，而接收者接收任意来源的消息，并由 `receive(id, message)` 返回发送者身份。
 > 直接把进程标识写入程序会增加耦合：对方标识改变时，相关代码也可能需要修改。
 
-### Indirect Communication
+#### Indirect Communication
 
 **间接通信（Indirect Communication）** 通过 **邮箱（Mailbox，也称 Port）** 传递消息，每个邮箱有唯一标识。
 
@@ -768,7 +772,7 @@ receive(A, message)  // 从邮箱 A 取出消息
 - 链路可以单向，也可以双向。
 - 系统应提供创建邮箱、通过邮箱收发消息、销毁邮箱等操作。
 
-#### Example:
+##### Example: Shared Mailbox
 
 **Shared Mailbox**
 
@@ -787,7 +791,7 @@ receive(A, message)  // 从邮箱 A 取出消息
 
 </details>
 
-### Synchronization
+#### Synchronization
 
 **Message Passing** 中的发送、接收可以分别采用 **阻塞（Blocking）** 或 **非阻塞（Nonblocking）** 方式。也可以分别称其为同步和异步。
 
@@ -807,7 +811,7 @@ receive(A, message)  // 从邮箱 A 取出消息
 
 > 在发送和接收均阻塞、且发送完成要求接收者实际接收消息的模型中，双方在一次 **Message Passing** 上相互配合，称为 **Rendezvous（会合）** 。零容量链路是典型情形。带缓冲时，如果发送到邮箱即算完成，仅看到 `send()`、`receive()` 都标为阻塞，还不能据此认定发送者每次都要等待接收进程取走消息。
 
-### Buffering
+#### Buffering
 
 无论直接通信还是间接通信，链路都可以通过临时消息队列保存尚未取走的消息。按照队列容量分为三类。
 
@@ -828,7 +832,7 @@ receive(A, message)  // 从邮箱 A 取出消息
 
 零容量系统没有消息缓冲；有界和无界队列属于 **Automatic Buffering（自动缓冲）** 。
 
-#### Example
+##### Example: Buffer Capacity
 
 **Buffer Capacity**
 
@@ -847,13 +851,13 @@ receive(A, message)  // 从邮箱 A 取出消息
 
 </details>
 
-## Communication in Client-Server Systems
+### Communication in Client-Server Systems
 
 客户端向服务器请求服务，服务器处理后返回结果。
 
 从 **通信端点** 到 **远程调用接口** ：Socket 负责收发数据， **Remote Procedure Call（远程过程调用，RPC）** 把远程服务组织成过程调用，Java **Remote Method Invocation（远程方法调用，RMI）** 进一步以远程对象的方法为调用单位。 **RPC** 和 **RMI** 的底层可使用 Socket 等通信机制，它们关注的抽象层次不同。
 
-### Sockets
+#### Sockets
 
 **套接字（Socket）** 是通信的一个端点。在网络通信模型中，用 **IP 地址和端口号** 表示一个端点，例如 `161.25.19.8:1625` 表示该主机的 `1625` 号端口。
 
@@ -889,7 +893,7 @@ Socket 提供的数据传输接口仍需要应用规定数据格式。
 
 </details>
 
-### Remote Procedure Calls
+#### Remote Procedure Calls
 
 **RPC** 允许客户端使用类似本地函数调用的形式，请求另一个进程执行某个过程。底层仍需要传递消息，调用接口封装了定位服务、编码参数、发送请求和接收结果的工作。
 
@@ -901,7 +905,7 @@ Socket 提供的数据传输接口仍需要应用规定数据格式。
 4. 服务器端 **Stub** 接收消息，解包并还原参数，然后调用真正的服务过程。
 5. 服务器把返回值或错误信息编组后发回；客户端解包，再把结果交给调用者。
 
-#### Binding and the Matchmaker
+##### Binding and the Matchmaker
 
 客户端还需要知道服务位于服务器的哪个端口。有两种绑定方式：
 
@@ -919,7 +923,7 @@ Socket 提供的数据传输接口仍需要应用规定数据格式。
 
 **matchmaker 负责查找服务的位置，真正的计算由提供过程 `X` 的服务进程完成。** 动态绑定增加了一次初始查询，但服务端口的安排更灵活。
 
-#### Parameter Representation and Call Semantics
+##### Parameter Representation and Call Semantics
 
 不同计算机的数据表示可能不同。例如，32 位整数 `0x12345678` 从低地址到高地址的存放顺序可以是：
 
@@ -942,7 +946,7 @@ Socket 提供的数据传输接口仍需要应用规定数据格式。
 
 </details>
 
-### Apache Thrift
+#### Apache Thrift
 
 **Apache Thrift** 是跨语言 **RPC** 框架实例。先用接口定义语言描述数据类型与服务，再生成相应语言的通信代码，让不同语言实现的客户端和服务器按同一接口通信。
 
@@ -956,7 +960,7 @@ Socket 提供的数据传输接口仍需要应用规定数据格式。
 
 </details>
 
-#### Calculator Service
+##### Calculator Service
 
 接口片段如下，`Work`、`InvalidOperation` 和被继承的服务在其他位置定义：
 
@@ -994,7 +998,7 @@ thrift -r --gen java tutorial.thrift
 
 </details>
 
-### **Remote Method Invocation**
+#### **Remote Method Invocation**
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260927230232.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 

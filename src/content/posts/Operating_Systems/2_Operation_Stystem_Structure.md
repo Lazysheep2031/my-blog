@@ -7,9 +7,11 @@ category: 笔记
 draft: false
 ---
 
-## Operating System Services
+## Services, Interfaces, and System Calls
 
-### User-Oriented Services
+### Operating System Services
+
+#### User-Oriented Services
 
 从用户角度需要提供的服务：
 
@@ -46,9 +48,9 @@ draft: false
 
 </details>
 
-## User Operating System Interface
+### User Operating System Interface
 
-### **Command-Line Interface** and Shell
+#### **Command-Line Interface** and Shell
 
 **CLI** 允许用户直接输入命令。 **命令解释器** 负责读取、解释并执行命令；不同的命令解释器通常称为不同的 **Shell** 。
 
@@ -65,7 +67,7 @@ draft: false
 | **内置命令** | 命令解释器中包含相应代码，必要时请求系统服务 | 增加这类功能通常需要修改解释器 |
 | **外部程序** | 命令名指向一个程序文件，由该程序实现具体功能 | 增加程序即可扩展命令集合，不必修改解释器 |
 
-### **GUI** and Batch Processing
+#### **GUI** and Batch Processing
 
 **GUI** 以桌面、窗口、图标和菜单等形式组织交互。
 
@@ -79,15 +81,15 @@ draft: false
 
 用户接口描述的是 **用户怎样表达请求** 。后面的 **System Call（系统调用）** 接口描述的是 **程序怎样请求操作系统服务** 。
 
-## System Calls
+### System Calls
 
-### **System Call** Interface
+#### **System Call** Interface
 
 **System Call** 是程序使用操作系统服务的编程接口，例如请求文件读写、创建进程或建立通信。
 
 应用开发通常先使用 **Application Programming Interface（应用程序编程接口，API）** ，再由库或运行时组织相应 **System Call**。
 
-### **System Call** Declarations
+#### **System Call** Declarations
 
 ```c
 #include <sys/socket.h>
@@ -100,7 +102,7 @@ int connect(int sockfd, const struct sockaddr *addr, socklen_t addrlen);
 
 这些是 **函数声明** ：给出函数名、参数和返回类型，并没有在头文件中展开内核的全部实现。
 
-### Example
+##### Example: System Calls for Copying a File
 
 复制一个文件需要哪些 **System Call**？
 
@@ -143,7 +145,7 @@ int connect(int sockfd, const struct sockaddr *addr, socklen_t addrlen);
 
 </details>
 
-### Example
+##### Example: Reading the Parameters of ReadFile()
 
 **读懂 `ReadFile()` 的参数**
 
@@ -178,7 +180,7 @@ BOOL ReadFile(
 
 </details>
 
-### **System Call** Numbers and Dispatch
+#### **System Call** Numbers and Dispatch
 
 程序发起 **System Call** 时，操作系统需要知道： **请求哪一种服务，以及用什么参数完成它。**
 
@@ -211,7 +213,7 @@ BOOL ReadFile(
 
 </details>
 
-### Example
+##### Example: How printf() Uses write()
 
 `printf()` 怎样使用 `write()`？
 
@@ -231,7 +233,7 @@ BOOL ReadFile(
 
 C 语言的 Printf 对应到 **system call** 的 write 要对应到像素级别的操作。所以每一个简单操作都有可能需要多个 **system call** 来完成。
 
-### Parameter Passing
+#### Parameter Passing
 
 参数传递方法。
 
@@ -243,7 +245,7 @@ C 语言的 Printf 对应到 **system call** 的 write 要对应到像素级别�
 
 内存参数块与栈缓解了寄存器限制，仍受内存大小、地址有效性及接口约定约束，不能理解为参数真正无限。
 
-#### Example
+##### Example: Passing System Call Arguments by Address
 
 **通过地址 `X` 传递一组参数**
 
@@ -272,9 +274,9 @@ C 语言的 Printf 对应到 **system call** 的 write 要对应到像素级别�
 
 </details>
 
-## Types of System Calls
+### Types of System Calls
 
-### **System Call** Categories
+#### **System Call** Categories
 
 
 | 类型 | 典型操作 | 理解重点 |
@@ -287,7 +289,7 @@ C 语言的 Printf 对应到 **system call** 的 write 要对应到像素级别�
 
 现在目前大概有200多个 **system call** 支持操作系统的全部功能，操作系统也有其他的手段，比如发送信号，来实现一些功能。
 
-### Communication Models
+#### Communication Models
 
 | 模型 | 系统提供什么？ | 进程怎样交换信息？ |
 | --- | --- | --- |
@@ -296,7 +298,7 @@ C 语言的 Printf 对应到 **system call** 的 write 要对应到像素级别�
 
 **Shared Memory** 建立后，进程还要协调谁在什么时候读写，避免不当的并发更新。 **获得共享区域，与正确使用共享数据，是两个需要分别解决的问题。** 
 
-### Example
+##### Example: Comparing Process Control in MS-DOS and FreeBSD
 
 **MS-DOS 与 FreeBSD 的进程控制**
 
@@ -305,11 +307,11 @@ C 语言的 Printf 对应到 **system call** 的 write 要对应到像素级别�
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260919002405.png"  style="width: calc((100% - 16px) / 2); max-width: 320px; height: auto; display: block; margin: 0;" />
 </div>
 
-#### MS-DOS: Partial Shell Overwrite
+###### MS-DOS: Partial Shell Overwrite
 
 启动时，内存中有内核、命令解释器和空闲区域；运行程序后，进程占据部分空闲区域，也覆盖了命令解释器原来占用的一部分空间，下面仍保留内核与一部分解释器。
 
-#### FreeBSD: Shell and Process Coexistence
+###### FreeBSD: Shell and Process Coexistence
 
 命令解释器与多个进程可以同时驻留
 
@@ -336,9 +338,11 @@ fork()：建立子进程
 
 </details>
 
-## System Programs
+## System Software and Kernel Design
 
-### Program Development and Execution
+### System Programs
+
+#### Program Development and Execution
 
 **系统程序（System Programs）** 把基础服务组织成便于使用的工具，为程序开发、执行和系统管理提供环境。部分工具只是 **System Call** 的简单用户接口，另一些则包含复杂逻辑。
 
@@ -361,7 +365,7 @@ fork()：建立子进程
 
 </details>
 
-### Example
+##### Example: Tracing System Calls with DTrace
 
 用 DTrace 观察 **System Call** 路径
 
@@ -392,11 +396,11 @@ XEventsQueued             U
 
 </details>
 
-## Operating System Design and Implementation
+### Operating System Design and Implementation
 
-### Design Goals and Constraints
+#### Design Goals and Constraints
 
-### Separation of Mechanism and Policy
+#### Separation of Mechanism and Policy
 
 **机制（Mechanism）** 决定怎样完成操作； **策略（Policy）** 决定要采用什么选择。
 
@@ -409,7 +413,7 @@ XEventsQueued             U
 
 优先级：同一套优先级机制，可以支持“I/O 密集型程序优先”，也可以支持“CPU 密集型程序优先”。选择哪一类优先，属于策略。
 
-#### Example
+##### Example: Changing the Time Quantum without Redesigning the Timer
 
 **改变Time Quantum（时间片），需要重新设计定时器吗？**
 
@@ -424,7 +428,7 @@ XEventsQueued             U
 
 </details>
 
-### Example
+##### Example: Mechanism and Policy in a Door Access System
 
 **门禁卡系统中的机制与策略**
 
@@ -444,7 +448,7 @@ XEventsQueued             U
 通过门锁控制机制执行决定
 ```
 
-### X Window System Design Principles
+#### X Window System Design Principles
 
 **X 窗口系统（X Window System）** 七条原则可以归纳如下。
 
@@ -460,9 +464,9 @@ XEventsQueued             U
 
 这些原则共同强调： **基础系统保持清晰的职责和通用能力，具体选择尽量留在可以变化的位置。**
 
-## Operating System Structure
+### Operating System Structure
 
-### Simple Structure: MS-DOS
+#### Simple Structure: MS-DOS
 
 MS-DOS 的设计目标是在很小的空间内提供尽可能多的功能。它没有清晰的模块划分，各层功能与接口之间也缺少良好分离。
 
@@ -476,7 +480,7 @@ ROM **Basic Input/Output System（基本输入输出系统，BIOS）** 设备服
 
 箭头允许跨过中间部分直接访问底层。因此， **没有实现严格的层间边界。**
 
-### **Layered Approach（分层结构）**
+#### **Layered Approach（分层结构）**
 
 **Layered Approach** 把系统划分成若干层。
 
@@ -504,7 +508,7 @@ ROM **Basic Input/Output System（基本输入输出系统，BIOS）** 设备服
 首先， **层次不一定容易划分** ：内存、进程、文件等功能可能互相依赖。
 其次，一个请求经过多个中间层，会增加接口处理、数据传递等开销。
 
-### Monolithic Structure: Traditional UNIX
+#### Monolithic Structure: Traditional UNIX
 
 **Monolithic Kernel（单体内核，也称宏内核）** 将大量内核功能放在同一内核地址空间中实现。
 传统 UNIX 分为两大部分： **系统程序与内核** 。
@@ -521,7 +525,7 @@ ROM **Basic Input/Output System（基本输入输出系统，BIOS）** 设备服
 
 Linux 既具有 **Monolithic Kernel** 的特点，也支持可加载模块。
 
-### **Microkernel（微内核）** System Structure
+#### **Microkernel（微内核）** System Structure
 
 **Microkernel** 尽量缩小内核中的功能集合，将其他服务放入用户空间，并通过 **Message Passing** 协作。
 
@@ -531,7 +535,7 @@ Linux 既具有 **Monolithic Kernel** 的特点，也支持可加载模块。
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260921142927.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### Example
+##### Example: Application Reading a File
 
 **Application Reading a File**
 
@@ -552,7 +556,7 @@ Linux 既具有 **Monolithic Kernel** 的特点，也支持可加载模块。
 **一次完整的文件服务，可能包含多次跨边界交互。** 但具体消息数和切换次数依实现而定。
 </details>
 
-### Modules
+#### Modules
 
 **Loadable Kernel Module（可加载内核模块）** 将内核的一部分功能组织成独立组件，按需要在启动时或运行期间加载。各组件通过已定义的接口协作。
 
@@ -564,7 +568,7 @@ Linux 既具有 **Monolithic Kernel** 的特点，也支持可加载模块。
 | 与典型 **Microkernel** 比较 | 内核模块仍在内核空间工作，模块间可直接调用，不必统一通过跨进程 **Message Passing** |
 | 与固定编入全部功能比较 | 可以把不常用、当前不需要的功能留在磁盘，需要时再加载 |
 
-#### Example
+##### Example: On-Demand Loading of Device Drivers and Game Resources
 
 **On-Demand Loading of Device Drivers and Game Resources**
 
@@ -577,14 +581,14 @@ Linux 既具有 **Monolithic Kernel** 的特点，也支持可加载模块。
 
 </details>
 
-#### Solaris Modular Approach
+##### Solaris Modular Approach
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260920163432.png" alt="Solaris 核心内核与不同类型的可加载模块" style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
 图中核心 Solaris 内核周围包含： **调度类、文件系统、可加载System Call、可执行文件格式、STREAMS 模块、其他模块，以及设备与总线驱动** 。
 
 
-### Mac OS X Structure
+#### Mac OS X Structure
 
 **Hybrid Structure（混合结构）** 结合不同组织方式，在性能、功能、可维护性和隔离之间进行取舍。
 
@@ -593,7 +597,7 @@ Linux 既具有 **Monolithic Kernel** 的特点，也支持可加载模块。
 上部是应用环境与公共服务，下部的内核环境结合 **Mach 与 BSD** 。
 Mach 提供调度、内存和通信等基础能力，BSD 提供相应 UNIX/POSIX 功能；为了减少跨地址空间的开销，相关内核组成部分被结合到同一地址空间中。
 
-### Comparison of Operating-System Structures
+#### Comparison of Operating-System Structures
 
 | 结构 | 核心组织方式 | 主要收益 | 主要限制 |
 | --- | --- | --- | --- |
@@ -606,9 +610,11 @@ Mach 提供调度、内存和通信等基础能力，BSD 提供相应 UNIX/POSIX
 
 **这些分类并非全部互斥。** 例如， **Monolithic Kernel** 可以具有模块化设计；一个系统也可以局部采用分层，在其他部分使用不同组织方式。
 
-## Virtual Machines
+## Virtualization, Configuration, and Boot
 
-### Virtual Machine Abstraction
+### Virtual Machines
+
+#### Virtual Machine Abstraction
 
 **虚拟机（Virtual Machine，VM）** 把一台物理计算机的硬件能力抽象成多个执行环境。每个环境可运行自己的操作系统，使其中的程序看到独立的处理器、内存和设备视图。
 
@@ -620,7 +626,7 @@ Mach 提供调度、内存和通信等基础能力，BSD 提供相应 UNIX/POSIX
 
 **分时系统为进程提供执行机会，系统虚拟机进一步提供可供Guest OS（客户操作系统）使用的机器环境。**
 
-### How the Illusion of a Dedicated Machine Is Created
+#### How the Illusion of a Dedicated Machine Is Created
 
 虚拟化的基本思想：
 
@@ -633,7 +639,7 @@ Mach 提供调度、内存和通信等基础能力，BSD 提供相应 UNIX/POSIX
 
 这些虚拟资源最终仍需映射到物理资源。 **逻辑上独立，物理硬件数量不增加。**
 
-### VMware Architecture
+#### VMware Architecture
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260920164240.png" alt="宿主操作系统、虚拟化层与多个客户操作系统" style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
@@ -645,7 +651,7 @@ Mach 提供调度、内存和通信等基础能力，BSD 提供相应 UNIX/POSIX
 | **Guest OS** | 虚拟机内部运行的系统 |
 | 虚拟化层 | 为客户系统提供虚拟硬件环境并协调资源 |
 
-### Example
+##### Example: Sharing a Physical Server between Virtual Machines
 
 用户看到的是分配给虚拟环境的资源配置，背后可能与其他虚拟机共享同一物理服务器。
 
@@ -658,7 +664,7 @@ Mach 提供调度、内存和通信等基础能力，BSD 提供相应 UNIX/POSIX
 
 </details>
 
-### Isolation, Development, Testing, and Sharing
+#### Isolation, Development, Testing, and Sharing
 
 | 用途或特征 | 价值 |
 | --- | --- |
@@ -676,7 +682,7 @@ Mach 提供调度、内存和通信等基础能力，BSD 提供相应 UNIX/POSIX
 
 </details>
 
-### Why Virtual Machines Are Difficult to Implement
+#### Why Virtual Machines Are Difficult to Implement
 
 客户系统既要看到类似真实硬件的接口，又不能不受限制地控制整台物理机器。
 **虚拟User Mode（用户态）与虚拟Kernel Mode** 也要得到正确处理。
@@ -692,7 +698,7 @@ Mach 提供调度、内存和通信等基础能力，BSD 提供相应 UNIX/POSIX
 
 </details>
 
-### VM vs Docker
+#### VM vs Docker
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260921144040.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
@@ -709,7 +715,7 @@ Mach 提供调度、内存和通信等基础能力，BSD 提供相应 UNIX/POSIX
 | 典型用途 | 运行不同系统、系统开发与测试 | 分离应用环境、管理依赖与部署 |
 
 
-#### Example:
+##### Example: Dependency Conflicts Between Two Model Projects
 
 **Dependency Conflicts Between Two Model Projects**
 
@@ -742,7 +748,7 @@ macOS → Linux 虚拟机 → Docker Engine → 多个 Linux 容器
 
 </details>
 
-### The Java Virtual Machine
+#### The Java Virtual Machine
 
 **Java 虚拟机（Java Virtual Machine，JVM）** 提供的是程序语言的执行环境。它接受 Java 字节码，并由对应平台上的实现完成执行。
 
@@ -774,7 +780,7 @@ Java 源程序
 
 </details>
 
-### Distinguishing Different Virtual Environments
+#### Distinguishing Different Virtual Environments
 
 | 对象 | 主要提供什么？ | 是否各有独立客户内核？ |
 | --- | --- | --- |
@@ -783,9 +789,9 @@ Java 源程序
 | JVM | Java 字节码与语言运行时环境 | 没有 |
 | Python 虚拟环境 | 独立的 Python 包及相关环境配置 | 没有 |
 
-## Operating **System Generation（系统生成，SYSGEN）**
+### Operating **System Generation（系统生成，SYSGEN）**
 
-### Configuring the System for Specific Hardware
+#### Configuring the System for Specific Hardware
 
 **SYSGEN** 关注怎样使一套操作系统适合具体机器。操作系统可能面向一类机器设计，但实际机器的设备与配置各不相同，需要取得相应硬件信息并选择功能。
 
@@ -803,7 +809,7 @@ Java 源程序
 
 `SYSGEN` 表示配置与生成系统的概念；
 
-### Three Operating-System Generation Approaches
+#### Three Operating-System Generation Approaches
 
 | 方式 | 何时选择所需功能？ | 取舍 |
 | --- | --- | --- |
@@ -813,9 +819,9 @@ Java 源程序
 
 **SYSGEN** 决定 **系统包含什么、怎样适应机器** ；系统启动决定 **机器如何找到并开始执行它** 。
 
-## System Boot
+### System Boot
 
-### Where the Initial Boot Code Comes From
+#### Where the Initial Boot Code Comes From
 
 计算机刚上电时，操作系统还没有运行，因此不能依赖已经存在的操作系统服务来装入自己。
 
@@ -837,7 +843,7 @@ Java 源程序
 内核继续初始化、建立文件系统与服务环境
 ```
 
-### Multistage Boot Process
+#### Multistage Boot Process
 
 一种分阶段方式：位于固定存储位置的 **Boot Block（引导块）** 先装入更完整的引导程序，再由它装入内核。
 > 初始代码空间有限，因此可以逐步装入功能更完整的后续代码。

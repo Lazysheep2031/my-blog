@@ -7,7 +7,9 @@ category: 笔记
 draft: false
 ---
 
-## Joined Relations
+## Relations, Types, and Constraints
+
+### Joined Relations
 
 ```sql
 select name, course_id
@@ -34,7 +36,7 @@ where instructor.ID = teaches.ID;
 > 匹配不上的行要不要保留？
 
 
-### **Natural Join（自然连接）** `natural join`
+#### **Natural Join（自然连接）** `natural join`
 
 `natural join` 会：
 
@@ -60,7 +62,7 @@ from instructor natural join teaches;
 - 他教授的课程号 `course_id`
 
 
-#### `natural join` 的优点与风险
+##### `natural join` 的优点与风险
 
 **优点**
 
@@ -88,7 +90,7 @@ from instructor natural join teaches natural join course;
 所以 **Natural Join** 虽然方便，但不能无脑使用。
 
 
-### `join ... using(...)`
+#### `join ... using(...)`
 
 如果你知道要按哪个同名属性连接，但又不想让其他同名属性偷偷参与连接，可以写：
 
@@ -110,7 +112,7 @@ from (instructor natural join teaches)
 - 结果中公共列 `course_id` 只保留一份
 
 
-### `join ... on`
+#### `join ... on`
 
 如果连接条件不是简单的“同名列相等”，或者你想完全显式地控制条件，就用 `on`：
 
@@ -132,24 +134,24 @@ from instructor join teaches
 因此在真实开发里，`join ... on` 往往比 `natural join` 更稳妥。
 
 
-### **Outer Join（外连接）** `outer join`
+#### **Outer Join（外连接）** `outer join`
 
 普通的连接（**inner join（内连接）**）只保留匹配成功的元组。
 
 但有时我们不希望丢掉那些“没有匹配上”的数据，这时就需要 **Outer Join**。
 
-#### 1. `left outer join`
+##### 1. `left outer join`
 
 保留左表中的所有元组：
 
 - 匹配上的正常拼接
 - 匹配不上的右表属性补成 `null`
 
-#### 2. `right outer join`
+##### 2. `right outer join`
 
 与 `left outer join` 相反，保留右表中的所有元组。
 
-#### 3. `full outer join`
+##### 3. `full outer join`
 
 左右两边的元组都尽量保留，匹配不上的部分补 `null`。
 
@@ -168,9 +170,9 @@ from instructor join teaches
 > 尽量保留信息，而不是因为没有匹配就让数据消失。
 
 
-## SQL Data Types and Schemas
+### SQL Data Types and Schemas
 
-### **User-Defined Type（用户自定义类型）** `create type`
+#### **User-Defined Type（用户自定义类型）** `create type`
 
 例如：
 
@@ -199,7 +201,7 @@ create table department (
 - 强化语义表达
 
 
-### 域 `domain`
+#### 域 `domain`
 
 相比 type，domain 更进一步。
 
@@ -256,7 +258,7 @@ create domain student_id varchar(10) not null;
 **Foreign Key** 仍然要单独写。
 
 
-### **Large Object（大对象）** `blob / clob`
+#### **Large Object（大对象）** `blob / clob`
 
 数据库里有些数据不是小字符串或小数字，而是很大的对象，例如：
 
@@ -268,7 +270,7 @@ create domain student_id varchar(10) not null;
 
 这类数据可以用 **large object** 存储。
 
-#### `blob`
+##### `blob`
 
 `blob` = binary **large object**
 
@@ -280,7 +282,7 @@ create domain student_id varchar(10) not null;
 
 数据库把它当作一串字节，不关心内部内容。
 
-#### `clob`
+##### `clob`
 
 `clob` = character **large object**
 
@@ -308,7 +310,7 @@ create domain student_id varchar(10) not null;
 - 真正需要时再取具体内容
 
 
-## **Integrity Constraints（完整性约束）**
+### **Integrity Constraints（完整性约束）**
 
 **Integrity Constraint** 的目标是：
 
@@ -316,9 +318,9 @@ create domain student_id varchar(10) not null;
 - 防止合法操作把数据库改得不一致
 
 
-### `not null` 与 `unique`
+#### `not null` 与 `unique`
 
-#### `not null`
+##### `not null`
 
 ```sql
 name varchar(20) not null,
@@ -336,7 +338,7 @@ budget numeric(12,2) not null
 - 学号
 
 
-#### `unique`
+##### `unique`
 
 ```sql
 unique(email)
@@ -378,7 +380,7 @@ unique(course_id, sec_id, semester, year)
 - `email` 可以设置为 unique
 :::
 
-### `check (P)`
+#### `check (P)`
 
 `check` 用来表达：
 
@@ -408,7 +410,7 @@ check (year > 1759 and year < 2100)
 - 同一行内部字段之间的逻辑关系
 
 
-### `foreign key` 与 **Referential Integrity（参照完整性）**
+#### `foreign key` 与 **Referential Integrity（参照完整性）**
 
 **Foreign Key** 表达的是：
 
@@ -436,7 +438,7 @@ create table course (
 - 课程表里写了一个根本不存在的院系名
 
 
-### `on delete` / `on update`
+#### `on delete` / `on update`
 
 当被引用表中的记录被删除或修改时，引用它的表怎么处理？
 
@@ -463,7 +465,7 @@ foreign key (dept_name) references department(dept_name)
 - `restrict`：不允许这样删除或修改
 
 
-### **Self-Referencing Foreign Key（自引用外键）**
+#### **Self-Referencing Foreign Key（自引用外键）**
 
 **Foreign Key** 不一定引用别的表，也可以引用自己这张表。
 
@@ -512,7 +514,7 @@ create table person (
 这说明 **Integrity Constraint** 不仅影响“能不能这么写”，还影响“应该按什么顺序操作数据”。
 :::
 
-### 复杂约束、`assertion` 与 `trigger`
+#### 复杂约束、`assertion` 与 `trigger`
 
 前面几种约束都比较“局部”：
 
@@ -528,7 +530,7 @@ create table person (
 这种约束往往需要跨表检查。
 
 
-#### 带 **Subquery（子查询）** 的 `check`
+##### 带 **Subquery（子查询）** 的 `check`
 
 理论上 SQL 标准里可以写：
 
@@ -554,7 +556,7 @@ check ((course_id, sec_id, semester, year) in (
 > 有些 **Integrity Constraint** 是跨表的，普通 `check` 不够表达。
 
 
-#### `assertion`
+##### `assertion`
 
 SQL 标准提供了更强的机制：
 
@@ -578,7 +580,7 @@ check <predicate>;
 所以它更多是一个“理论上非常强的工具”。
 
 
-#### `trigger`
+##### `trigger`
 
 既然：
 
@@ -610,9 +612,11 @@ trigger 常用来做：
 
 
 
-## Views
+## Views and Indexes
 
-### 什么是 view
+### Views
+
+#### 什么是 view
 
 view 可以理解成：
 
@@ -641,7 +645,7 @@ view 可以理解成：
 3. 在逻辑结构改变时，给旧程序保留兼容接口
 
 
-### `create view`
+#### `create view`
 
 基本形式：
 
@@ -673,7 +677,7 @@ where dept_name = 'Biology';
 这里的 `faculty` 用起来就像一张普通表。
 
 
-### 复杂条件 view
+#### 复杂条件 view
 
 例如：
 
@@ -704,7 +708,7 @@ where course.course_id = section.course_id
 > 把一个经常要写的多表筛选查询封装成“一个名字”。
 
 
-### 带聚合的 view
+#### 带聚合的 view
 
 例如：
 
@@ -725,7 +729,7 @@ group by dept_name;
 - 所以要手动给 view 的列命名
 
 
-### View Expansion
+#### View Expansion
 
 view expansion 的核心思想是：
 
@@ -767,7 +771,7 @@ where building = 'Watson';
 > 普通 view 存的通常不是“数据副本”，而是“查询定义”。
 
 
-### View 可以基于 View 再定义
+#### View 可以基于 View 再定义
 
 上面的 `physics_fall_2009_watson` 就是一个典型例子：
 
@@ -777,7 +781,7 @@ where building = 'Watson';
 这说明 view 的本质确实更像“命名查询”。
 
 
-### View 的更新问题
+#### View 的更新问题
 
 既然 view 用起来像表，那么能不能对 view 做：
 
@@ -790,7 +794,7 @@ where building = 'Watson';
 > 有时可以，但很多时候不行。
 
 
-#### 例 1：简单 view 的插入问题
+##### Example: 向简单视图插入记录
 
 ```sql
 create view faculty as
@@ -829,7 +833,7 @@ values ('30765', 'Green', 'Music', null);
 > 更新 view，本质上必须能翻译成对底层真实表的更新。
 
 
-#### 例 2：多表 view 的更新更难
+##### Example: 更新多表视图
 
 ```sql
 create view instructor_info as
@@ -853,7 +857,7 @@ values ('69987', 'White', 'Taylor');
 所以多表连接得到的 view 往往没有唯一清晰的更新语义。
 
 
-### 什么是 updatable view
+#### 什么是 updatable view
 
 大多数数据库系统只允许对 **simple view** 进行更新。
 
@@ -874,7 +878,7 @@ values ('69987', 'White', 'Taylor');
 更新它才有可能被正确翻译回底层表。
 
 
-### `with check option`
+#### `with check option`
 
 再看一个典型 view：
 
@@ -922,7 +926,7 @@ with check option;
 - 不允许你通过 view 引入“改完后不再属于该 view”的数据
 
 
-### **Materialized View（物化视图）**
+#### **Materialized View（物化视图）**
 
 普通 view 通常只保存定义，不保存结果。
 
@@ -957,16 +961,16 @@ where total_salary > (
 就不需要每次都重新对 `instructor` 做 `group by + sum`。
 
 
-### 普通 view vs **materialized view**
+#### 普通 view vs **materialized view**
 
-#### 普通 view
+##### 普通 view
 
 - 存的是定义
 - 查询时现算
 - 总能反映底层表最新状态
 - 但复杂查询可能慢
 
-#### **materialized view**
+##### **materialized view**
 
 - 存的是结果
 - 查询时直接读结果
@@ -974,7 +978,7 @@ where total_salary > (
 - 但结果可能过期，需要维护
 
 
-### **Materialized view** 的维护问题
+#### **Materialized view** 的维护问题
 
 如果底层关系被更新：
 
@@ -995,7 +999,7 @@ where total_salary > (
 所以 **materialized view** 是一个典型的“性能换维护成本”的机制。
 
 
-### View 与 **Logical Data Independence（逻辑数据独立性）**
+#### View 与 **Logical Data Independence（逻辑数据独立性）**
 
 这是 view 的一个更高层作用。
 
@@ -1038,7 +1042,7 @@ from S1 natural join S2;
 所以 view 不只是“方便查询”，还是 **Database Schema（数据库模式）** 演化时的重要兼容层。
 
 
-## Indexes
+### Indexes
 
 索引的核心作用可以用一句话概括：
 
@@ -1100,7 +1104,7 @@ where ID = '12345';
 - 它是加速访问的数据结构
 
 
-### 索引的代价
+#### 索引的代价
 
 索引能提升查询速度，但代价是：
 
@@ -1110,7 +1114,9 @@ where ID = '12345';
 因此不是每一列都适合建索引。
 
 
-## Transactions
+## Transactions and Authorization
+
+### Transactions
 
 Transaction 是数据库系统里最重要的机制之一。
 
@@ -1142,11 +1148,11 @@ Transaction就是：
 - 要么像从未发生过一样
 
 
-### `commit` 与 `rollback`
+#### `commit` 与 `rollback`
 
 事务通常隐式开始，以两种方式之一结束：
 
-#### `commit`
+##### `commit`
 
 提交事务。
 
@@ -1154,7 +1160,7 @@ Transaction就是：
 
 - 这次事务中的所有修改正式生效
 
-#### `rollback`
+##### `rollback`
 
 回滚事务。
 
@@ -1164,7 +1170,7 @@ Transaction就是：
 - 像它从来没有发生过一样
 
 
-### MySQL 中的一个典型例子
+#### Example: 在 MySQL 中显式提交转账事务
 
 ```sql
 SET AUTOCOMMIT=0;
@@ -1194,11 +1200,11 @@ COMMIT;
 而Transaction的关键，恰恰是把多条语句捆成一个整体来提交或回滚。
 
 
-### ACID
+#### ACID
 
 事务的四个经典性质是 **ACID** 。
 
-#### 1. Atomicity（原子性）
+##### 1. Atomicity（原子性）
 
 事务中的操作：
 
@@ -1208,7 +1214,7 @@ COMMIT;
 这就是“all or nothing”。
 
 
-#### 2. Consistency（一致性）
+##### 2. Consistency（一致性）
 
 如果事务本身逻辑正确，那么它执行前后，数据库都应保持一致。
 
@@ -1219,7 +1225,7 @@ COMMIT;
 - 业务规则仍然成立
 
 
-#### 3. Isolation（隔离性）
+##### 3. Isolation（隔离性）
 
 多个事务可以并发执行，但每个事务都不该看到别的事务的中间状态。
 
@@ -1229,7 +1235,7 @@ COMMIT;
 - 但每个事务都应该像“自己单独运行”一样
 
 
-#### 4. Durability（持久性）
+##### 4. Durability（持久性）
 
 一旦事务成功 `commit`：
 
@@ -1237,7 +1243,7 @@ COMMIT;
 - 即使随后系统故障、断电，也不能丢
 
 
-### Transaction Boundaries
+#### Transaction Boundaries
 
 事务边界指的是：
 
@@ -1253,14 +1259,14 @@ COMMIT;
 > 把必须一起成功或失败的操作放进同一个事务。
 
 
-## Authorization
+### Authorization
 
 数据库不是所有用户都能随便访问所有数据的。
 
 权限控制就是为了解决这个问题。
 
 
-### 基本权限类型
+#### 基本权限类型
 
 对数据最常见的权限有：
 
@@ -1279,16 +1285,16 @@ COMMIT;
 
 所以数据库权限大致分成两层：
 
-#### 数据级权限
+##### 数据级权限
 
 - 能不能读、插、改、删数据
 
-#### 结构级权限
+##### 结构级权限
 
 - 能不能创建或修改数据库对象
 
 
-### `grant`
+#### `grant`
 
 SQL 用 `grant` 授予权限：
 
@@ -1315,7 +1321,7 @@ grant all privileges on department to U1;
 - U1 拥有 `department` 上的全部权限
 
 
-### `public`
+#### `public`
 
 `public` 表示：
 
@@ -1325,7 +1331,7 @@ grant all privileges on department to U1;
 因此把权限授给 `public`，相当于全面开放。
 
 
-### `revoke`
+#### `revoke`
 
 SQL 用 `revoke` 收回权限：
 
@@ -1344,7 +1350,7 @@ revoke select on branch from U1, U2, U3;
 表示收回这些用户对 `branch` 的查询权限。
 
 
-### 一个用户可能通过多条路径获得同一权限
+#### 一个用户可能通过多条路径获得同一权限
 
 这点非常重要。
 
@@ -1361,7 +1367,7 @@ revoke select on branch from U1, U2, U3;
 所以权限系统并不是简单的一对一关系，而是一张传播网络。
 
 
-### Roles
+#### Roles
 
 role 可以理解成：
 
@@ -1406,7 +1412,7 @@ grant select on takes to instructor;
 :::
 
 
-### role 可以继承
+#### role 可以继承
 
 例如：
 
@@ -1434,7 +1440,7 @@ grant dean to Satoshi;
 - 所以也拥有 `instructor` 那部分权限
 
 
-### View 与权限控制
+#### View 与权限控制
 
 view 不只是查询工具，也是权限控制工具。
 
@@ -1464,7 +1470,7 @@ grant select on geo_instructor to geo_staff;
 > 把“整张表”裁剪成“可安全开放的窗口”。
 
 
-### `references` 权限
+#### `references` 权限
 
 除了读写数据外，还有一种容易忽略的权限：
 
@@ -1485,7 +1491,7 @@ grant references (dept_name) on department to Mariano;
 它属于一种“结构依赖级”的权限。
 
 
-### `with grant option`
+#### `with grant option`
 
 默认情况下，一个用户即使得到了某项权限，也不能继续把它转授给别人。
 
@@ -1503,7 +1509,7 @@ grant select on department to Amit with grant option;
 这就让权限可以继续传播。
 
 
-### **Authorization Graph（权限传播图）**
+#### **Authorization Graph（权限传播图）**
 
 一旦允许转授，就会形成：
 
@@ -1519,13 +1525,13 @@ grant select on department to Amit with grant option;
 > 从根授权者到他之间是否还存在一条有效路径。
 
 
-### `cascade` 与 `restrict`
+#### `cascade` 与 `restrict`
 
 当你收回权限时，就会遇到一个问题：
 
 > 如果被收回者又把这个权限授给了别人，该怎么办？
 
-#### `cascade`
+##### `cascade`
 
 ```sql
 revoke select on department from Amit cascade;
@@ -1539,7 +1545,7 @@ revoke select on department from Amit cascade;
 这叫级联撤销。
 
 
-#### `restrict`
+##### `restrict`
 
 ```sql
 revoke select on department from Amit restrict;
@@ -1556,7 +1562,7 @@ revoke select on department from Amit restrict;
 - `restrict`：一旦会波及别人，就直接禁止这次回收
 
 
-### 只撤销转授权，不撤销实际权限
+#### 只撤销转授权，不撤销实际权限
 
 还可以写：
 

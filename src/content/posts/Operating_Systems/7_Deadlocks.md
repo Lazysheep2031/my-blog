@@ -7,17 +7,19 @@ category: 笔记
 draft: false
 ---
 
-## The **Deadlock（死锁）** Problem
+## Modeling and Characterizing Deadlocks
+
+### The **Deadlock（死锁）** Problem
 
 **Deadlock**：一组进程中的每个进程都在等待一个事件，而该事件只能由这组进程中的其他进程触发。
 
 **暂时等待资源不等于Deadlock。** 判断时要看等待能否通过正常执行与释放资源解除； **Deadlock** 也可以只涉及系统中的一部分进程。
 
-### Two Disk Drives
+#### Two Disk Drives
 
 系统只有两个磁盘驱动器，两个进程各持有一个，并且都需要再获得一个才能继续。若它们保持已有资源、等待对方释放，双方都会停住。
 
-### Two Semaphores
+#### Two Semaphores
 
 两个 **Semaphore（信号量）** 初值均为 `1`。
 
@@ -57,7 +59,7 @@ signal(A);                 signal(B);
 
 </details>
 
-## System Model
+### System Model
 
 系统有 $m$ 种资源类型：
 
@@ -75,9 +77,9 @@ Request：申请资源 → Use：使用资源 → Release：释放资源
 
 申请暂时无法满足时，进程可能等待。
 
-## **Deadlock** Characterization
+### **Deadlock** Characterization
 
-### Necessary Conditions
+#### Necessary Conditions
 
 **Deadlock** 发生需要同时满足以下四个必要条件。
 
@@ -97,7 +99,7 @@ $$
 
 **保证其中至少一个条件始终不成立，就能预防Deadlock。**
 
-### **Resource-Allocation Graph（资源分配图）**
+#### **Resource-Allocation Graph（资源分配图）**
 
 **Resource-Allocation Graph** 是有向图 $G=(V,E)$，顶点分为进程与资源类型两类：
 
@@ -112,7 +114,7 @@ $$
 
 **进程指向资源表示“想要”；资源指向进程表示“已经给出”。** 多实例类型的一条 **Assignment Edge** 只代表一个实例。
 
-### Example
+##### Example: Detecting Deadlock in Resource-Allocation Graphs
 
 1. **A Graph Without Deadlock**
 
@@ -197,7 +199,7 @@ $$
 
 </details>
 
-### Basic Facts
+#### Basic Facts
 
 普通 **Resource-Allocation Graph** 的判定规则为：
 
@@ -213,7 +215,9 @@ $$
 
 **存在多实例资源类型时**：有环只说明可能 **Deadlock**，还要分析是否存在能够释放资源的进程。
 
-## Methods for Handling Deadlocks
+## Prevention and Avoidance
+
+### Methods for Handling Deadlocks
 
 处理思路按介入时机可以分为：
 
@@ -224,11 +228,11 @@ $$
 | **检测与恢复（Detection and Recovery）** | 允许 **Deadlock** 发生，检测后解除 | 检测开销、回滚或丢失已完成工作 |
 | **忽略通用Deadlock处理** | 不提供覆盖所有资源的全局处理方案，由开发者或用户处理相应问题 | 出现 **Deadlock** 时可能需要外部干预 |
 
-## **Deadlock** Prevention
+### **Deadlock** Prevention
 
 核心方法：**约束资源申请或使用方式，使至少一个必要条件始终不成立。**
 
-### Mutual Exclusion
+#### Mutual Exclusion
 
 对可以安全共享的资源，避免不必要的独占。例如只读文件可供多个进程同时读取。
 
@@ -236,7 +240,7 @@ $$
 
 但 **缩小锁范围只能减少竞争，不能独立保证无Deadlock**；多个细粒度锁之间仍可能形成环。
 
-### **Hold and Wait**
+#### **Hold and Wait**
 
 要求进程在申请资源时不持有其他资源。给出两种协议：
 
@@ -257,7 +261,7 @@ $$
 
 **注意**：依次执行多个阻塞式 `wait()`，并不等于“一次取得全部资源”。若拿到前几个锁后继续持锁等待，仍然存在 **Hold and Wait**。
 
-### **No Preemption**
+#### **No Preemption**
 
 允许在规定条件下收回资源。协议是：
 
@@ -277,7 +281,7 @@ $$
 
 正在更新共享数据时，强行让另一个进程进入可能破坏一致性。
 
-### **Circular Wait**
+#### **Circular Wait**
 
 给资源类型规定全序 $F$，要求进程 **按严格递增的编号申请**：
 
@@ -306,9 +310,9 @@ $$
 
 </details>
 
-## **Deadlock** Avoidance
+### **Deadlock** Avoidance
 
-### Additional Information
+#### Additional Information
 
 **Deadlock** 避免保留动态申请资源的能力，但在批准分配前判断：**分配后是否仍能保证所有进程完成？**
 
@@ -316,7 +320,7 @@ $$
 
 准确知道未来最大需求在实际程序中可能很困难。
 
-### **Safe State（安全状态）** and **Safe Sequence（安全序列）**
+#### **Safe State（安全状态）** and **Safe Sequence（安全序列）**
 
 **Safe State**：存在一个包含全部进程的 **Safe Sequence**，即便每个进程都提出其声明范围内的最大剩余需求，也可以按照这个顺序依次满足、完成并回收资源。
 
@@ -330,7 +334,7 @@ $$
 
 **Safe Sequence至少存在一个即可，可以不唯一。** 它是证明资源分配可行的顺序。
 
-### Safe, Unsafe, and Deadlocked States
+#### Safe, Unsafe, and Deadlocked States
 
 $$
 \text{Safe}\Rightarrow\text{当前无死锁},
@@ -371,7 +375,7 @@ $$
 
 </details>
 
-### **Resource-Allocation Graph** Algorithm
+#### **Resource-Allocation Graph** Algorithm
 
 在普通 **Resource-Allocation Graph** 上增加 **Claim Edge（声明边）**：
 
@@ -393,7 +397,7 @@ $$
 
 资源可用时，**试把Request Edge改为Assignment Edge**，检查包括其余 **Claim Edge** 在内的整张图。转换后无环才批准；有环则延迟请求。 **Claim Edge** 变成同向的 **Request Edge** 仅改变边的状态，安全性检查的关键是后续分配时的边反向。
 
-#### Example
+##### Example: Safe and Unsafe Allocations
 
 **Safe and Unsafe Allocations**
 
@@ -427,13 +431,13 @@ $$
 
 **两种有环**：单实例普通图中的实际请求环表示 **Deadlock**；加入 **Claim Edge** 的避免算法中，含潜在请求的环表示不安全，可能尚未形成实际 **Deadlock**。
 
-### **Banker's Algorithm（银行家算法）**
+#### **Banker's Algorithm（银行家算法）**
 
 **Banker's Algorithm** 处理多实例资源：先试分配，再检查安全性，只有新状态安全才正式批准。
 
 前提：进程预先声明每种资源的最大需求，最大需求不超过系统相应资源总量；请求可能需要等待；进程取得所需资源后，能够在有限时间内完成并释放资源。
 
-#### Data Structures
+##### Data Structures
 
 设 $n$ 为进程数，$m$ 为资源类型数。
 
@@ -467,7 +471,7 @@ $$
 
 例如 $(1,2,2)\le(3,3,2)$ 成立
 
-#### Safety Algorithm
+##### Safety Algorithm
 
 用两个临时变量模拟后续执行：
 
@@ -530,7 +534,7 @@ $$
 
 </details>
 
-#### Resource-Request Algorithm
+##### Resource-Request Algorithm
 
 $Request_i$ 表示 $P_i$ **本次** 请求的资源向量，按以下顺序处理。
 
@@ -572,7 +576,7 @@ $$
 
 **能够立即拿出这些资源，仅说明通过第二步；能否批准还取决于第三步。**
 
-#### Example
+##### Example: Initial Safety Check
 
 **Initial Safety Check**
 
@@ -810,7 +814,7 @@ $P_1$ 此前已获批的分配保持不变。检查结果表示 **这次请求�
 
 </details>
 
-#### Practical Costs and Exam Workflow
+##### Practical Costs and Exam Workflow
 
 **预先声明最大需求不容易；每次请求都运行安全性检查也有开销。**
 
@@ -834,11 +838,13 @@ Work = 新 Available，Finish 重新初始化
 
 **安全性检查得出的“不安全”，与下面Deadlock检测得出的“已Deadlock”，判断目标不同。**
 
-## **Deadlock** Detection
+## Detection and Recovery
+
+### **Deadlock** Detection
 
 检测策略允许系统进入 **Deadlock**，再通过 **检测算法＋恢复机制** 处理。其任务是判断当前请求和资源占有关系是否已经无法继续，不要求预先知道所有进程的最大需求。
 
-### Single Instance of Each Resource Type
+#### Single Instance of Each Resource Type
 
 每种资源只有一个实例时，可将 **Resource-Allocation Graph** 转成 **Wait-for Graph（等待图）**：只保留进程节点，将
 
@@ -862,7 +868,7 @@ $$
 
 **只需找到任意一个环，不要求环覆盖所有进程。**
 
-#### Example
+##### Example: Resource-Allocation Graph and Wait-for Graph
 
 **Resource-Allocation Graph and Wait-for Graph**
 
@@ -902,7 +908,7 @@ $$
 
 **深度优先搜索（Depth-First Search）** 可沿等待边推进；若再次走到当前搜索路径上的节点，就找到了环。实现时需要区分“仍在当前路径上”与“以前访问过、已经搜索结束”，不能把所有指向已访问节点的边都当成环。
 
-### Several Instances of a Resource Type
+#### Several Instances of a Resource Type
 
 多实例情形不能仅凭普通等待关系中的环判断 **Deadlock**。检测算法使用：
 
@@ -914,7 +920,7 @@ $$
 
 **这里不使用 `Max`，也不计算 `Need = Max − Allocation`。** **Banker's Algorithm** 中的 `Request_i` 是本次申请向量；这里把所有进程当前待满足请求逐行放入一个矩阵。
 
-### Detection Algorithm
+#### Detection Algorithm
 
 初始化：
 
@@ -980,7 +986,7 @@ Finish[i] ← (Allocation[i] 是零向量)
 
 </details>
 
-### Example
+##### Example: How One Additional Request Can Cause Deadlock
 
 1. **No Available Resources but No Deadlock**
 
@@ -1081,7 +1087,7 @@ P41 上一次模拟最终得到的 $(7,2,6)$ 不是真实释放后的资源；�
 
 </details>
 
-### Safety Algorithm vs Detection Algorithm
+#### Safety Algorithm vs Detection Algorithm
 
 | 比较项 | 安全性算法 | **Deadlock** 检测算法 |
 | --- | --- | --- |
@@ -1093,7 +1099,7 @@ P41 上一次模拟最终得到的 $(7,2,6)$ 不是真实释放后的资源；�
 | 更新 | `Work += Allocation[i]` | `Work += Allocation[i]` |
 | 最后有 `false` | 不安全，未必已经 **Deadlock** | 按检测模型判为已 **Deadlock** |
 
-### Detection-Algorithm Usage
+#### Detection-Algorithm Usage
 
 检测频率需要考虑： **Deadlock** 可能多频繁地发生，以及延迟发现会影响多少进程、付出多大恢复代价。
 
@@ -1101,13 +1107,13 @@ P41 上一次模拟最终得到的 $(7,2,6)$ 不是真实释放后的资源；�
 
 选择包括：请求无法立即满足时检测，或按一定时间间隔检测。任意时刻发现多个环后，通常难以仅凭当前快照判断哪一个请求最先使系统陷入 **Deadlock**； **Deadlock** 由相互依赖共同形成，也不宜简单归咎于单一进程。
 
-## Recovery from **Deadlock**
+### Recovery from **Deadlock**
 
 检测后可通知操作者手动处理，也可以自动恢复。两条主要路径是：**终止部分进程，或从进程处抢占资源**，使其余进程能够继续。
 
 处理的目标在于 **解除资源依赖，让系统重新推进**。终止进程和回滚都会付出代价，需要结合资源语义清理状态。
 
-### Process Termination
+#### Process Termination
 
 **终止全部Deadlock进程**：可以直接打破这些进程之间的 **Deadlock**，但会丢弃大量已完成工作，可能需要整体重做。
 
@@ -1132,7 +1138,7 @@ $$
 
 </details>
 
-### Victim Selection
+#### Victim Selection
 
 选择因素包括：进程优先级、已运行多久与预计剩余时间、已经使用的资源、完成还需要的资源、总共需要终止多少进程，以及它是交互式任务还是批处理任务。
 
@@ -1144,7 +1150,7 @@ $$
 
 **这些目标可能冲突，没有一种简单排序在所有场景下都最优；把所有指标堆入复杂策略也不自动带来更好结果。**
 
-### Resource Preemption
+#### Resource Preemption
 
 依次从部分进程收回资源，交给其他进程，直到 **Deadlock** 解除。三个问题：
 

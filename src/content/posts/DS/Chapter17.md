@@ -7,9 +7,11 @@ category: 笔记
 draft: false
 ---
 
-## Transaction Concept
+## Transactions and ACID
 
-### 事务的定义
+### Transaction Concept
+
+#### 事务的定义
 
 事务是数据库应用中的一个 **逻辑工作单元** 。
 
@@ -34,7 +36,7 @@ draft: false
 
 这些操作如果只执行一部分，数据库就会进入错误状态。
 
-### 转账例子
+#### Example: 银行转账事务
 
 从账户 `A` 向账户 `B` 转账 50 元：
 
@@ -70,7 +72,7 @@ A + B = 200
 
 总余额没有变化，只是钱从 A 转移到了 B。
 
-### 事务管理要解决的问题
+#### 事务管理要解决的问题
 
 事务系统主要处理两类风险。
 
@@ -101,11 +103,11 @@ read(A), read(B), print(A + B)
 - 并发执行时，不能让其他事务看到危险的中间结果
 
 
-## ACID Properties
+### ACID Properties
 
 ACID 是事务正确性的四个核心性质。
 
-### Atomicity
+#### Atomicity
 
 原子性要求：
 
@@ -127,7 +129,7 @@ B := B + 50
 
 不能只扣 A，不加 B。
 
-### Consistency
+#### Consistency
 
 一致性要求：
 
@@ -172,7 +174,7 @@ A + B 的总和不变
 - 成功提交后必须恢复到一致状态
 :::
 
-### Isolation
+#### Isolation
 
 隔离性要求：
 
@@ -199,7 +201,7 @@ T2 再开始执行
 允许并发执行，同时保证效果等价于某个串行执行
 ```
 
-### Durability
+#### Durability
 
 持久性要求：
 
@@ -219,7 +221,7 @@ T2 再开始执行
 
 具体机制会在恢复系统章节展开。
 
-### ACID 中系统和程序员的分工
+#### ACID 中系统和程序员的分工
 
 | 性质 | 主要责任方 | 说明 |
 |---|---|---|
@@ -235,7 +237,7 @@ T2 再开始执行
 - 错误的业务逻辑即使被完整提交，也可能破坏数据库语义
 
 
-## A Simple Transaction Model
+### A Simple Transaction Model
 
 这一章先用一个简单模型研究事务。
 
@@ -248,7 +250,7 @@ write(X)
 
 这样可以先分析事务并发的本质。
 
-### read 和 write
+#### read 和 write
 
 `read(X)`：
 
@@ -268,7 +270,7 @@ write(X)
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260602104914.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### 存储结构与故障语义
+#### 存储结构与故障语义
 
 事务恢复相关的三类存储。
 
@@ -294,7 +296,7 @@ write(X)
 数据库在通知用户 `commit` 成功前，必须确保提交结果或恢复所需日志已经足够可靠。
 
 
-## Transaction State
+### Transaction State
 
 一个事务在执行过程中会处于以下状态。
 
@@ -339,7 +341,7 @@ None or All
 - 要么完全提交
 - 要么完全回滚
 
-### Partially committed 和 Committed 的区别
+#### Partially committed 和 Committed 的区别
 
 `Partially committed` 只是说明事务的最后一条语句已经执行完，事务还没有真正完成提交确认。
 
@@ -350,9 +352,11 @@ None or All
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260602105305.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
 
-## Concurrent Executions
+## Concurrent Execution and Its Anomalies
 
-### 为什么要并发执行
+### Concurrent Executions
+
+#### 为什么要并发执行
 
 数据库允许多个事务并发执行，主要有两个好处。
 
@@ -382,7 +386,7 @@ T2: using CPU
 
 并发执行的收益很明显，但代价是需要处理并发异常。
 
-### 并发执行的异常
+#### 并发执行的异常
 
 四类典型异常：
 
@@ -396,7 +400,7 @@ T2: using CPU
 > 多个事务的 read/write 操作交错执行，并且没有足够的隔离控制。
 
 
-## **Lost Update**
+#### **Lost Update**
 
 **Lost Update** 指：两个事务基于同一个旧值进行修改，后写入的结果覆盖了先写入的结果。
 
@@ -434,7 +438,7 @@ A = 99
 这个异常本质上是 **read-modify-write** 操作没有被当作一个整体保护。
 
 
-## Dirty Read
+#### Dirty Read
 
 脏读指：一个事务读取了另一个尚未提交事务写出的值。
 
@@ -465,7 +469,7 @@ rollback
 脏读通常会破坏 **recoverability（可恢复性）**。
 
 
-## **Unrepeatable Read**
+#### **Unrepeatable Read**
 
 **Unrepeatable Read** 指：同一个事务内，两次读取同一个数据项，得到不同结果。
 
@@ -497,7 +501,7 @@ A = 99
 如果 T1 的业务逻辑依赖“同一事务内重复读取结果稳定”，这个交错执行就会出错。
 
 
-## **Phantom Problem**
+#### **Phantom Problem**
 
 **Phantom Problem** 指：一个事务按某个谓词条件查询一批记录，另一个事务插入或删除满足该条件的记录，导致前后两次查询结果集合变化。
 
@@ -537,9 +541,11 @@ where age = 18;
 在简单 read/write 模型中， **Phantom Problem** 不容易表达，因为它涉及谓词读取 `predicate read`。
 
 
-## Schedules
+## Schedules and Serializability
 
-### Schedule 的定义
+### Schedules
+
+#### Schedule 的定义
 
 调度（schedule）描述多个事务并发执行时，各条指令的实际时间顺序。
 
@@ -564,7 +570,7 @@ write(A)
 
 schedule 中也必须保持这个顺序。
 
-### commit 和 abort
+#### commit 和 abort
 
 如果事务成功完成：
 
@@ -580,7 +586,7 @@ abort 是最后一步
 
 通常默认事务在成功执行完最后一条语句后会提交。
 
-### **Serial Schedule（串行调度）**
+#### **Serial Schedule（串行调度）**
 
 **Serial Schedule** 指事务一个接一个执行，中间没有交错。
 
@@ -591,7 +597,7 @@ T1: 从 A 转 50 到 B
 T2: 从 A 转出 A 余额的 10% 到 B
 ```
 
-#### Schedule 1：T1 后跟 T2
+##### Schedule 1：T1 后跟 T2
 
 ```text
 初始：A = 100, B = 100
@@ -622,7 +628,7 @@ commit
 A = 45, B = 155, A + B = 200
 ```
 
-#### Schedule 2：T2 后跟 T1
+##### Schedule 2：T2 后跟 T1
 
 ```text
 初始：A = 100, B = 100
@@ -659,11 +665,11 @@ A = 40, B = 160, A + B = 200
 
 > 串行执行不要求所有串行顺序结果完全相同，只要求每个串行顺序都是一致的。
 
-### Concurrent Schedule
+#### Concurrent Schedule
 
 并发调度允许事务交错执行。
 
-#### Schedule 3：并发但正确
+##### Schedule 3：并发但正确
 
 Schedule 3：
 
@@ -698,7 +704,7 @@ A = 45, B = 155, A + B = 200
 
 它和 Schedule 1 的效果相同，所以这个并发调度是正确的。
 
-#### Schedule 4：并发且错误
+##### Schedule 4：并发且错误
 
 ```text
 初始：A = 100, B = 100
@@ -732,9 +738,9 @@ A = 50, B = 110, A + B = 160
 `A + B` 没有保持不变，因此 Schedule 4 是错误调度。
 
 
-## **Serializability（可串行化）**
+### **Serializability（可串行化）**
 
-### 基本假设
+#### 基本假设
 
 **Serializability** 分析建立在一个基本假设上：
 
@@ -748,7 +754,7 @@ A = 50, B = 110, A + B = 160
 
 如果某个并发调度的效果等价于某个 **Serial Schedule**，那么这个并发调度也应该是正确的。
 
-### **Serializability** 的含义
+#### **Serializability** 的含义
 
 定义：
 
@@ -781,11 +787,11 @@ A = 50, B = 110, A + B = 160
 因此 Schedule 3 与 Schedule 1 在视图上等价。
 
 
-## **Conflict Serializability**
+#### **Conflict Serializability**
 
 **Conflict Serializability** 只关注 read/write 操作之间的冲突关系。
 
-### Conflict 的定义
+##### Conflict 的定义
 
 设 `li` 是事务 `Ti` 的一条指令，`lj` 是事务 `Tj` 的一条指令。
 
@@ -812,7 +818,7 @@ A = 50, B = 110, A + B = 160
 
 如果两个相邻操作不冲突，交换它们不会改变最终效果。
 
-### Conflict Equivalent
+##### Conflict Equivalent
 
 如果一个 schedule `S` 可以通过一系列 **非冲突相邻操作交换** 变成另一个 schedule `S'`，则：
 
@@ -826,7 +832,7 @@ S 和 S' conflict equivalent
 - 不能打乱单个事务内部顺序
 - 不能交换会影响读写结果的操作
 
-### Conflict Serializable
+##### Conflict Serializable
 
 如果 schedule `S` conflict equivalent 于某个串行 schedule，则：
 
@@ -842,7 +848,7 @@ T1 -> T2
 
 所以 Schedule 3 是 conflict serializable。
 
-### 反例
+##### 反例
 
 **Non-Conflict-Serializable Schedule（不可冲突可串行化调度）**：
 
@@ -879,9 +885,9 @@ T3 -> T4 -> T3
 所以它不是 conflict serializable。
 
 
-## Testing for **Conflict Serializability**
+##### Testing for **Conflict Serializability**
 
-### **Precedence Graph（前驱图）**
+###### **Precedence Graph（前驱图）**
 
 **Precedence Graph** 用于判定一个 schedule 是否 conflict serializable。
 
@@ -900,7 +906,7 @@ Ti -> Tj
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260602110414.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### 判定规则
+###### 判定规则
 
 核心定理：
 
@@ -929,7 +935,7 @@ Ti -> Tj
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260602110441.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### 例子
+###### Example: Testing a Schedule for Conflict Serializability
 
 Schedule A 涉及事务：
 
@@ -966,13 +972,13 @@ T1, T3, T2, T4
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260602110453.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
 
-## **View Serializability**
+#### **View Serializability**
 
 **Conflict Serializability** 较强，很多正确的调度会被排除。
 
 **View Serializability** 使用更宽松的等价关系：只要求每个读操作“看到”的值一致，并且最终写入者一致。
 
-### View Equivalent
+##### View Equivalent
 
 两个 schedule `S` 和 `S'` view equivalent，需要对每个数据项 `Q` 满足三条规则。
 
@@ -988,11 +994,11 @@ T1, T3, T2, T4
 
 如果在 `S` 中，最后写 `Q` 的事务是 `Tk`，那么在 `S'` 中，最后写 `Q` 的事务也必须是 `Tk`。
 
-### View Serializable
+##### View Serializable
 
 如果 schedule `S` view equivalent 于某个串行 schedule，则 `S` 是 view serializable。
 
-### 和 **Conflict Serializability** 的关系
+##### 和 **Conflict Serializability** 的关系
 
 关系是：
 
@@ -1029,7 +1035,7 @@ T27 -> T28 -> T29
 原因在于其中存在 blind write 相关情况，使得冲突图可能出现环，但从“读到什么值”和“最终谁写入”的角度看，它仍能对应一个串行执行。
 
 
-## Other Notions of **Serializability**
+#### Other Notions of **Serializability**
 
 有些调度最终结果和某个 **Serial Schedule** 相同，但这种等价性无法只靠 read/write 冲突或 view equivalence 判断。
 
@@ -1059,7 +1065,9 @@ T27 -> T28 -> T29
 ```
 
 
-## **Recoverability**
+## Recovery and Concurrency Control
+
+### **Recoverability**
 
 **Serializability** 主要解决隔离性。
 
@@ -1067,7 +1075,7 @@ T27 -> T28 -> T29
 
 所以还需要 **recoverability**。
 
-### Recoverable Schedule
+#### Recoverable Schedule
 
 定义：
 
@@ -1099,7 +1107,7 @@ abort
 
 如果 T9 在 T8 提交前就提交，而 T8 后来 abort，则系统无法正确恢复。
 
-### Cascading Rollback
+#### Cascading Rollback
 
 级联回滚指：一个事务失败，导致多个依赖它的事务也必须回滚。
 
@@ -1126,7 +1134,7 @@ T12 也必须回滚
 
 这会撤销大量已经做过的工作，代价很高。
 
-### Cascadeless Schedule
+#### Cascadeless Schedule
 
 无级联调度要求：
 
@@ -1156,7 +1164,7 @@ Cascadeless schedule => Recoverable schedule
 实际系统通常更希望限制调度为 cascadeless。
 
 
-## Concurrency Control Protocols
+### Concurrency Control Protocols
 
 数据库系统必须保证所有可能出现的调度满足：
 
@@ -1206,13 +1214,13 @@ preferably cascadeless
 | 强隔离 | 性能下降 |
 | 弱隔离 | 程序员要承担更多一致性风险 |
 
-### **Precedence Graph** 不是运行时检查机制
+#### **Precedence Graph** 不是运行时检查机制
 
 **Precedence Graph**、冲突边和拓扑排序主要是用来理解与证明调度正确性的数学工具。实际 DBMS 通常不会等一个 schedule 形成后再检查它有没有环，因为那时错误读写、错误输出或不可恢复提交可能已经发生。
 
 更实际的做法是：设计并发控制协议，让事务在运行过程中就遵守某些访问规则，从源头避免 **Nonserializable（不可串行化）**、不可恢复或级联回滚的调度。
 
-### 三类并发控制协议预告
+#### 三类并发控制协议预告
 
 只给出协议类型的概览，具体机制在后续并发控制章节展开。
 
@@ -1242,7 +1250,9 @@ Read phase -> Validation phase -> Write phase
 如果验证阶段发现冲突，再回滚或重启事务。
 
 
-## Weak Levels of Consistency
+## Isolation and SQL Transactions
+
+### Weak Levels of Consistency
 
 有些应用可以接受弱一致性。
 
@@ -1262,7 +1272,7 @@ Read phase -> Validation phase -> Write phase
 
 可以牺牲一定准确性。
 
-### 只读事务与多版本思想
+#### 只读事务与多版本思想
 
 对只读事务，数据库可以采用多版本思想减少阻塞：写事务生成数据的新版本，已经开始的只读事务继续读取旧的一致版本。这样读事务可以在较强的一致性要求下尽量不阻塞写事务。
 
@@ -1277,7 +1287,7 @@ accuracy <-> performance
 ```
 
 
-## Transaction **Isolation Levels**
+### Transaction **Isolation Levels**
 
 SQL 标准定义了多个事务 **Isolation Level**。
 
@@ -1290,7 +1300,7 @@ Read Committed
 Read Uncommitted
 ```
 
-### Serializable
+#### Serializable
 
 最强 **Isolation Level**。
 
@@ -1308,7 +1318,7 @@ Read Uncommitted
 
 例如教材和课件都提醒：Oracle、PostgreSQL 等系统默认支持或常用的并发行为可能是 snapshot isolation 或 read committed，而 snapshot isolation 不属于 SQL 标准 **Isolation Level**。
 
-### Repeatable Read
+#### Repeatable Read
 
 要求：
 
@@ -1328,7 +1338,7 @@ Read Uncommitted
 
 也就是可能仍然受 phantom 类问题影响。
 
-### Read Committed
+#### Read Committed
 
 要求：
 
@@ -1352,7 +1362,7 @@ Read committed 可以避免 dirty read，但可能出现：
 
 许多数据库系统默认使用 read committed。
 
-### Read Uncommitted
+#### Read Uncommitted
 
 最低 **Isolation Level**。
 
@@ -1366,7 +1376,7 @@ Read committed 可以避免 dirty read，但可能出现：
 
 它适合对精度要求低、性能要求高的近似读取场景。
 
-### **Isolation Level** 对比
+#### **Isolation Level** 对比
 
 | **Isolation Level** | 是否可读未提交数据 | 重复读是否稳定 | 是否保证 **Serializability** | 典型风险 |
 |---|---:|---:|---:|---|
@@ -1386,9 +1396,9 @@ Dirty write 指：
 ```
 
 
-## Transaction Definition in SQL
+### Transaction Definition in SQL
 
-### SQL 中的事务开始和结束
+#### SQL 中的事务开始和结束
 
 在 SQL 中，事务通常是隐式开始的。
 
@@ -1421,7 +1431,7 @@ commit;
 rollback;
 ```
 
-### **Autocommit（自动提交）**
+#### **Autocommit（自动提交）**
 
 大多数数据库系统默认开启 **Autocommit**。
 
@@ -1466,7 +1476,7 @@ try {
 connection.setAutoCommit(true);
 ```
 
-### 设置 **Isolation Level**
+#### 设置 **Isolation Level**
 
 SQL 中可以在事务开始时设置 **Isolation Level**。
 
@@ -1493,7 +1503,7 @@ connection.setTransactionIsolation(
 - 不同 DBMS 对同名 **Isolation Level** 的实现细节也可能不同
 
 
-## Transaction Boundaries
+### Transaction Boundaries
 
 事务边界指：
 
@@ -1501,7 +1511,7 @@ connection.setTransactionIsolation(
 
 这不是纯技术问题，也涉及业务语义。
 
-### 例子：订一张票 vs 订多张票
+#### Example: 订一张票 vs 订多张票
 
 如果用户只订一张票：
 
@@ -1539,7 +1549,7 @@ connection.setTransactionIsolation(
 - 用户接受部分成功
 - 系统希望减少锁持有时间
 
-### 例子：订票和支付是否放在同一事务
+#### Example: 订票和支付是否放在同一事务
 
 如果把订票和支付放在一个事务：
 

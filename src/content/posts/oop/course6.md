@@ -7,9 +7,11 @@ category: 笔记
 draft: false
 ---
 
-## Composition：组合复用
+## 组合与继承基础
 
-### 组合的语义：has-a
+### Composition：组合复用
+
+#### 组合的语义：has-a
 
 组合（composition）指：
 
@@ -35,7 +37,7 @@ Effective C++ Item 38 的观点：
 
 所以，很多时候如果只是想复用某个类的内部实现，更适合用组合，而不是公有继承。
 
-### 两种组合方式
+#### 两种组合方式
 
 组合主要有两种方式：
 
@@ -44,7 +46,7 @@ Effective C++ Item 38 的观点：
 | 直接拥有 | Direct, owns | `Y y;` | `X` 拥有 `Y`，生命周期绑定 |
 | 间接引用 / 共享 | By reference, shares | `Y* p;` / `Y& r;` | `X` 指向 / 借用 / 共享外部 `Y` |
 
-#### 直接拥有
+##### 直接拥有
 
 字段直接是对象本身：
 
@@ -71,7 +73,7 @@ private:
 
 它们适合被 `Employee` 直接拥有。
 
-#### 间接引用 / 共享
+##### 间接引用 / 共享
 
 字段存的是指针或引用：
 
@@ -102,7 +104,7 @@ private:
 };
 ```
 
-### 组合对象的初始化
+#### 组合对象的初始化
 
 组合对象本质上也是成员字段，所以应该在 **constructor initializer list（构造函数初始化列表）** 中完成初始化。
 
@@ -142,7 +144,7 @@ SavingsAccount::SavingsAccount(const string& name,
 - `m_balance(0, cents)` 调用 `Currency` 的 **Constructor**；
 - **Initializer List（初始化列表）** 把参数直接传给成员对象的子 **Constructor**。
 
-#### 不推荐的写法
+##### 不推荐的写法
 
 ```cpp
 SavingsAccount::SavingsAccount(const string& name,
@@ -163,7 +165,7 @@ SavingsAccount::SavingsAccount(const string& name,
 
 结论：成员对象需要构造参数时，应优先使用 **Initializer List**。
 
-### 组合后的函数实现：把工作转派出去
+#### 组合后的函数实现：把工作转派出去
 
 组合以后，不应该越过抽象边界去读取被组合对象的内部数据。更好的做法是：
 
@@ -198,9 +200,9 @@ void SavingsAccount::print()
 - 把职责分派给真正拥有该数据的对象。
 
 
-## Inheritance：继承复用
+### Inheritance：继承复用
 
-### 继承的语义：is-a
+#### 继承的语义：is-a
 
 继承（inheritance）表示：
 
@@ -223,7 +225,7 @@ void SavingsAccount::print()
 | composition | `A has a B` | `Car has an engine` |
 | inheritance | `A is a B` | `Manager is an Employee` |
 
-### **Base Class（基类）** / **Derived Class（派生类）** 术语
+#### **Base Class（基类）** / **Derived Class（派生类）** 术语
 
 | 英文 | 中文 | 说明 |
 |---|---|---|
@@ -251,9 +253,9 @@ class Manager : public Employee {
 - `Employee` 是 **base class** / parent class；
 - `Manager` 是 **derived class** / child class。
 
-### Employee / Manager 例子
+#### Example: Employee / Manager
 
-#### 声明 **Base Class** `Employee`
+##### 声明 **Base Class** `Employee`
 
 ```cpp
 class Employee {
@@ -276,7 +278,7 @@ protected:
 
 `protected` 的完整规则放在后面的 [Access protection](#access-protection成员访问控制) 中统一讲。
 
-#### `Employee` **Constructor**
+##### `Employee` **Constructor**
 
 ```cpp
 Employee::Employee(const string& name, const string& ssn)
@@ -288,7 +290,7 @@ Employee::Employee(const string& name, const string& ssn)
 
 这里依然使用 **Initializer List**，因为 `m_name` 和 `m_ssn` 是成员字段，应在构造阶段完成初始化。
 
-#### `Employee` **Member Function（成员函数）**
+##### `Employee` **Member Function（成员函数）**
 
 ```cpp
 const string& Employee::get_name() const
@@ -318,7 +320,7 @@ void print(ostream& out, const string& msg) const;
 
 后面会看到， **Derived Class** 中重新定义同名 `print` 时，会触发 **name hiding（同名函数隐藏）** 。
 
-#### 声明 **Derived Class** `Manager`
+##### 声明 **Derived Class** `Manager`
 
 ```cpp
 class Manager : public Employee {
@@ -340,7 +342,7 @@ private:
 - `Manager` 继承了 `Employee` 的接口和实现；
 - `Manager` 自己新增了 `m_title`。
 
-### 继承中的构造与析构顺序
+#### 继承中的构造与析构顺序
 
 **Derived Class**  **Constructor** 写法：
 
@@ -401,7 +403,7 @@ Derived class destructor body
 
 > **构造从上到下，析构从下到上。**
 
-### 继承后的成员访问与复用
+#### 继承后的成员访问与复用
 
 **Derived Class** 可以复用 **Base Class** 已经写好的 **Member Function**。
 
@@ -443,7 +445,7 @@ const string Manager::title_name() const
 - `Manager` 是 `Employee` 的 **Derived Class**；
 - **Derived Class** 内部可以直接访问 **Base Class** 的 `protected` 成员。
 
-#### 使用例子
+##### Example: Accessing Inherited Members through a Derived Object
 
 ```cpp
 int main () {
@@ -472,9 +474,11 @@ int main () {
 - `bill.print(cout, "Employee:")` 不合法，原因是 **name hiding** ，后面单独讲。
 
 
-## Access protection：成员访问控制
+## 访问控制与继承方式
 
-### `private` / `protected` / `public`
+### Access protection：成员访问控制
+
+#### `private` / `protected` / `public`
 
 访问控制用于决定：
 
@@ -488,7 +492,7 @@ int main () {
 | `protected` | Yes | Yes | No |
 | `public` | Yes | Yes | Yes |
 
-### `private`
+#### `private`
 
 ```cpp
 class Employee {
@@ -523,7 +527,7 @@ public:
 };
 ```
 
-### `protected`
+#### `protected`
 
 ```cpp
 class Employee {
@@ -560,7 +564,7 @@ public:
 
 这也是 `Manager::title_name()` 能直接使用 **Base Class** `m_name` 的原因。
 
-### `public`
+#### `public`
 
 ```cpp
 class Date {
@@ -577,7 +581,7 @@ public:
 
 `public` 成员通常构成类的对外接口。
 
-### `class` 与 `struct` 的默认权限
+#### `class` 与 `struct` 的默认权限
 
 `class` 和 `struct` 在 C++ 中有两个默认值不同：
 
@@ -586,7 +590,7 @@ public:
 | 成员默认访问权限 | `private` | `public` |
 | 默认继承方式 | `private` inheritance | `public` inheritance |
 
-#### 成员默认访问权限
+##### 成员默认访问权限
 
 `class` 默认是 `private`：
 
@@ -656,7 +660,7 @@ class Manager : public Employee {
 };
 ```
 
-### `friend`：显式授予访问权
+#### `friend`：显式授予访问权
 
 `friend` 的含义：
 
@@ -672,7 +676,7 @@ class Manager : public Employee {
 - another class's **member function** （另一个类的成员函数）；
 - an entire class（整个类）。
 
-#### **Friend Function（友元函数）**
+##### **Friend Function（友元函数）**
 
 ```cpp
 #include <iostream>
@@ -699,7 +703,7 @@ int main() {
 
 这里 `reveal()` 不是 `Box` 的 **Member Function**，但因为被声明成 `friend`，所以可以访问 `Box::secret`。
 
-#### **Friend Class（友元类）**
+##### **Friend Class（友元类）**
 
 ```cpp
 #include <iostream>
@@ -720,7 +724,7 @@ public:
 };
 ```
 
-#### 友元的注意点
+##### 友元的注意点
 
 友元有三个重要性质：
 
@@ -734,7 +738,7 @@ class A {
 };
 ```
 
-#### 友元的合理使用场景
+##### 友元的合理使用场景
 
 常见场景：
 
@@ -762,13 +766,13 @@ ostream& operator<<(ostream& os, const Point& p) {
 }
 ```
 
-### `private is to class, not to object`
+#### `private is to class, not to object`
 
 > `private` 限制的是“哪些类 / 函数的代码可以访问”，不是限制“某个具体对象只能访问自己的 private”。
 
 只要代码处在同一个类的 **Member Function** 内部，就可以访问这个类的任意对象的私有成员。
 
-#### 同类对象之间互访私有成员
+##### 同类对象之间互访私有成员
 
 ```cpp
 #include <iostream>
@@ -813,7 +817,7 @@ public:
 
 > 当前代码所在的位置，是否属于这个类授权的代码范围。
 
-#### pointer 间接读写 private 成员
+##### pointer 间接读写 private 成员
 
 
 - 如果你已经在这个类的 **Member Function** 内部；
@@ -847,9 +851,9 @@ Node* p = new Node(1);
 ```
 
 
-## 继承方式：`public` / `protected` / `private`
+### 继承方式：`public` / `protected` / `private`
 
-### 继承方式的本质
+#### 继承方式的本质
 
 继承关键字：
 
@@ -881,7 +885,7 @@ class Derived3 : private Base {};
 - 继承方式只影响 **Base Class** 的 `public` 和 `protected` 成员在 **Derived Class** 中的访问级别；
 - 最常见、最符合 `is-a` 语义的是 `public` 继承。
 
-### `public` 继承
+#### `public` 继承
 
 ```cpp
 class B : public A {};
@@ -923,7 +927,7 @@ int main() {
 }
 ```
 
-### `protected` 继承
+#### `protected` 继承
 
 ```cpp
 class B : protected A {};
@@ -961,7 +965,7 @@ int main() {
 
 `protected` 继承可以让 **Derived Class** 继续使用 **Base Class** 能力，但不把 **Base Class** 接口公开给外部。
 
-### `private` 继承
+#### `private` 继承
 
 ```cpp
 class B : private A {};
@@ -1000,9 +1004,11 @@ int main() {
 `private` 继承更偏向实现复用，不表达自然的 `is-a` 关系。外部不能把 `B` 当作 `A` 使用。
 
 
-## Public inheritance、LSP 与 **Upcasting（上转型）**
+## 替换原则与复用决策
 
-### 替换原则 LSP
+### Public inheritance、LSP 与 **Upcasting（上转型）**
+
+#### 替换原则 LSP
 
 > Public inheritance should imply substitution.
 > 如果 `B is-an A`，那么任何需要 `A` 的地方都应该可以使用 `B`。
@@ -1055,7 +1061,7 @@ int main() {
 }
 ```
 
-### **Upcasting**： **Upcasting**
+#### **Upcasting**： **Upcasting**
 
 **Upcasting** 指：
 
@@ -1083,9 +1089,9 @@ Employee& er = pete;  // Upcast
 
 **Upcasting** 只对引用和指针自然成立，因为它们仍然指向 / 引用原来的对象。
 
-### 引用 / 指针 **Upcasting** 与按值切片
+#### 引用 / 指针 **Upcasting** 与按值切片
 
-#### 指针 **Upcasting**
+##### 指针 **Upcasting**
 
 ```cpp
 Manager pete("Pete", "444-55-6666", "Bakery");
@@ -1094,7 +1100,7 @@ Employee* ep = &pete;
 
 `ep` 指向的实际对象仍然是 `Manager`，只是当前通过 `Employee*` 视角访问。
 
-#### 引用 **Upcasting**
+##### 引用 **Upcasting**
 
 ```cpp
 Employee& er = pete;
@@ -1102,7 +1108,7 @@ Employee& er = pete;
 
 `er` 是 `pete` 的一个 **Base Class** 引用视角，没有复制对象。
 
-#### 按值赋值会发生 **object slicing（对象切片）**
+##### 按值赋值会发生 **object slicing（对象切片）**
 
 如果写成：
 
@@ -1164,7 +1170,7 @@ int main() {
 | `Employee& r = m;` | 否 | 是 | 引用 **Upcasting** |
 | `Employee e = m;` | 是 | 否 | **Object Slicing** |
 
-### **Upcasting** 后的 **Static Binding（静态绑定）** 与 **Dynamic Binding（动态绑定）**
+#### **Upcasting** 后的 **Static Binding（静态绑定）** 与 **Dynamic Binding（动态绑定）**
 
 > Lose type information of the object: `ep->print(cout); // The base print() is called`
 
@@ -1174,7 +1180,7 @@ int main() {
 - 如果函数不是 `virtual`，调用会按照静态类型绑定；
 - `Employee* ep` 调用 `ep->print(cout)` 时，会调用 `Employee::print`。
 
-#### 非 virtual： **Static Binding**
+##### 非 virtual： **Static Binding**
 
 ```cpp
 #include <iostream>
@@ -1208,7 +1214,7 @@ int main() {
 - `print()` 不是 virtual；
 - 编译器按静态类型决定调用 `Employee::print()`。
 
-#### virtual： **Dynamic Binding**
+##### virtual： **Dynamic Binding**
 
 如果想让 **Base Class** 指针 / 引用根据对象真实类型调用 **Derived Class** 版本，需要使用 `virtual`。
 
@@ -1245,9 +1251,9 @@ int main() {
 - 如果一个类准备用作多态 **Base Class**， **Destructor（析构函数）** 通常也应该声明为 `virtual`。
 
 
-## **Name hiding**： **Name Hiding**
+### **Name hiding**： **Name Hiding**
 
-### 问题现象
+#### 问题现象
 
 如果 **Derived Class** 重新定义了一个同名 **Member Function**， **Base Class** 中其他同名重载版本可能会被隐藏。
 
@@ -1287,7 +1293,7 @@ bill.print(cout, "Employee:"); // Error -- hidden!
 
 它不是只隐藏“同参数列表”的版本。
 
-### 问题代码
+#### 问题代码
 
 ```cpp
 #include <iostream>
@@ -1318,7 +1324,7 @@ int main() {
 }
 ```
 
-### 修复方式：`using Base::func;`
+#### 修复方式：`using Base::func;`
 
 可以在 **Derived Class** 中把 **Base Class** 同名重载重新引入当前作用域：
 
@@ -1351,9 +1357,9 @@ int main() {
 | **Derived Class** 写 `using Base::func;` | **Base Class** 同名重载重新参与重载解析 |
 
 
-## 组合 vs 继承：设计判断
+### 组合 vs 继承：设计判断
 
-### 适合组合的情况
+#### 适合组合的情况
 
 如果可以说：
 
@@ -1375,7 +1381,7 @@ int main() {
 - 使用；
 - 内部实现。
 
-### 适合继承的情况
+#### 适合继承的情况
 
 如果可以说：
 
@@ -1396,7 +1402,7 @@ int main() {
 - 可以被当作 **Base Class** 使用；
 - 满足替换原则。
 
-### 警惕为了实现复用而滥用继承
+#### 警惕为了实现复用而滥用继承
 
 Effective C++ Item 38 的核心观点：
 

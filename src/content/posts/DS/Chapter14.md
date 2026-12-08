@@ -7,7 +7,9 @@ category: 笔记
 draft: false
 ---
 
-## Basic Concepts
+## Ordered and Multilevel Indexes
+
+### Basic Concepts
 
 索引机制用于加速对目标数据的访问。
 
@@ -22,7 +24,7 @@ search-key    pointer
 - `search-key` 用于查找
 - `pointer` 指向数据记录、数据块，或者记录所在的 bucket
 
-### **Search Key（搜索键）**
+#### **Search Key（搜索键）**
 
 **Search Key** 是用于查找文件中记录的属性或属性集合。
 
@@ -34,7 +36,7 @@ search-key    pointer
 - 按 `salary` 查 instructor，`salary` 也是 **search key**
 - 按 `(dept_name, salary)` 查 instructor，二者组成 **composite search key（复合搜索键）**
 
-### Index Entry
+#### Index Entry
 
 索引文件由很多 **index entries** 组成。
 
@@ -58,7 +60,7 @@ search-key    pointer
 所以它通常比原始 relation 小很多。
 :::
 
-### 两类基本索引
+#### 两类基本索引
 
 1. **Ordered Index**
 
@@ -85,7 +87,7 @@ search-key    pointer
 
 这一章主要讨论 ordered index，尤其是 B+-tree。
 
-### 评价一个索引的标准
+#### 评价一个索引的标准
 
 设计索引时不能只看查询速度。
 
@@ -102,13 +104,13 @@ search-key    pointer
 索引加速查询，但会拖慢更新，并占用额外空间。
 
 
-## Ordered Indices
+### Ordered Indices
 
 有序索引中，index entry 按 search-key value 排序。
 
 典型例子：图书馆的作者目录。
 
-### Primary Index / **Clustering Index（聚集索引）**
+#### Primary Index / **Clustering Index（聚集索引）**
 
 **Primary index** 是建立在顺序文件上的索引，并且它的 **search key** 决定了数据文件本身的顺序。
 
@@ -131,7 +133,7 @@ primary index 的 **search key** 通常是 **primary key**，但不一定必须�
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202605121332736.png" alt="primary index on ID attribute of instructor" style="width: 520px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Secondary Index / **Non-clustering Index（非聚集索引）**
+#### Secondary Index / **Non-clustering Index（非聚集索引）**
 
 **Secondary index** 的 **search key** 顺序和数据文件的顺序不同。
 
@@ -152,7 +154,7 @@ secondary index 的问题是：
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202605121334032.png" alt="secondary index on salary attribute of instructor" style="width: 520px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Index-Sequential File
+#### Index-Sequential File
 
 **Index-sequential file（索引顺序文件）** 是：
 
@@ -165,9 +167,9 @@ secondary index 的问题是：
 - 定位后可以顺序扫描
 
 
-## Dense Index 与 **Sparse Index（稀疏索引）**
+#### Dense Index 与 **Sparse Index（稀疏索引）**
 
-### Dense Index
+##### Dense Index
 
 **Dense index（稠密索引）** 中，每个 search-key value 都有一个 index record。
 
@@ -199,7 +201,7 @@ secondary index 的问题是：
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202605121337153.png" alt="dense index on dept_name attribute of instructor" style="width: 520px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### **Sparse Index**
+##### **Sparse Index**
 
 **Sparse Index** 只为部分 search-key values 建立 index records。
 
@@ -215,7 +217,7 @@ secondary index 的问题是：
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202605121338698.png" alt="sparse index on ID attribute of instructor" style="width: 520px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Dense 与 Sparse 的对比
+##### Dense 与 Sparse 的对比
 
 Dense index：
 
@@ -242,7 +244,7 @@ Dense index：
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202605121339175.png" alt="sparse index with one entry per data block" style="width: 320px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
 
-## **Multilevel Index（多级索引）**
+#### **Multilevel Index（多级索引）**
 
 当 primary index 本身太大，不能放入内存时，每次查索引也会产生较高 I/O 成本。
 
@@ -268,9 +270,11 @@ Dense index：
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202605121339257.png" alt="multilevel index" style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
 
-## B+-Tree Index
+## Tree-Based Indexes
 
-### 为什么需要 B+-Tree
+### B+-Tree Index
+
+#### 为什么需要 B+-Tree
 
 传统 index-sequential file 的问题是：
 
@@ -291,7 +295,7 @@ B+-tree 的优势是：
 - 节点分裂、合并带来额外维护成本
 - 有一定空间开销
 
-### B+-Tree 的结构约束
+#### B+-Tree 的结构约束
 
 设一个 B+-tree 节点最多有 `n` 个 child pointers。
 
@@ -309,7 +313,7 @@ B+-tree 是一棵满足以下性质的有根树：
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202605121340238.png" alt="B+-tree structure" style="width: 520px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### B+-Tree 节点结构
+#### B+-Tree 节点结构
 
 一个典型节点包含：
 
@@ -330,7 +334,7 @@ $$
 K_1 < K_2 < \cdots < K_{n-1}
 $$
 
-### **Leaf Node**
+#### **Leaf Node**
 
 **Leaf node** 保存真正用于定位记录的 entry。
 
@@ -349,7 +353,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202605121344146.png" alt="leaf nodes in B+-trees" style="width: 520px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### **Non-leaf Node**
+#### **Non-leaf Node**
 
 **Non-leaf nodes** 组成 **leaf nodes** 上方的多级 **Sparse Index**。
 
@@ -366,7 +370,7 @@ $$
 
 因此 **non-leaf node** 不直接保存完整数据记录，只负责导航。
 
-### Observations about B+ Tree
+#### Observations about B+ Tree
 
 B+ 树的节点之间通过 pointer 连接，逻辑上相邻的节点不要求在磁盘上物理相邻。
 
@@ -425,7 +429,7 @@ B+ 树的查找过程是：`root -> internal node -> ... -> leaf node -> record`
 因此 B+ 树的查找、插入、删除都可以在对数时间内完成。
 
 
-### B+-Tree 查询
+#### B+-Tree 查询
 
 查找 search-key value `V` 的基本过程：
 
@@ -453,7 +457,7 @@ function find(V):
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202605121354968.png" alt="B+-tree query" style="width: 520px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### B+-Tree 高度与 I/O 成本
+#### B+-Tree 高度与 I/O 成本
 
 B+-tree 的效率来自高 fanout。
 
@@ -496,7 +500,7 @@ B+-tree 牺牲的是节点内部的线性 / 二分查找成本，换来的是极
 数据库索引首先要减少磁盘 I/O 次数，所以高 fanout 很重要。
 :::
 
-### B+-Tree 插入
+#### B+-Tree 插入
 
 插入 `(v, pr)` 时，假设记录已经加入数据文件。
 
@@ -603,7 +607,7 @@ function split_internal(P, k, N2)
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202605121357064.png" alt="B+-tree insertion of Lamport" style="width: 520px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### B+-Tree 删除
+#### B+-Tree 删除
 
 删除 `(v, pr)` 时，假设数据文件中的记录已经删除。
 
@@ -711,7 +715,7 @@ function handle_underflow(N)
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202605121401136.png" alt="B+-tree deletion of Gold" style="width: 520px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### 插入删除代价与节点利用率
+#### 插入删除代价与节点利用率
 
 单个 entry 的插入 / 删除 I/O 成本与树高成正比。
 
@@ -733,9 +737,9 @@ $$
 - 按排序顺序插入：约 `1/2`
 
 
-## B+-Tree Example
+#### B+-Tree Insertion and Node Splitting
 
-### 手工插入例子
+##### Example: Splitting a Leaf during Manual Insertion
 
 给出一组整数 B+-tree 插入过程，用来理解节点分裂和 **Parent Node** 更新。
 
@@ -745,7 +749,7 @@ $$
 0, 5, 10, 20, 60
 ```
 
-#### 插入 30
+###### 插入 30
 
 插入 `30` 后，对应 leaf 溢出，需要分裂。
 
@@ -757,7 +761,7 @@ $$
 
 <imgs src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202605121402988.png" alt="B+-tree insertion of 30" style="width: 520px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### 插入 50
+###### 插入 50
 
 插入 `50` 后：
 
@@ -767,7 +771,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202605121403249.png" alt="B+-tree insertion of 50" style="width: 520px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### 插入 25
+###### 插入 25
 
 插入 `25` 后：
 
@@ -777,7 +781,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202605121404999.png" alt="B+-tree insertion of 25" style="width: 520px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### 删除 60
+###### 删除 60
 
 删除 `60` 后：
 
@@ -787,7 +791,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202605121405549.png" alt="B+-tree deletion of 60" style="width: 520px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### 删除 10
+###### 删除 10
 
 删除 `10` 后：
 
@@ -797,7 +801,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202605121405369.png" alt="B+-tree deletion of 10" style="width: 520px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### 高度估算
+##### 高度估算
 
 ```sql
 person(
@@ -861,9 +865,9 @@ $$
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202605121409817.png" alt="B+-tree height estimation for person table" style="width: 520px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
 
-## B+-Tree File Organization
+#### B+-Tree File Organization
 
-### 与 B+-Tree Index 的区别
+##### 与 B+-Tree Index 的区别
 
 **B+-Tree Index** 的 **leaf node** 保存：
 
@@ -893,7 +897,7 @@ $$
 - 每个 **leaf node** 能容纳的记录数更少
 - leaf 层节点数量更多
 
-### 空间利用率
+##### 空间利用率
 
 **Leaf nodes** 仍要求至少 half full。
 
@@ -909,7 +913,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202605121431069.png" alt="B+-tree file organization with prefix compression" style="width: 520px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### 文件组织估算
+##### 文件组织估算
 
 继续使用 `person` 表：
 
@@ -975,9 +979,9 @@ $$
 因此 100 万 records 在 B+-tree file organization 中通常 3 到 4 层即可覆盖。
 
 
-## B-Tree Index Files
+### B-Tree Index Files
 
-### B-Tree 与 B+-Tree 的区别
+#### B-Tree 与 B+-Tree 的区别
 
 B-tree 和 B+-tree 类似，但有一个关键区别：
 
@@ -992,7 +996,7 @@ B-tree 和 B+-tree 类似，但有一个关键区别：
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202605121432457.png" alt="B-tree vs B+-tree" style="width: 520px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### B-Tree 的优缺点
+#### B-Tree 的优缺点
 
 优点：
 
@@ -1012,14 +1016,16 @@ B-tree 和 B+-tree 类似，但有一个关键区别：
 > 实际数据库系统中，B-tree 的优势通常抵不过缺点，因此 B+-tree 更常用。
 
 
-## Secondary Index 的记录移动问题
+## Keys, Records, and Secondary Indexes
+
+### Secondary Index 的记录移动问题
 
 在 B+-Tree File Organization 中， **leaf node** 直接保存完整 records。  
 因此，当 **leaf node** 发生 split / merge / redistribution 时，某些 records 的物理位置可能改变。
 
 这会影响 secondary index 的设计。
 
-### 直接保存 record pointer 的问题
+#### 直接保存 record pointer 的问题
 
 假设有表：
 
@@ -1133,7 +1139,7 @@ Tom -> block 220, slot 2
 如果表上有很多 secondary indices，记录每移动一次，就可能触发大量索引更新。  
 所以在 B+-tree file organization 中，node split 会变得很昂贵。课件把这个问题概括为：如果记录移动，所有存储 record pointer 的 secondary indices 都必须更新；解决办法是在 secondary index 中保存 primary-index **search key**，而不是 record pointer。
 
-### 使用 primary-index **search key** 的方案
+#### 使用 primary-index **search key** 的方案
 
 更稳定的做法是：
 
@@ -1192,7 +1198,7 @@ Tom -> 005
 因为 `pid = 005` 没有变。  
 只需要 primary index 能找到这条记录的新位置即可。
 
-### 代价与收益
+#### 代价与收益
 
 这种设计的本质是一个 trade-off。
 
@@ -1230,9 +1236,9 @@ age = 20 -> (CS, record-id)
 其中 `record-id` 用来区分同一个 primary **search key** 下的不同记录。
 
 
-## Variable Length Keys 与 **Prefix Compression（前缀压缩）**
+### Variable Length Keys 与 **Prefix Compression（前缀压缩）**
 
-### Variable Length Strings as Keys
+#### Variable Length Strings as Keys
 
 如果 **search key** 是变长字符串，会带来两个问题：
 
@@ -1245,7 +1251,7 @@ age = 20 -> (CS, record-id)
 
 也就是节点是否超过页大小，或者是否低于最低空间占用要求。
 
-### **Prefix Compression**
+#### **Prefix Compression**
 
 对字符串索引，可以使用 **Prefix Compression** 。
 
@@ -1277,9 +1283,9 @@ Silb
 :::
 
 
-## Indices on Multiple Keys
+### Indices on Multiple Keys
 
-### 多个单属性索引
+#### 多个单属性索引
 
 考虑查询：
 
@@ -1311,7 +1317,7 @@ where dept_name = 'Finance'
 
 策略三要求索引能返回 record pointers。
 
-### **Composite Search Key**
+#### **Composite Search Key**
 
 **Composite Search Key**   椏。前2. 由多个属性组成。
 
@@ -1334,7 +1340,7 @@ $$
 - `a1 < b1`，或
 - `a1 = b1` 且 `a2 < b2`
 
-### **Composite Index（复合索引）** 能高效支持什么查询
+#### **Composite Index（复合索引）** 能高效支持什么查询
 
 假设有索引：
 
@@ -1380,7 +1386,7 @@ where dept_name < 'Finance'
 `(dept_name, salary)` 和 `(salary, dept_name)` 支持的高效查询模式不一样。
 :::
 
-### 非唯一 **Search Key** 的处理
+#### 非唯一 **Search Key** 的处理
 
 如果某个 **search key** `ai` 不唯一，可以建立唯一 **Composite Index**：
 
@@ -1420,7 +1426,9 @@ ai = v
   - **non-clustering index**：每条记录可能一次随机 I/O
 
 
-## Indexing in Main Memory
+## Index Construction and Storage Hardware
+
+### Indexing in Main Memory
 
 主存中的随机访问比磁盘和 Flash 便宜很多，但仍然比 cache read 贵。
 
@@ -1445,9 +1453,9 @@ ai = v
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202605121439248.png" alt="Cache-conscious B+-tree" style="width: 520px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
 
-## Bulk Loading and Bottom-Up Build
+### Bulk Loading and Bottom-Up Build
 
-### 逐条插入的问题
+#### 逐条插入的问题
 
 如果一次要加载大量 index entries，逐条插入 B+-tree 代价很高。
 
@@ -1457,7 +1465,7 @@ ai = v
 - 如果 leaf level 不能放入内存，几乎每条插入都可能带来 I/O
 - 对大量数据做 bulk loading 时效率很差
 
-### Sorted Insertion
+#### Sorted Insertion
 
 第一种优化方式：
 
@@ -1474,7 +1482,7 @@ ai = v
 - 许多 **leaf nodes** 最后只有 half full
 - 空间利用率不一定好
 
-### Bottom-Up B+-Tree Construction
+#### Bottom-Up B+-Tree Construction
 
 第二种优化方式是 **bottom-up build** 。
 
@@ -1515,7 +1523,7 @@ ai = v
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202605121439023.png" alt="Bottom-up B+-tree construction example" style="width: 520px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Bulk Insert
+#### Bulk Insert
 
 如果已有一棵 B+-tree，又要批量插入一批 entries，可以：
 
@@ -1548,7 +1556,7 @@ ai = v
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202605121440398.png" alt="Bulk insert into B+-tree example" style="width: 520px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
 
-## Indexing on Flash
+### Indexing on Flash
 
 Flash 上的索引设计和磁盘不同。
 
@@ -1571,9 +1579,11 @@ Flash 上的核心问题从“避免随机寻道”转向“减少写入和擦�
 :::
 
 
-## Write Optimized Indices
+## Write-Optimized and Bitmap Indexes
 
-### 为什么普通 B+-Tree 写入不友好
+### Write Optimized Indices
+
+#### 为什么普通 B+-Tree 写入不友好
 
 B+-tree 对读很友好，但对写密集 workload 可能表现很差。
 
@@ -1595,7 +1605,7 @@ B+-tree 对读很友好，但对写密集 workload 可能表现很差。
 - **Log-Structured Merge Tree（LSM-tree）**
 - **Buffer Tree**
 
-### Log-Structured Merge Tree
+#### Log-Structured Merge Tree
 
 LSM-tree 先只考虑 insert 和 query。
 
@@ -1628,7 +1638,7 @@ LSM 的缺点：
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202605121440429.png" alt="LSM-tree structure" style="width: 520px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Stepped-Merge Index
+#### Stepped-Merge Index
 
 **Stepped-merge index** 是 LSM-tree 的一种变体。
 
@@ -1655,7 +1665,7 @@ LSM 的缺点：
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202605121440472.png" alt="Stepped-merge index structure" style="width: 520px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### LSM 中的删除与更新
+#### LSM 中的删除与更新
 
 LSM 中删除不直接原地删除记录，而是加入特殊的 delete entry。
 
@@ -1683,7 +1693,7 @@ delete old record + insert new record
 LSM 最初用于磁盘索引，也适合 Flash，因为它能减少 erase。  
 stepped-merge 变体被许多 BigData 存储系统使用，例如 BigTable、Cassandra、MongoDB，也出现在 LevelDB 和 MyRocks 等系统中。
 
-### Buffer Tree
+#### Buffer Tree
 
 Buffer tree 的核心思想是：
 
@@ -1712,9 +1722,9 @@ Buffer tree 更像在树节点中加缓冲，把小写入攒成批量下推。
 :::
 
 
-## Bitmap Indices
+### Bitmap Indices
 
-### 适用场景
+#### 适用场景
 
 Bitmap index 是一种适合多属性查询的特殊索引。
 
@@ -1739,7 +1749,7 @@ Bitmap index 不太适合高基数属性，例如：
 
 因为每个不同值都要一个 bitmap，空间会爆炸。
 
-### 基本结构
+#### 基本结构
 
 最简单的 bitmap index：
 
@@ -1754,7 +1764,7 @@ Bitmap index 不太适合高基数属性，例如：
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202605121441604.png" alt="Bitmap index structure" style="width: 520px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### 位运算查询
+#### 位运算查询
 
 Bitmap index 特别适合多个属性上的组合查询。
 
@@ -1800,7 +1810,7 @@ income_level = L1 的 bitmap
 因为 count 只需要统计结果 bitmap 中 1 的个数。
 :::
 
-### 空间与计算优势
+#### 空间与计算优势
 
 Bitmap 通常很小。
 

@@ -7,7 +7,9 @@ category: 笔记
 draft: false
 ---
 
-## Database Design Process
+## Modeling Entities and Relationships
+
+### Database Design Process
 
 > 真实数据库应用里，表往往几十张、上百张，几乎不可能拿到需求后直接把所有 schema 一次性写对。
 
@@ -18,14 +20,14 @@ draft: false
 - 这一步最依赖对业务领域本身的理解
 - 在软件行业里，做这件事的人常常就是 **BA（Business Analyst，业务分析师）**
 
-### 数据库设计的四个阶段
+#### 数据库设计的四个阶段
 
 1. **Requirement Specification**
 2. **Conceptual Design**
 3. **Logical Design**
 4. **Physical Design**
 
-#### Requirement Specification
+##### Requirement Specification
 
 先搞清楚：
 
@@ -35,7 +37,7 @@ draft: false
 
 这是 **问题定义** 。
 
-#### Conceptual Design
+##### Conceptual Design
 
 选定数据模型，把需求翻译成概念结构。
 
@@ -44,7 +46,7 @@ draft: false
 
 这是 **蓝图设计** 。
 
-#### Logical Design
+##### Logical Design
 
 把概念模型落成逻辑模式。
 
@@ -56,7 +58,7 @@ draft: false
 
 这是 **关系层落地** 。
 
-#### Physical Design
+##### Physical Design
 
 继续往下，考虑实现层：
 
@@ -66,12 +68,12 @@ draft: false
 
 这是 **实现层优化** 。
 
-### 设计的陷阱
+#### 设计的陷阱
 
 1. **Redundancy**
 2. **Incompleteness**
 
-#### Redundancy（冗余）
+##### Redundancy（冗余）
 
 同样的信息被重复表示。
 
@@ -81,7 +83,7 @@ draft: false
 - 更新不一致
 - 维护麻烦
 
-#### Incompleteness（不完整）
+##### Incompleteness（不完整）
 
 模型表达不出真实业务中的某些语义。
 
@@ -104,14 +106,14 @@ draft: false
 
 **设计本质上是在巨大的选择空间里挑一个合适点。**
 
-### 设计路线
+#### 设计路线
 
 设计路线分为两条主路线：
 
 1. **E-R Model**
 2. **Normalization**
 
-#### E-R Model
+##### E-R Model
 
 从现实世界出发，先识别：
 
@@ -126,7 +128,7 @@ draft: false
 - 贴近业务语义
 - 适合概念建模
 
-#### **Normalization Theory（规范化理论）**
+##### **Normalization Theory（规范化理论）**
 
 从 **Relation Schema** 和 **Functional Dependency（函数依赖）** 出发，分析设计是否有坏味道。
 
@@ -141,13 +143,13 @@ draft: false
 - **规范化负责把Relation Schema修好**
 
 
-## The E-R Model
+### The E-R Model
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202604072313708.png" alt="E-R Model" style="width: 520px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### entity / **entity set（实体集）**
+#### entity / **entity set（实体集）**
 
-#### entity
+##### entity
 
 实体（entity）就是企业 / 应用领域里一个可区分的对象。
 
@@ -159,7 +161,7 @@ draft: false
 - 某个教室
 - 某次事件
 
-#### **entity set**
+##### **entity set**
 
 **Entity Set** 是同一类实体的集合。
 
@@ -188,7 +190,7 @@ E-R 图中：
 
 > 这里画的不是某一个 student，而是 `student` 这个 **Entity Set合** 。
 
-### relationship / **relationship set（联系集）**
+#### relationship / **relationship set（联系集）**
 
 联系（relationship）是多个实体之间的关联。图中表示为 **菱形 diamond** 。
 
@@ -326,9 +328,9 @@ $$
 而是同一个 `course` **Entity Set** 在一个联系中的两个 role
 :::
 
-### Binary 与 Non-binary relationship
+#### Binary 与 Non-binary relationship
 
-#### Binary relationship
+##### Binary relationship
 
 二元联系，涉及两个 **Entity Set**。  
 数据库里最常见的联系都是二元联系。
@@ -338,7 +340,7 @@ $$
 - `advisor(student, instructor)`
 - `teaches(instructor, section)`
 
-#### Non-binary relationship
+##### Non-binary relationship
 
 非二元联系，涉及三个及以上 **Entity Set**。
 
@@ -355,7 +357,7 @@ $$
 这一点很关键。  因为有些语义如果硬拆成多个 binary relationship，会失真。
 
 
-## Attributes
+### Attributes
 
 **属性的基本作用**
 
@@ -370,9 +372,9 @@ $$
 
 - 也就是该属性允许的取值集合
 
-### Simple / Composite
+#### Simple / Composite
 
-#### Simple attribute
+##### Simple attribute
 
 简单属性，不可再分。
 
@@ -381,7 +383,7 @@ $$
 - `salary`
 - `ID`
 
-#### Composite attribute
+##### Composite attribute
 
 复合属性，可以再拆。
 
@@ -401,9 +403,9 @@ $$
 所以属性是不是 composite，不是语法问题，是业务问题。
 :::
 
-### Single-valued / Multivalued
+#### Single-valued / Multivalued
 
-#### Single-valued attribute
+##### Single-valued attribute
 
 单值属性：一个实体对应一个值。
 
@@ -412,7 +414,7 @@ $$
 - 学生学号
 - 教师工资
 
-#### Multivalued attribute
+##### Multivalued attribute
 
 多值属性：一个实体可能对应多个值。
 
@@ -431,7 +433,7 @@ inst_phone= ( ID, phone_number)
 (22222, 123-4567) 
 ```
 
-### Derived
+#### Derived
 
 **Derived Attribute（派生属性）** 可以由其他属性计算出来。
 
@@ -449,9 +451,11 @@ inst_phone= ( ID, phone_number)
 - 如果计算代价高、查询频繁，可能会物化存储
 
 
-## Constraints in E-R Model
+## Constraints, Keys, and Redundancy
 
-### **Mapping Cardinality（基数约束）**
+### Constraints in E-R Model
+
+#### **Mapping Cardinality（基数约束）**
 
 **Mapping Cardinality** 描述：
 
@@ -527,11 +531,11 @@ inst_phone= ( ID, phone_number)
 典型的 `takes(student, section)`。
 
 
-### Total Participation vs Partial Participation
+#### Total Participation vs Partial Participation
 
 这是另一组非常重要的约束。
 
-#### Total participation
+##### Total participation
 
 全参与。
 
@@ -548,7 +552,7 @@ inst_phone= ( ID, phone_number)
 - 如果规定每个学生都必须有一个系
 - 那 `student` 在 `stud_dept` 中就是 total participation
 
-#### Partial participation
+##### Partial participation
 
 部分参与。
 
@@ -563,7 +567,7 @@ inst_phone= ( ID, phone_number)
 - 教师可以暂时不指导任何学生
 - 那 `instructor` 在 `advisor` 中就是 partial participation
 
-### min..max 形式
+#### min..max 形式
 
 除了箭头 / 双线，也可以用 `l..h` 表示参与约束：
 
@@ -585,7 +589,7 @@ inst_phone= ( ID, phone_number)
 - 学生必须有且只有 `1..1` 个导师
 
 
-### Ternary relationship 中的 **Mapping Cardinality**
+#### Ternary relationship 中的 **Mapping Cardinality**
 
 三元联系里， **Mapping Cardinality** 更容易混乱。
 
@@ -599,9 +603,9 @@ inst_phone= ( ID, phone_number)
 多个箭头叠加后语义容易歧义 $\rightarrow$为了避免混乱，禁止超过一个箭头。
 
 
-## **Primary Keys** in E-R Model
+### **Primary Keys** in E-R Model
 
-### **Entity Set** 的 **Primary Key**
+#### **Entity Set** 的 **Primary Key**
 
 对 **Entity Set** 来说， **Primary Key** 的要求很直观：
 
@@ -616,7 +620,7 @@ inst_phone= ( ID, phone_number)
 - `student` 的 `ID`
 - `course` 的 `course_id`
 
-### **Relationship Set** 的 **Primary Key**
+#### **Relationship Set** 的 **Primary Key**
 
 **Relationship Set** 也要区分不同联系，所以它也有 **Primary Key** 问题。
 
@@ -639,7 +643,7 @@ inst_phone= ( ID, phone_number)
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202604081908898.png" alt="Advisor Relationship" style="width: 320px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### 不同基数下联系 **Primary Key** 选择策略
+##### 不同基数下联系 **Primary Key** 选择策略
 
 这一点重点
 
@@ -666,7 +670,7 @@ inst_phone= ( ID, phone_number)
 > 多对多两边都重复，所以两边都要。
 
 
-## **Weak Entity Sets（弱实体集）**
+### **Weak Entity Sets（弱实体集）**
 
 如果一个 **Entity Set** 本身没有足够属性形成 **Primary Key**，它就是 **Weak Entity Set** 。
 
@@ -744,7 +748,7 @@ inst_phone= ( ID, phone_number)
 - 一个弱实体只能挂靠到一个对应的 owner
 
 
-## Redundancy of Schemas
+### Redundancy of Schemas
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202604081919560.png" alt="Redundancy of Schemas" style="width: 320px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
@@ -805,7 +809,9 @@ inst_phone= ( ID, phone_number)
 :::
 
 
-## Reduction to Relation Schemas
+## Mapping and Refining E-R Designs
+
+### Reduction to Relation Schemas
 
 E-R 图最后是要落到关系数据库上的。
 
@@ -1005,7 +1011,7 @@ time_slot(time_slot_id, day, start_time, end_time)
 **不能再直接作为Foreign Key引用这张优化后的 `time_slot` 表** ，因为它引用的不是一个唯一键。
 
 
-## Design Issues
+### Design Issues
 
 **entity vs attribute**
 
@@ -1114,12 +1120,14 @@ relationship 的属性应该挂在哪里?
 如果一个 **Entity Set** 不能仅靠自身属性形成完整 **Primary Key**，必须依赖另一个 **Entity Set** 的 **Primary Key** 才能唯一标识，它就是 weak entity。
 
 
-## Extended E-R Features
+## Extended Models and UML
+
+### Extended E-R Features
 
 基础 E-R 模型已经能覆盖大多数场景。  
 但对于 层次结构、子类、把联系当对象继续参与关系这类问题，需要扩展特性。
 
-### **Specialization（特化）**
+#### **Specialization（特化）**
 
 **Specialization** 是 **top-down** 的。
 
@@ -1145,7 +1153,7 @@ relationship 的属性应该挂在哪里?
 所以 **specialization** 的本质是：从更一般往更具体细分。
 
 
-### **Generalization（概化）**
+#### **Generalization（概化）**
 
 **Generalization** 是 **bottom-up** 的。
 
@@ -1161,7 +1169,7 @@ relationship 的属性应该挂在哪里?
 所以 **specialization** 和 **generalization** 本质上是反向过程。  
 图上的表示方式也相同。
 
-### Attribute Inheritance
+#### Attribute Inheritance
 
 在 **Specialization** / **Generalization** 层次里，低层实体会继承高层实体的：
 
@@ -1176,11 +1184,11 @@ relationship 的属性应该挂在哪里?
 
 这就叫 **attribute inheritance** 。
 
-### Disjoint vs Overlapping
+#### Disjoint vs Overlapping
 
 这是子类之间的成员关系约束。
 
-#### Disjoint
+##### Disjoint
 
 不相交。
 
@@ -1192,7 +1200,7 @@ relationship 的属性应该挂在哪里?
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202604121454338.png" alt="Disjoint" style="width: 320px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### Overlapping
+##### Overlapping
 
 重叠。
 
@@ -1207,11 +1215,11 @@ relationship 的属性应该挂在哪里?
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202604121453987.png" alt="Overlapping" style="width: 320px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Total vs Partial Completeness
+#### Total vs Partial Completeness
 
 这是高层到低层的覆盖约束。
 
-#### Total
+##### Total
 
 全部。
 
@@ -1221,7 +1229,7 @@ relationship 的属性应该挂在哪里?
 
 - 每个 `person` 都必须是 `student` 或 `employee`
 
-#### Partial
+##### Partial
 
 部分。
 
@@ -1232,7 +1240,7 @@ relationship 的属性应该挂在哪里?
 - 系统里也可能有既不是学生也不是教职工的人员记录
 
 
-### Aggregation
+#### Aggregation
 
 aggregation 非常重要。
 
@@ -1264,7 +1272,7 @@ aggregation 的做法是：
 > aggregation 就是“把一个 relationship 打包成一个可再参与关系的对象”。
 
 
-## Reducing **Generalization** to Relational Schemas
+### Reducing **Generalization** to Relational Schemas
 
 **Specialization** / **Generalization** 层次最后还是要转成 **Relation Schema**。  
 
@@ -1350,7 +1358,7 @@ person(ID, name, street, city, person_type, tot_cred, salary)
 - 语义可读性下降
 
 
-## UML
+### UML
 
 UML（Unified Modeling Language）本身是更通用的软件建模语言。  
 其中的 **UML Class Diagram** 和 E-R 图有很强对应关系。
@@ -1359,7 +1367,7 @@ UML（Unified Modeling Language）本身是更通用的软件建模语言。
 - 它和更一般的软件系统建模是连通的
 
 
-### UML 和 E-R 的主要对应关系
+#### UML 和 E-R 的主要对应关系
 
 - E-R 的 **entity set** ↔ UML 的 class
 - E-R 的 **relationship set** ↔ UML 的 association
@@ -1380,7 +1388,7 @@ UML（Unified Modeling Language）本身是更通用的软件建模语言。
 这和 E-R 里 relationship 可带属性 的思想是一致的。
 
 
-### UML 和 E-R 的几个重要差别
+#### UML 和 E-R 的几个重要差别
 
 1. UML 不支持 composite / multivalued attribute 的直接画法
 

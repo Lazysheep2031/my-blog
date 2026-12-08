@@ -7,15 +7,17 @@ category: 笔记
 draft: false
 ---
 
-## **Deterministic Finite Automata（确定性有限自动机，DFA）**
+## Deterministic and Nondeterministic Automata
 
-### Finite Memory and State Meaning
+### **Deterministic Finite Automata（确定性有限自动机，DFA）**
+
+#### Finite Memory and State Meaning
 
 一个 **Finite Automaton（有限自动机）** 由输入带、只向右移动的读头和有限控制器组成。
 
 它每次读一个符号，根据当前状态改变状态；输入读完后，由当前状态决定接受或拒绝。
 
-### Formal Definition
+#### Formal Definition
 
 **DFA** 是五元组
 
@@ -37,7 +39,7 @@ $$
 
 **必须读完整个输入，且停在Final State，才算接受。** **Initial State** 也可以是 **Final State**， **Final State** 集也可以为空。
 
-### **Configurations（格局）** and Acceptance
+#### **Configurations（格局）** and Acceptance
 
 **Configuration** $(q,w)\in K\times\Sigma^*$ 记录当前状态 $q$ 和尚未读取的串 $w$。若 $a\in\Sigma$，则
 
@@ -64,7 +66,7 @@ $$
 e\in L(M)\iff s\in F.
 $$
 
-### Example
+#### DFA Constructions for Counting and Pattern Detection
 
 1. **识别 $\{a,b\}^*$ 中含偶数个 $b$ 的串。**
 
@@ -128,9 +130,9 @@ $$
 
 </details>
 
-## **Nondeterministic Finite Automata（非确定性有限自动机，NFA）**
+### **Nondeterministic Finite Automata（非确定性有限自动机，NFA）**
 
-### Nondeterminism and Empty Moves
+#### Nondeterminism and Empty Moves
 
 **NFA** 允许对同一个状态和输入符号有多个下一状态，也允许没有下一状态，还可以沿 $e$ 边移动而不消耗输入。
 
@@ -155,7 +157,7 @@ $$
 
 但这里的关键是 **存在一条接受路径** 。其他路径走不通、停在 **Nonfinal State（非终态）**，甚至沿 $e$ 环无限运行，都不影响这一条有限接受路径的有效性。
 
-### Example
+#### NFA Constructions for Patterns and Positions
 
 1. **Blocks ab and aba** 语言 $(ab\cup aba)^*$ 
    
@@ -288,9 +290,11 @@ $$
 
 </details>
 
-## From **NFA** to **DFA**
+## Constructions and Regular Expressions
 
-### Empty **Closure（闭包）**
+### From **NFA** to **DFA**
+
+#### Empty **Closure（闭包）**
 
 状态 $q$ 的 **$e$ Closure（$\varepsilon$-Closure）** 是不读取任何输入就能到达的状态集合：
 
@@ -306,7 +310,7 @@ $$
 
 计算时，从 $q$ 出发，只沿 $e$ 边做可达性搜索；每个状态访问一次，遇到环也不会无限搜索。
 
-### **Subset Construction（子集构造）**
+#### **Subset Construction（子集构造）**
 
 **Subset Construction的核心：DFA 的一个状态，记录 NFA 当前所有可能状态。**
 
@@ -344,7 +348,7 @@ $$
 
 </details>
 
-### Example:
+##### Example: A Complete Subset Construction
 
 **A Complete Subset Construction**
 
@@ -401,9 +405,9 @@ $$
 </details>
     
 
-## **Finite Automata** and **Regular Expressions**
+### **Finite Automata** and **Regular Expressions**
 
-### **Closure** Constructions
+#### **Closure** Constructions
 
 **Finite Automaton** 识别的语言对 **并、连接、Kleene Star（星闭包）、补、交** 封闭。下面默认两台机器使用同一 **Alphabet**，且不同机器的状态已经重命名为互不相交。
 
@@ -443,7 +447,7 @@ $$
 
 </details>
 
-### The Equivalence Theorem
+#### The Equivalence Theorem
 
 **一个语言是正则的，当且仅当它能被Finite Automaton识别。**
 
@@ -451,7 +455,7 @@ $$
 
 反向：把自动机中各状态之间的路径写成 **Regular Expression**，再把 **Initial State** 到各 **Final State** 的路径取并。下面给出递推和实际更常用的 **State Elimination（消状态方法）**。
 
-### Example
+##### Example: From an Expression to an Automaton
 
 **From an Expression to an Automaton**
 
@@ -482,7 +486,7 @@ $$
 
 </details>
 
-### Path Expressions
+#### Path Expressions
 
 将状态编号为 $q_1,\ldots,q_n$， **Initial State** 为 $q_1$。令 $R(i,j,k)$ 表示：从 $q_i$ 到 $q_j$， **中间状态只允许来自 $\{q_1,\ldots,q_k\}$** 的路径所读出的串组成的语言。端点不受此限制。
 
@@ -515,7 +519,7 @@ $$
 
 </details>
 
-### **State Elimination**
+#### **State Elimination**
 
 实际求表达式时，用 **State Elimination** 更方便：
 
@@ -533,7 +537,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260928002041.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Example
+##### Example: Counting b's Modulo Three
 
 **Counting b's Modulo Three**
 
@@ -576,15 +580,17 @@ $$
 
 </details>
 
-## Regular and **Nonregular Languages（非正则语言）**
+## Regularity, Minimization, and Applications
 
-### How to Prove Regularity
+### Regular and **Nonregular Languages（非正则语言）**
+
+#### How to Prove Regularity
 
 证明语言正则，通常选以下一种方法：给出 **Regular Expression**；构造 **DFA** 或 **NFA**；把它分解为已知 **Regular Language**，再使用 **Closure Property（封闭性）**。
 
 **构造必须恰好识别目标语言**
 
-### Example
+##### Example: Decimal Divisibility
 
 **Decimal Divisibility**
 
@@ -623,7 +629,7 @@ $$
 
 </details>
 
-### The **Pumping Lemma（泵引理）**
+#### The **Pumping Lemma（泵引理）**
 
 有限状态自动机处理足够长的输入时，一定会重复访问某个状态；两次访问之间形成的环，可以删去，也可以重复走。
 
@@ -667,7 +673,7 @@ $$
 
 </details>
 
-### Quantifiers and the Proof Strategy
+#### Quantifiers and the Proof Strategy
 
 **Pumping Lemma** 的顺序是
 
@@ -686,7 +692,7 @@ $$
 
 > **Pumping Lemma** 是正则性的必要条件。若要证明正则，回到表达式、自动机或 **Closure Property** 构造。
 
-### Example
+#### Proving Nonregularity with the Pumping Theorem
 
 1. **Equal Blocks**
 
@@ -812,9 +818,9 @@ $$
 
 </details>
 
-## State Minimization
+### State Minimization
 
-### Reachable and Equivalent States
+#### Reachable and Equivalent States
 
 先删除 **Unreachable State（不可达状态）** ：从 **Initial State** 出发，不论读取什么输入都到不了的状态，不影响识别语言。沿转移图搜索即可找到所有 **Reachable State（可达状态）**。
 
@@ -830,7 +836,7 @@ $$
 
 **“同为Final State”或“同为Nonfinal State”只是可合并的必要条件，不是充分条件。**
 
-### The **Myhill-Nerode Theorem（Myhill–Nerode 定理）**
+#### The **Myhill-Nerode Theorem（Myhill–Nerode 定理）**
 
 在 **String** 上定义关系
 
@@ -881,7 +887,7 @@ $$
 
 </details>
 
-### **Partition Refinement（划分细化）**
+#### **Partition Refinement（划分细化）**
 
 已知 **DFA** 时，不必直接枚举所有 **Suffix**。使用 **Partition Refinement** ：
 
@@ -909,7 +915,7 @@ $$
 
 </details>
 
-### Example
+#### DFA Minimization and State Lower Bounds
 
 1. **Minimizing Alternating Pairs**
 
@@ -985,9 +991,9 @@ $$
 
 </details>
 
-## Algorithms and Applications
+### Algorithms and Applications
 
-### Running a **DFA**
+#### Running a **DFA**
 
 当转移查询为常数时间时， **DFA** 对长度为 $m$ 的串只需 $m$ 次转移，运行时间为 $O(m)$。
 
@@ -1000,7 +1006,7 @@ return q ∈ F
 
 这段程序把“当前运行到哪里”保存在变量 $q$ 中
 
-### Simulating an **NFA**
+#### Simulating an **NFA**
 
 无需枚举所有分支路径，也不必先生成整个 **DFA**。只需动态维护当前可能状态集：
 
@@ -1016,7 +1022,7 @@ return S ∩ F ≠ ∅
 
 若预先算好各状态的 $e$ **Closure**，使用合适的集合表示，每个字符可在 $O(|K|^2)$ 时间内处理，所以输入处理时间为 $O(|K|^2|w|)$，预处理另计。 **当自动机固定时，运行时间仍随输入长度线性增长。**
 
-### Example
+##### Example: Simulating aaaba
 
 **Simulating aaaba**
 
@@ -1044,7 +1050,7 @@ $$
 
 </details>
 
-### Decision Problems and Representation Size
+#### Decision Problems and Representation Size
 
 
 | 问题 | 方法与成本 |
@@ -1073,7 +1079,7 @@ $$
 
 </details>
 
-### Pattern Matching
+#### Pattern Matching
 
 给定固定模式串 $x$，判断文本是否包含 $x$，就是识别
 

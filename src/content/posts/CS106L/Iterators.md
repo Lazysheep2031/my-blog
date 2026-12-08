@@ -9,41 +9,27 @@ draft: true
 
 本文深入讲解 C++ STL 中的迭代器（Iterator）概念，阐述了为什么需要 Iterator 以及它如何统一不同容器的访问方式。内容涵盖 Iterator 的基本操作、Map Iterator 的特殊性（返回 **Key-Value Pair（键值对）**）、`lower_bound`/`upper_bound` 区间遍历技巧、五大 Iterator 分类体系及其对算法的影响、const 迭代器的使用、Iterator 失效问题，以及 Iterator 在 STL **Generic Programming（泛型编程）** 中作为"容器与算法之间桥梁"的核心地位，并深入分析了 `[begin, end)` **Half-Open Range（半开区间）** 设计和 `std::find` 等算法的使用模式。
 
-## 目录
+## 迭代器与遍历
 
-- [目录](#目录)
-- [为什么需要 Iterator？](#为什么需要-iterator)
-- [基本概念](#基本概念)
-- [遍历方式对比](#遍历方式对比)
-  - [1️⃣ 下标遍历（仅适用于 vector/deque）](#1️⃣-下标遍历仅适用于-vectordeque)
-  - [2️⃣ Iterator 遍历（所有容器适用）](#2️⃣-iterator-遍历所有容器适用)
-  - [3️⃣ Range-based for](#3️⃣-range-based-for)
-- [Map Iterators](#map-iterators)
-  - [1️⃣ 基本遍历（iterator 写法）](#1️⃣-基本遍历iterator-写法)
-  - [2️⃣ Range-based for + **structured binding（结构化绑定）** （最推荐）](#2️⃣-range-based-for--structured-binding-最推荐)
-  - [3️⃣ find 的经典用法](#3️⃣-find-的经典用法)
-- [Further Iterator Usages：`lower_bound` / `upper_bound` 与区间遍历](#further-iterator-usageslower_bound--upper_bound-与区间遍历)
-  - [`lower_bound` / `upper_bound` 定义（有序容器）](#lower_bound--upper_bound-定义有序容器)
-- [Iterator Types](#iterator-types)
-  - [1️⃣ 五大 Iterator Category（从弱到强）](#1️⃣-五大-iterator-category从弱到强)
-  - [2️⃣ Algorithms 对 Iterator 有最低能力要求](#2️⃣-algorithms-对-iterator-有最低能力要求)
-  - [3️⃣ `std::distance` / `std::advance` 的复杂度会因 iterator 类型变化](#3️⃣-stddistance--stdadvance-的复杂度会因-iterator-类型变化)
-  - [4️⃣ 容器往往提供更适合自己的成员算法](#4️⃣-容器往往提供更适合自己的成员算法)
-- [The Result：Iterator 带来的抽象收益](#the-resultiterator-带来的抽象收益)
-- [Iterator 的本质](#iterator-的本质)
-- [Const Iterator](#const-iterator)
-- [Iterator Categories](#iterator-categories)
-  - [Random Access Iterator 支持：](#random-access-iterator-支持)
-- [为什么 sort 不能用于 list？](#为什么-sort-不能用于-list)
-- [**Iterator Invalidation（迭代器失效）**](#iterator-invalidation)
-  - [vector](#vector)
-  - [list](#list)
-- [begin() / end() 设计思想](#begin--end-设计思想)
-- [Iterator + Algorithms：用 `[begin, end)` 描述范围](#iterator--algorithms用-begin-end-描述范围)
-  - [1️⃣ `std::sort(begin, end)`：对区间排序](#1️⃣-stdsortbegin-end对区间排序)
-  - [2️⃣ `std::find(begin, end, x)`：查找元素](#2️⃣-stdfindbegin-end-x查找元素)
-- [STL 架构理解](#stl-架构理解)
-- [核心总结](#核心总结)
+### 目录
+
+- [迭代器与遍历](#迭代器与遍历)
+  - [为什么需要 Iterator？](#为什么需要-iterator)
+  - [基本概念](#基本概念)
+  - [遍历方式对比](#遍历方式对比)
+- [关联容器与区间操作](#关联容器与区间操作)
+  - [Map Iterators](#map-iterators)
+- [迭代器抽象与能力分类](#迭代器抽象与能力分类)
+  - [Iterator Types](#iterator-types)
+  - [Const Iterator](#const-iterator)
+  - [Iterator Categories](#iterator-categories)
+- [算法约束与迭代器失效](#算法约束与迭代器失效)
+  - [为什么 sort 不能用于 list？](#为什么-sort-不能用于-list)
+  - [**Iterator Invalidation**](#iterator-invalidation)
+- [区间接口与 STL 设计](#区间接口与-stl-设计)
+  - [begin() / end() 设计思想](#begin--end-设计思想)
+  - [STL 架构理解](#stl-架构理解)
+  - [核心总结](#核心总结)
 
 ---
 
@@ -56,7 +42,7 @@ draft: true
 
 ---
 
-## 为什么需要 Iterator？
+### 为什么需要 Iterator？
 
 **Sequence Containers（顺序容器）**：
 
@@ -73,7 +59,7 @@ draft: true
 
 ---
 
-## 基本概念
+### 基本概念
 
 ```cpp
 auto it = container.begin();
@@ -89,9 +75,9 @@ auto it = container.begin();
 
 ---
 
-## 遍历方式对比
+### 遍历方式对比
 
-### 1️⃣ 下标遍历（仅适用于 vector/deque）
+#### 1️⃣ 下标遍历（仅适用于 vector/deque）
 
 ```cpp
 for (int i = 0; i < v.size(); ++i) {
@@ -101,7 +87,7 @@ for (int i = 0; i < v.size(); ++i) {
 
 ---
 
-### 2️⃣ Iterator 遍历（所有容器适用）
+#### 2️⃣ Iterator 遍历（所有容器适用）
 
 ```cpp
 for (auto it = v.begin(); it != v.end(); ++it) {
@@ -111,7 +97,7 @@ for (auto it = v.begin(); it != v.end(); ++it) {
 
 ---
 
-### 3️⃣ Range-based for
+#### 3️⃣ Range-based for
 
 ```cpp
 for (auto elem : v) {
@@ -127,7 +113,9 @@ for (auto it = v.begin(); it != v.end(); ++it)
 
 ---
 
-## Map Iterators
+## 关联容器与区间操作
+
+### Map Iterators
 
 `std::map<K, V>` 的 iterator **解引用不是 value** ，而是一个 **Key-Value Pair**：
 
@@ -144,7 +132,7 @@ for (auto it = v.begin(); it != v.end(); ++it)
 
 ---
 
-### 1️⃣ 基本遍历（iterator 写法）
+#### 1️⃣ 基本遍历（iterator 写法）
 
 ```cpp
 std::map<int, int> m{{1, 2}, {3, 4}};
@@ -164,7 +152,7 @@ auto key2 = it->first;   // 更常用（-> 是 iterator 的语法糖）
 
 ---
 
-### 2️⃣ Range-based for + **structured binding** （最推荐）
+#### 2️⃣ Range-based for + **structured binding** （最推荐）
 
 ```cpp
 for (const auto& [key, value] : m) {
@@ -182,7 +170,7 @@ for (const auto& [key, value] : m) {
 
 ---
 
-### 3️⃣ find 的经典用法
+#### 3️⃣ find 的经典用法
 
 ```cpp
 auto it = m.find(3);
@@ -203,13 +191,13 @@ if (it == m.end()) {
 
 ---
 
-## Further Iterator Usages：`lower_bound` / `upper_bound` 与区间遍历
+#### Further Iterator Usages：`lower_bound` / `upper_bound` 与区间遍历
 
 在 **Ordered Associative Container（有序关联容器）** （`set/map/multiset/multimap`）里，我们可以用 `lower_bound` 和 `upper_bound` 拿到一个 **iterator 区间** ，再像遍历 `[begin, end)` 一样遍历这个区间。
 
 ---
 
-### `lower_bound` / `upper_bound` 定义（有序容器）
+##### `lower_bound` / `upper_bound` 定义（有序容器）
 
 - `lower_bound(k)`：返回第一个 **不小于** `k` 的元素位置（第一个 `>= k`）
 - `upper_bound(k)`：返回第一个 **大于** `k` 的元素位置（第一个 `> k`）
@@ -241,7 +229,9 @@ while (iter != end) {
 
 ---
 
-## Iterator Types
+## 迭代器抽象与能力分类
+
+### Iterator Types
 
 STL 的核心思想之一： **算法不依赖容器本身，而依赖 iterator 的“能力”** 。  
 因此不同容器的 iterator 类型不同，会直接决定你能用哪些算法（例如：`std::sort`）。
@@ -251,7 +241,7 @@ STL 的核心思想之一： **算法不依赖容器本身，而依赖 iterator 
 
 ---
 
-### 1️⃣ 五大 Iterator Category（从弱到强）
+#### 1️⃣ 五大 Iterator Category（从弱到强）
 
 | Category                   | 核心能力                                     | 常见例子 / 容器                      |
 | -------------------------- | -------------------------------------------- | ------------------------------------ |
@@ -269,7 +259,7 @@ STL 的核心思想之一： **算法不依赖容器本身，而依赖 iterator 
 
 ---
 
-### 2️⃣ Algorithms 对 Iterator 有最低能力要求
+#### 2️⃣ Algorithms 对 Iterator 有最低能力要求
 
 很多算法签名看起来是：
 
@@ -288,7 +278,7 @@ algo(begin, end, ...);
 
 ---
 
-### 3️⃣ `std::distance` / `std::advance` 的复杂度会因 iterator 类型变化
+#### 3️⃣ `std::distance` / `std::advance` 的复杂度会因 iterator 类型变化
 
 - Random Access：`distance` / `advance` 可以 O(1)（直接算/跳）
 - Bidirectional / Forward：可能需要一步步走 → O(n)
@@ -298,7 +288,7 @@ algo(begin, end, ...);
 
 ---
 
-### 4️⃣ 容器往往提供更适合自己的成员算法
+#### 4️⃣ 容器往往提供更适合自己的成员算法
 
 当标准算法因为 iterator 限制不可用时，容器可能提供自己的版本：
 
@@ -315,7 +305,7 @@ algo(begin, end, ...);
 
 ---
 
-## The Result：Iterator 带来的抽象收益
+#### The Result：Iterator 带来的抽象收益
 
 > Iterator 让我们可以用 **同一套遍历代码** 完成某个“逻辑动作”，而 **不需要关心底层容器是什么数据结构** 。
 
@@ -346,7 +336,7 @@ int numOccurrences(set<int>& cont, int elemToCount) {
 
 ---
 
-## Iterator 的本质
+#### Iterator 的本质
 
 - 类似指针（pointer-like object）
 - 但并不一定是真正的指针
@@ -358,7 +348,7 @@ int numOccurrences(set<int>& cont, int elemToCount) {
 
 ---
 
-## Const Iterator
+### Const Iterator
 
 ```cpp
 vector<int>::const_iterator it;
@@ -379,7 +369,7 @@ auto it = v.cbegin();
 
 ---
 
-## Iterator Categories
+### Iterator Categories
 
 不同容器支持不同能力。
 
@@ -393,7 +383,7 @@ auto it = v.cbegin();
 
 ---
 
-### Random Access Iterator 支持：
+#### Random Access Iterator 支持：
 
 ```cpp
 it + 3
@@ -406,7 +396,9 @@ list 不支持这些操作。
 
 ---
 
-## 为什么 sort 不能用于 list？
+## 算法约束与迭代器失效
+
+### 为什么 sort 不能用于 list？
 
 ```cpp
 std::sort(list.begin(), list.end()); // ❌
@@ -421,16 +413,16 @@ std::sort(list.begin(), list.end()); // ❌
 
 ---
 
-## **Iterator Invalidation**
+### **Iterator Invalidation**
 
 修改容器后，iterator 可能失效。
 
-### vector
+#### vector
 
 - 扩容后，所有 iterator 失效
 - 插入中间元素可能失效
 
-### list
+#### list
 
 - 插入/删除一般不会使其他 iterator 失效
 
@@ -439,7 +431,9 @@ std::sort(list.begin(), list.end()); // ❌
 
 ---
 
-## begin() / end() 设计思想
+## 区间接口与 STL 设计
+
+### begin() / end() 设计思想
 
 为什么 end() 指向“最后一个之后”？
 
@@ -459,7 +453,7 @@ for (auto it = begin; it != end; ++it)
 
 ---
 
-## Iterator + Algorithms：用 `[begin, end)` 描述范围
+#### Iterator + Algorithms：用 `[begin, end)` 描述范围
 
 STL 算法通常不直接接收 “容器”，而是接收一个 **iterator 范围** ：
 
@@ -469,7 +463,7 @@ STL 算法通常不直接接收 “容器”，而是接收一个 **iterator 范
 
 ---
 
-### 1️⃣ `std::sort(begin, end)`：对区间排序
+##### 1️⃣ `std::sort(begin, end)`：对区间排序
 
 ```cpp
 std::sort(vec.begin(), vec.end());
@@ -485,7 +479,7 @@ std::sort(vec.begin(), vec.end());
 
 ---
 
-### 2️⃣ `std::find(begin, end, x)`：查找元素
+##### 2️⃣ `std::find(begin, end, x)`：查找元素
 
 ```cpp
 auto it = std::find(vec.begin(), vec.end(), elemToFind);
@@ -512,7 +506,7 @@ if (it == vec.end()) {
 
 ---
 
-## STL 架构理解
+### STL 架构理解
 
 ```
 Containers
@@ -526,7 +520,7 @@ Iterator 是三者之间的抽象接口。
 
 ---
 
-## 核心总结
+### 核心总结
 
 - Iterator 是泛化指针
 - 它统一所有容器的访问方式

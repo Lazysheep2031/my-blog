@@ -7,9 +7,11 @@ category: 笔记
 draft: false
 ---
 
-## Introduction
+## Relational Rewriting
 
-### 查询处理的基本步骤
+### Introduction
+
+#### 查询处理的基本步骤
 
 数据库接收到 SQL 后，大体经历三个阶段。
 
@@ -34,7 +36,7 @@ draft: false
 
 > SQL 只描述“我要什么结果”； **Evaluation Plan** 决定“系统如何拿到这些结果”。
 
-### 表达式与 **Evaluation Plan**
+#### 表达式与 **Evaluation Plan**
 
 考虑查询：
 
@@ -110,7 +112,7 @@ $$
   <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260526133428.png"  style="width: 420px; max-width: 100%; height: auto; display: block;" />
 </div>
 
-### 基于代价的查询优化
+#### 基于代价的查询优化
 
 同一查询的不同计划，代价差异可能达到：
 
@@ -152,7 +154,7 @@ plan comparison
 chosen plan
 ```
 
-### 查看 **Evaluation Plan**
+#### 查看 **Evaluation Plan**
 
 多数数据库都允许查看 optimizer 选择的计划。
 
@@ -196,9 +198,9 @@ cost = f .. l
 :::
 
 
-## Transformation of Relational Expressions
+### Transformation of Relational Expressions
 
-### 等价表达式
+#### 等价表达式
 
 两个 **Relational Algebra** 表达式 $E_1$ 和 $E_2$ 等价，指的是：
 
@@ -213,11 +215,11 @@ SQL 的输入输出一般采用 **multiset / bag semantics（多重集语义）*
 一个 **Equivalence Rule** 给出两种可互换的表达式形式。  
 优化器可以用它把当前表达式改写为其他候选表达式。
 
-### Selection 与 Projection 规则
+#### Selection 与 Projection 规则
 
 设 $E$、$E_1$、$E_2$ 为 **Relational Algebra** 表达式，$\theta$ 为选择条件，$L$ 为属性集合。
 
-#### Conjunctive Selection 的分解
+##### Conjunctive Selection 的分解
 
 $$
 \sigma_{\theta_1 \land \theta_2}(E)
@@ -230,7 +232,7 @@ $$
 - 多个 `and` 连接的过滤条件可以拆开
 - 拆开后，优化器可以把不同条件分别下推到不同输入上
 
-#### Selection 的交换律
+##### Selection 的交换律
 
 $$
 \sigma_{\theta_1}\left(\sigma_{\theta_2}(E)\right)
@@ -243,7 +245,7 @@ $$
 - 更有选择性的条件先执行，通常能更早缩小中间结果
 - 有索引的条件可能更适合优先执行
 
-#### Projection 的合并
+##### Projection 的合并
 
 如果最终只需要属性集合 $L_1$，那么中间重复的投影可以省去：
 
@@ -265,7 +267,7 @@ $$
 
 - 后续投影保留了最终需要的全部属性
 
-#### Selection 与 **Cartesian Product（笛卡尔积）** / Theta Join
+##### Selection 与 **Cartesian Product（笛卡尔积）** / Theta Join
 
 $$
 \sigma_{\theta}(E_1 \times E_2)
@@ -284,9 +286,9 @@ $$
 - **Cartesian Product** 加连接条件可以直接表示为 join
 - join 后再筛选的跨表条件可以合并进 join predicate
 
-### Join 规则
+#### Join 规则
 
-#### Join 的交换律
+##### Join 的交换律
 
 对于 theta join 和 **natural join（自然连接）**：
 
@@ -298,7 +300,7 @@ $$
 
 交换输入后，结果属性顺序可能不同；若属性顺序重要，可再加 projection 调整。
 
-#### **Natural Join** 的结合律
+##### **Natural Join** 的结合律
 
 $$
 (E_1 \bowtie E_2) \bowtie E_3
@@ -321,7 +323,7 @@ $$
 
 从而避免产生过大的中间关系。
 
-#### Theta Join 的结合变换
+##### Theta Join 的结合变换
 
 若 $\theta_2$ 只涉及 $E_2$ 和 $E_3$ 的属性，则：
 
@@ -335,7 +337,7 @@ $$
 
 这里本质是在保证谓词涉及关系不变的前提下，重新组织 join tree。
 
-#### Selection 下推到 Join 输入
+##### Selection 下推到 Join 输入
 
 如果 $\theta_0$ 只涉及 $E_1$ 的属性：
 
@@ -360,7 +362,7 @@ $$
 - join 前就减少 tuple 数
 - 后续 join、sort、materialization 的代价都可能下降
 
-#### Projection 下推到 Join 输入
+##### Projection 下推到 Join 输入
 
 若 join 条件 $\theta$ 只涉及 $L_1 \cup L_2$ 中的属性：
 
@@ -396,9 +398,9 @@ $$
 
 > 可以尽早丢弃不需要的属性，但 join predicate 和最终输出仍需要的属性不能被提前删掉。
 
-### Set Operation、Aggregation 与 **Outer Join（外连接）** 规则
+#### Set Operation、Aggregation 与 **Outer Join（外连接）** 规则
 
-#### Union 与 Intersection
+##### Union 与 Intersection
 
 交换律：
 
@@ -428,7 +430,7 @@ $$
 
 - set difference `-` 不满足交换律
 
-#### Selection 与集合操作
+##### Selection 与集合操作
 
 $$
 \sigma_{\theta}(E_1 - E_2)
@@ -454,7 +456,7 @@ $$
 
 但相同形式对 $\cup$ 不成立。
 
-#### Projection 与 Union
+##### Projection 与 Union
 
 $$
 \Pi_L(E_1 \cup E_2)
@@ -462,7 +464,7 @@ $$
 \Pi_L(E_1) \cup \Pi_L(E_2)
 $$
 
-#### Selection 与 Aggregation
+##### Selection 与 Aggregation
 
 使用 ${}_G\gamma_A(E)$ 表示：
 
@@ -484,7 +486,7 @@ $$
 
 若 predicate 涉及聚合值，例如 `sum(salary) > 100000`，就不能按此规则直接下推。
 
-#### **Outer Join** 的基本规则
+##### **Outer Join** 的基本规则
 
 Full **outer join** 满足交换律：
 
@@ -524,7 +526,7 @@ $$
 - null-rejecting selection 最终会把它们全部删除
 - 因此 **Outer Join** 可以改为 **Inner Join（内连接）**
 
-### **Outer Join** 的限制
+#### **Outer Join** 的限制
 
 **Inner Join** 上的很多 **Equivalence Rule**，不能机械地套到 **outer join** 上。
 
@@ -557,7 +559,7 @@ $$
 直接把 **Inner Join** 的下推、重排规则照搬到 **outer join**，会改变查询语义。
 :::
 
-### Multiple Transformations Example
+#### Example: Multiple Transformations
 
 查询目标：
 
@@ -582,7 +584,7 @@ $$
 
 优化过程可以分成三步。
 
-#### **Selection pushdown**
+##### **Selection pushdown**
 
 两个 predicate 分别只依赖一个基本关系：
 
@@ -599,7 +601,7 @@ $$
 \sigma_{\text{year}=2017}(teaches)
 $$
 
-#### Join reorder
+##### Join reorder
 
 Music 系教师通常只占全部教师的一小部分，2017 年授课记录也只占所有 `teaches` 的一部分。
 
@@ -619,7 +621,7 @@ $$
 
 更容易得到较小的中间结果。
 
-#### Projection pushdown
+##### Projection pushdown
 
 在 join 过程中，只保留必要属性：
 
@@ -649,7 +651,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260526140422.png"  style="width: 520px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### 等价表达式的生成
+#### 等价表达式的生成
 
 最直接的方法是：
 
@@ -684,9 +686,11 @@ until 不再出现新表达式
 - **Heuristics** ：只搜索更有希望的结构，例如 left-deep join tree。
 
 
-## Statistical Information for Cost Estimation
+## Estimation and Plan Selection
 
-### 为什么需要统计信息
+### Statistical Information for Cost Estimation
+
+#### 为什么需要统计信息
 
 执行一个 operator 的成本，依赖它输入关系的大小。
 
@@ -714,7 +718,7 @@ Cardinality estimation 一旦严重失准，可能导致：
 - 错误的 index / scan 选择
 - 实际执行代价远高于估计代价
 
-### Catalog 中的基本统计量
+#### Catalog 中的基本统计量
 
 对于 relation $r$，系统 catalog 常保存：
 
@@ -738,7 +742,7 @@ $$
 - $b_r$ 更直接决定磁盘 I/O
 - $V(A,r)$ 是估计 selection 和 join 结果规模的关键统计量
 
-### Histogram
+#### Histogram
 
 只有 `min`、`max` 和 distinct value 数，往往不足以描述数据分布。
 
@@ -763,9 +767,9 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260526140614.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Selection 结果大小估计
+#### Selection 结果大小估计
 
-#### Equality Selection
+##### Equality Selection
 
 对于：
 
@@ -789,7 +793,7 @@ $$
 
 若查询值确实存在，通常估计为 `1`。
 
-#### Range Selection
+##### Range Selection
 
 对于：
 
@@ -824,7 +828,7 @@ $$
 c = \frac{n_r}{2}
 $$
 
-### 复杂选择条件的 Selectivity
+#### 复杂选择条件的 Selectivity
 
 选择条件 $\theta_i$ 的 **selectivity（中选率）** 定义为：
 
@@ -836,7 +840,7 @@ $$
 
 - 一个随机 tuple 满足该条件的概率估计
 
-#### Conjunction
+##### Conjunction
 
 对：
 
@@ -853,7 +857,7 @@ n_r \cdot
 \prod_{i=1}^{k} s_i
 $$
 
-#### Disjunction
+##### Disjunction
 
 对：
 
@@ -873,7 +877,7 @@ n_r
 \right)
 $$
 
-#### Negation
+##### Negation
 
 $$
 n_{\sigma_{\neg \theta}(r)}
@@ -894,14 +898,14 @@ $$
 Histogram、多列统计信息与执行期自适应机制，都是为了缓解这类误差。
 :::
 
-### Join 结果大小估计
+#### Join 结果大小估计
 
 设：
 
 - $r(R)$ 与 $s(S)$ 为两个关系
 - **natural join** 的共同属性为 $R \cap S$
 
-#### **Cartesian Product**
+##### **Cartesian Product**
 
 $$
 n_{r \times s} = n_r \cdot n_s
@@ -915,7 +919,7 @@ $$
 
 若 $R \cap S = \varnothing$， **natural join** 等同于 **Cartesian product**。
 
-#### 共同属性是某一侧的 Key
+##### 共同属性是某一侧的 Key
 
 如果 $R \cap S$ 是 $R$ 的 key，则：
 
@@ -943,7 +947,7 @@ $$
 
 > **Foreign Key** 侧每一行都恰好 join 到被引用表中的一行。
 
-#### 一般单属性 Join
+##### 一般单属性 Join
 
 若共同属性为 $A$，且 $A$ 在两侧都不是 key，两种估计：
 
@@ -971,7 +975,7 @@ $$
 
 如果有 histogram，可以对每个相应桶分别估计后求和，从而处理数据偏斜。
 
-#### 表格示例
+##### Example: Statistics Used to Estimate Query Cost
 
 设：
 
@@ -1013,7 +1017,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260526143054.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### `student ⋈ takes` 示例
+##### Example: `student ⋈ takes`
 
 Catalog 给定：
 
@@ -1070,9 +1074,9 @@ $$
 - **统计估计** 是在不知道更强语义约束时的退而求其次。
 :::
 
-### 其他操作的结果大小估计
+#### 其他操作的结果大小估计
 
-#### Projection
+##### Projection
 
 对于单个属性集合 $A$：
 
@@ -1082,7 +1086,7 @@ $$
 
 因为 projection 去重后，结果中每个 tuple 对应一个 distinct value。
 
-#### Aggregation
+##### Aggregation
 
 按属性集合 $A$ 分组：
 
@@ -1092,7 +1096,7 @@ $$
 
 因为每个不同 group 产生一条结果 tuple。
 
-#### Set Operations
+##### Set Operations
 
 如果是在同一关系上的 selection 结果之间做集合操作，应 优先重写成复杂 selection：
 
@@ -1120,7 +1124,7 @@ $$
 
 直接用这些上界作为粗略估计。它们可能不精确，但安全且计算便宜。
 
-#### **Outer Join**
+##### **Outer Join**
 
 粗略估计为：
 
@@ -1145,12 +1149,12 @@ $$
 - 未精细扣除已经匹配的 tuple
 - 适合作为简单代价估计的近似量
 
-### 中间结果的 Distinct Value 估计
+#### 中间结果的 Distinct Value 估计
 
 很多更上层的 cardinality estimate 又依赖 $V(A,E)$。  
 因此不仅要估计 tuple 数，还要估计中间结果上的 distinct value 数。
 
-#### Selection
+##### Selection
 
 对 $\sigma_\theta(r)$：
 
@@ -1184,7 +1188,7 @@ V(A,\sigma_\theta(r))
 \min(V(A,r), n_{\sigma_\theta(r)})
 $$
 
-#### Join
+##### Join
 
 对 $r \bowtie s$：
 
@@ -1214,7 +1218,7 @@ n_{r \bowtie s}
 \right)
 $$
 
-#### Projection 与 Aggregation
+##### Projection 与 Aggregation
 
 - 投影后的属性 distinct value 与原关系中相同：
 
@@ -1242,9 +1246,9 @@ $$
 即粗略假设每个 group 的聚合结果不同。
 
 
-## Choice of **Evaluation Plans**
+### Choice of **Evaluation Plans**
 
-### 操作之间会相互影响
+#### 操作之间会相互影响
 
 不能对每个 operator 各自选择局部最便宜的算法，然后期待整体计划最优。
 
@@ -1261,7 +1265,7 @@ $$
 - 中间结果 physical property，例如排序顺序
 - 后续 operator 对这些性质的利用
 
-### Join Order 的搜索空间
+#### Join Order 的搜索空间
 
 对于：
 
@@ -1300,7 +1304,7 @@ $$
 - 枚举全部 join trees 在关系数稍大时就不可行
 - 必须用 **Dynamic Programming**、限制树形或启发式方法压缩搜索空间
 
-### **Dynamic Programming** 选择 Join Plan
+#### **Dynamic Programming** 选择 Join Plan
 
 **Dynamic Programming** 的关键观察是：
 
@@ -1311,7 +1315,7 @@ $$
 - 计算 relation 集合 $S$ 的最佳计划
 - 以及该计划的估计代价
 
-#### 基本情况
+##### 基本情况
 
 当 $S$ 只包含一个 relation $R_i$ 时：
 
@@ -1319,7 +1323,7 @@ $$
 - 考虑 sequential scan 与可用 index scan
 - 保存成本最低的 access plan
 
-#### 递归情况
+##### 递归情况
 
 当 $S$ 包含多个 relation 时：
 
@@ -1361,7 +1365,7 @@ procedure FindBestPlan(S):
 - hash join 要考虑哪一侧作为 build relation。
 - merge join 要考虑输入是否已排序，以及额外 sort 的成本。
 
-### Left-Deep Join Tree
+#### Left-Deep Join Tree
 
 **Left-deep join tree** 的限制是：
 
@@ -1402,7 +1406,7 @@ Left-deep 的优势：
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260526144246.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Interesting Sort Order
+#### Interesting Sort Order
 
 考虑：
 
@@ -1436,7 +1440,7 @@ $$
 
 通常 interesting order 的种类不多，所以不会显著改变复杂度数量级。
 
-### 基于 **Equivalence Rule** 的 Cost-Based Optimization
+#### 基于 **Equivalence Rule** 的 Cost-Based Optimization
 
 仅处理 join order 还不够。更通用的 optimizer 需要同时处理：
 
@@ -1463,7 +1467,7 @@ $$
 - 用 cost-based pruning 避免枚举所有计划
 
 
-### Heuristic Optimization
+#### Heuristic Optimization
 
 Cost-based optimization 很有价值，但优化本身也消耗时间。
 
@@ -1515,9 +1519,11 @@ Cost-based optimization 很有价值，但优化本身也消耗时间。
 - 更充分的枚举和成本比较通常是值得的
 
 
-## Nested **Subqueries（子查询）**
+## Subqueries, Materialization, and Advanced Optimization
 
-### Correlated Evaluation
+### Nested **Subqueries（子查询）**
+
+#### Correlated Evaluation
 
 考虑查询：
 
@@ -1557,7 +1563,7 @@ SQL 语义上，可以把内层 **subquery** 理解为一个依赖外层当前 t
 - 可能产生大量随机 I/O
 - 对大表极其昂贵
 
-### **Semijoin（半连接）** 与重复元组问题
+#### **Semijoin（半连接）** 与重复元组问题
 
 上面的 `exists` 查询不能直接粗暴改写成普通 join：
 
@@ -1607,7 +1613,7 @@ from instructor, t1
 where t1.ID = instructor.ID;
 ```
 
-### **Anti-Semijoin（反半连接）**
+#### **Anti-Semijoin（反半连接）**
 
 对于 `not exists`：
 
@@ -1637,7 +1643,7 @@ $$
 
 - 保留 `instructor` 中找不到任何匹配 `teaches` tuple 的那些 tuple
 
-### Decorrelation
+#### Decorrelation
 
 一般形式：
 
@@ -1678,7 +1684,7 @@ $$
 - 可以使用高效 join algorithm
 - optimizer 可以统一考虑 join order 和索引
 
-### Scalar Aggregate **Subquery**
+#### Scalar Aggregate **Subquery**
 
 聚合 **Subquery** 的 decorrelation 更复杂。
 
@@ -1730,9 +1736,9 @@ $$
 因此现实优化器对复杂 nested **subquery** 的 decorrelation 支持通常有限。
 
 
-## **Materialized Views（物化视图）**
+### **Materialized Views（物化视图）**
 
-### **Materialized View** 的作用
+#### **Materialized View** 的作用
 
 普通 view 通常只保存定义查询。  
 **Materialized View** 会把查询结果实际计算并存储下来。
@@ -1763,7 +1769,7 @@ group by dept_name;
 - 数据存在冗余
 - 基表更新后， **Materialized View** 也必须同步更新
 
-### View Maintenance
+#### View Maintenance
 
 保持 **Materialized View** 与基表一致的任务称为：
 
@@ -1784,7 +1790,7 @@ group by dept_name;
 
 这叫 **Incremental View Maintenance（增量视图维护）** 。
 
-### Differential 与 Incremental Maintenance
+#### Differential 与 Incremental Maintenance
 
 设 relation $r$ 发生变化：
 
@@ -1800,9 +1806,9 @@ group by dept_name;
 
 因此只讨论 insert / delete 即可覆盖 update 的核心逻辑。
 
-### 常见关系操作的增量维护
+#### 常见关系操作的增量维护
 
-#### Join
+##### Join
 
 设 **Materialized View**：
 
@@ -1846,7 +1852,7 @@ $$
 - 不重新计算整个 $r \bowtie s$
 - 只 join 发生变化的少量 tuple
 
-#### Selection
+##### Selection
 
 设：
 
@@ -1866,7 +1872,7 @@ $$
 v_{new} = v_{old} - \sigma_\theta(d_r)
 $$
 
-#### Projection
+##### Projection
 
 设：
 
@@ -1895,7 +1901,7 @@ r(A, B) = {(a, 2), (a, 3)}
 - 删除对应基表 tuple 时，计数减一
 - 只有计数变为 `0` 时，才真正删除投影结果 tuple
 
-#### Aggregation
+##### Aggregation
 
 设按属性 $G$ 分组。
 
@@ -1943,7 +1949,7 @@ $$
 
 为此可以在 `(G, B)` 上建立有序索引。
 
-#### Set Operations
+##### Set Operations
 
 对：
 
@@ -1957,14 +1963,14 @@ $$
 
 `union` 与 `set difference` 也可类似维护。
 
-#### **Outer Join**
+##### **Outer Join**
 
 **Outer join** 的维护与 join 类似，但更复杂：
 
 - 删除一侧 tuple 后，另一侧某些 tuple 可能从“已有匹配”变为“需要补 null 的未匹配 tuple”
 - 插入一侧 tuple 后，另一侧某些原先补 null 的 tuple 可能重新变为匹配结果
 
-#### 复合表达式
+##### 复合表达式
 
 对于复杂视图表达式：
 
@@ -1984,11 +1990,11 @@ $$
 D_1 \bowtie E_2
 $$
 
-### 使用 **Materialized View** 优化查询
+#### 使用 **Materialized View** 优化查询
 
 **Materialized View** 不仅要被维护，还可以被 optimizer 用于 query rewrite。
 
-#### 将查询改写为使用 **Materialized View**
+##### 将查询改写为使用 **Materialized View**
 
 若已有：
 
@@ -2014,7 +2020,7 @@ $$
 - `v` 是否足够小
 - 读取 `v` 是否比重新计算 `r ⋈ s` 更便宜
 
-#### 展开 **Materialized View** 反而更便宜
+##### 展开 **Materialized View** 反而更便宜
 
 假设：
 
@@ -2042,7 +2048,7 @@ $$
 
 > 有 **Materialized View**，不代表每次都应该读取 **Materialized View**；它只是 optimizer 的一个额外候选 access path。
 
-### **Materialized View** Selection 与 Index Selection
+#### **Materialized View** Selection 与 Index Selection
 
 系统需要决定：
 
@@ -2070,9 +2076,9 @@ $$
 许多商业数据库提供 tuning assistant / wizard，协助 DBA 选择索引和 **Materialized View**。
 
 
-## Advanced Topics in Query Optimization
+### Advanced Topics in Query Optimization
 
-### Top-K Queries
+#### Top-K Queries
 
 很多查询只需要排序结果中的前 $K$ 条：
 
@@ -2091,14 +2097,14 @@ limit 10;
 
 优化思路：
 
-#### 有序流水执行
+##### 有序流水执行
 
 如果能利用 `r.A` 上的索引按升序扫描 `r`，并以 `r` 作为 indexed nested-loop join 的外表：
 
 - 可以较早地产生较小 `A` 值对应的 join 输出
 - 得到前 10 条后可能提前停止
 
-#### 估计阈值并加入过滤条件
+##### 估计阈值并加入过滤条件
 
 估计 top-10 结果中最大的 `r.A` 值为 $H$，将查询加上：
 
@@ -2115,7 +2121,7 @@ and r.A <= H
 
 - 只保留排序后的前 `10` 条
 
-### Optimization of Updates 与 Halloween Problem
+#### Optimization of Updates 与 Halloween Problem
 
 考虑：
 
@@ -2140,7 +2146,7 @@ where A > 10;
 
 解决方式：
 
-#### 总是延迟更新
+##### 总是延迟更新
 
 1. 第一遍只收集所有需要更新的 tuple 及新值。
 2. 第二遍统一修改 relation 与 index。
@@ -2153,7 +2159,7 @@ where A > 10;
 
 - 即使更新完全不会影响扫描路径，也承担额外存储与执行代价
 
-#### 仅在必要时延迟更新
+##### 仅在必要时延迟更新
 
 如果 update 不影响：
 
@@ -2172,7 +2178,7 @@ where A > 10;
 - 即使更新影响索引属性，如果扫描方向保证更新后的索引项不会再次被遇到，也可能安全地即时更新。
 - 对大量更新，可先批量收集，再按每个 index 的顺序排序后更新，从而减少随机 I/O。
 
-### Join Minimization
+#### Join Minimization
 
 有时查询来自 view 展开，包含了其实不需要的 join。
 
@@ -2216,7 +2222,7 @@ where r.B = s1.B
 
 由于 `s2.A < 10` 已蕴含 `s1.A < 20` 的筛选作用，在适当约束成立时，与 `s1` 的 join 可能是冗余的，可以删除。
 
-### Multiquery Optimization 与 Shared Scan
+#### Multiquery Optimization 与 Shared Scan
 
 考虑两个查询：
 
@@ -2264,7 +2270,7 @@ $$
 
 **Materialized View Maintenance** 中，多个 view 的更新计划也可能共享子表达式，因此同样可利用 multiquery optimization。
 
-### Parametric Query Optimization
+#### Parametric Query Optimization
 
 考虑参数化查询：
 
@@ -2285,12 +2291,12 @@ where r.a < $1;
 
 三种处理方式：
 
-#### 每次执行时重新优化
+##### 每次执行时重新优化
 
 - 能针对实际参数生成计划
 - 但优化开销可能过大
 
-#### Parametric Query Optimization
+##### Parametric Query Optimization
 
 - 预先生成一组计划
 - 每个计划在某一段参数取值范围内最优
@@ -2300,7 +2306,7 @@ where r.a < $1;
 
 - 当参数数目约为 `1–3` 时，所需保存的最优计划集合通常较小
 
-#### Query Plan Caching
+##### Query Plan Caching
 
 - 若 optimizer 判断不同参数值下同一计划都足够好
 - 则缓存计划并重复使用
@@ -2308,7 +2314,7 @@ where r.a < $1;
 
 计划缓存实践中很常见，但在数据偏斜明显时可能选择到很差的计划。
 
-### Adaptive Query Processing
+#### Adaptive Query Processing
 
 前面的优化都依赖统计估计，而统计估计可能失准。
 
@@ -2316,7 +2322,7 @@ where r.a < $1;
 
 两类方法：
 
-#### Adaptive Operator
+##### Adaptive Operator
 
 operator 在执行过程中根据真实输入大小决定算法。
 
@@ -2325,7 +2331,7 @@ operator 在执行过程中根据真实输入大小决定算法。
 - 外表很小：选择 indexed nested-loop join
 - 外表变大：切换为 hash join
 
-#### Runtime Re-optimization
+##### Runtime Re-optimization
 
 系统在执行过程中监控：
 

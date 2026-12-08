@@ -7,9 +7,11 @@ category: 笔记
 draft: false
 ---
 
-## From ILP to DLP and TLP
+## Parallelism and Machine Classification
 
-### 脉络
+### From ILP to DLP and TLP
+
+#### 脉络
 
 - **pipelining** ：通过重叠不同指令的执行过程提高吞吐率；
 - **pipeline hazards** ：结构冲突、 **Data Dependence（数据相关）** 与 **Control Dependence（控制相关）** 如何限制流水；
@@ -21,7 +23,7 @@ draft: false
 1. **DLP（Data-Level Parallelism）** ：对大量数据元素执行相同或相似的运算；
 2. **TLP（Thread-Level Parallelism）** ：让多个线程或任务并行执行。
 
-### DLP 与 TLP
+#### DLP 与 TLP
 
 1. **Data-Level Parallelism**
 
@@ -38,7 +40,7 @@ $$
 程序能够划分为多个相对独立的线程或任务，每个执行实体运行自己的 **Instruction Stream（指令流）**，并在需要时通信或同步。
 
 
-## Flynn Classification
+### Flynn Classification
 
 Flynn 分类法按照 **Instruction Stream** 与 **data stream（数据流）** 的数量，将计算机体系结构划分为四类：
 
@@ -57,9 +59,11 @@ SIMD 的核心特点是：
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260526202132.png"  style="width: 520px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-## SIMD: **Vector Processor**
+## Vector Processors
 
-### **Vector Processor** 与 **Scalar Processor**
+### SIMD: **Vector Processor**
+
+#### **Vector Processor** 与 **Scalar Processor**
 
 1. **Vector Processor**
 
@@ -84,7 +88,7 @@ C[1] = A[1] + B[1]
 C[N-1] = A[N-1] + B[N-1]
 ```
 
-### 为什么向量特别适合流水线
+#### 为什么向量特别适合流水线
 
 向量运算的重要特点是： **同一向量运算中的不同元素之间通常没有Data Dependence** 。
 
@@ -116,7 +120,7 @@ $$
 因此， **Vector Processor** 设计的核心问题是： **怎样组织向量运算，使流水线真正保持高吞吐率** 。
 
 
-## Vector Processing Methods
+#### Vector Processing Methods
 
 如下运算作为贯穿例子：
 
@@ -130,7 +134,7 @@ $$
 D_i = A_i \times (B_i + C_i), \quad i=1,2,\ldots,N
 $$
 
-### **Horizontal Processing（横向处理）** Method
+##### **Horizontal Processing（横向处理）** Method
 
 **Horizontal Processing** 按元素从左到右完成整个表达式：
 
@@ -168,7 +172,7 @@ $$
 
 因此： **Horizontal Processing不适合Vector Processor** 。
 
-### **Vertical Processing（纵向处理）** Method
+##### **Vertical Processing（纵向处理）** Method
 
 **Vertical Processing** 先对整个向量执行一种运算，再切换到下一种运算：
 
@@ -220,7 +224,7 @@ DN = AN × KN
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260526202300.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Vertical and **Horizontal Processing** Method
+##### Vertical and **Horizontal Processing** Method
 
 如果向量长度 $N$ 很大，硬件无法一次容纳整个向量，就需要使用 **vertical and horizontal processing（纵横处理 / 分组处理）** 。
 
@@ -266,9 +270,9 @@ $$
 - Earth Simulator 中的 SX-8 **vector processor**。
 
 
-## Register-Register **Vector Processor**: CRAY-1
+#### Register-Register **Vector Processor**: CRAY-1
 
-### CRAY-1 的基本结构
+##### CRAY-1 的基本结构
 
 CRAY-1 是经典的寄存器型 **Vector Processor**，也是课堂用于说明向量流水结构的主要例子。
 
@@ -285,7 +289,7 @@ CRAY-1 是经典的寄存器型 **Vector Processor**，也是课堂用于说明�
   <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260526202348.png" style="width: 420px; max-width: 48%; height: auto;" />
 </div>
 
-### 向量寄存器与功能部件连接
+##### 向量寄存器与功能部件连接
 
 CRAY-1 中：
 
@@ -299,7 +303,7 @@ CRAY-1 中：
 - 多条独立向量指令可以同时占用不同流水线；
 - 能够进一步支持后面的 chaining 技术。
 
-### Vi Conflict
+##### Vi Conflict
 
 **Vi conflict** 指并行工作的向量指令使用了同一个向量寄存器作为源或目标，从而出现相关或通路争用。
 
@@ -321,7 +325,7 @@ V3 ← V1 × V4
 
 两条指令都需要读取 $V1$。是否能并行执行取决于寄存器与通路是否支持并行读出。
 
-### Functional Conflict
+##### Functional Conflict
 
 **Functional conflict** 指多条同时希望执行的向量指令需要使用同一个功能部件，而硬件中对应部件数量不足。
 
@@ -333,7 +337,7 @@ V3 ← V1 × V4
 - 功能部件是否足够；
 - 是否存在能够支持并行/链接的数据通路。
 
-### CRAY-1 中的向量指令类型
+##### CRAY-1 中的向量指令类型
 
 CRAY-1 中的主要向量操作分为四类：
 
@@ -360,7 +364,7 @@ CRAY-1 中的主要向量操作分为四类：
 </div>
 
 
-## Improving **Vector Processor** Performance
+#### Improving **Vector Processor** Performance
 
 四类向量性能优化方法：
 
@@ -369,7 +373,7 @@ CRAY-1 中的主要向量操作分为四类：
 3. 当向量长度超过硬件可容纳长度时，使用 **segmented vector（分段向量）** ；
 4. 引入多个向量处理器，构成多处理器系统。
 
-### Multiple Functional Units
+##### Multiple Functional Units
 
 最直接的方式是增加硬件资源，使不同种类的向量操作可以并行执行。
 
@@ -391,9 +395,9 @@ CRAY-1 中的主要向量操作分为四类：
 
 这种方法本质上是： **通过叠加硬件并行度换取更高性能** 。
 
-### **Vector Chaining**
+##### **Vector Chaining**
 
-#### 基本思想
+###### 基本思想
 
 **Vector Chaining** 用于处理存在 RAW 相关、但可以由不同功能部件完成的向量指令。
 
@@ -407,7 +411,7 @@ CRAY-1 中的主要向量操作分为四类：
 - 两条指令使用不同功能部件，不发生 functional conflict；
 - 硬件存在从前一功能部件输出到后一功能部件输入的数据通路。
 
-#### 例子：$D=A\times(B+C)$
+###### Example: $D=A\times(B+C)$
 
 $$
 D=A\times(B+C)
@@ -438,9 +442,9 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260526202544.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### 三种执行方式的时间比较
+###### 三种执行方式的时间比较
 
-##### 三条向量指令顺序执行
+###### 三条向量指令顺序执行
 
 对于长度为 $N$ 的向量，一条流水向量指令在产生第一个元素后，还需要 $N-1$ 拍输出剩余元素。
 
@@ -457,7 +461,7 @@ $$
 T_{seq}=3N+22
 $$
 
-##### 前两条指令并行，第三条等待完整向量
+###### 前两条指令并行，第三条等待完整向量
 
 指令 (1) 与 (2) 可以完全并行，其完成时间取两者最大值；完成后再执行指令 (3)：
 
@@ -471,7 +475,7 @@ $$
 T_{parallel}=2N+15
 $$
 
-##### 使用 **vector chaining**
+###### 使用 **vector chaining**
 
 指令 (1) 与 (2) 的第一个结果都在第 $8$ 拍后到达。此时，不需要等待完整的 $V2$ 和 $V3$ 生成，就可以立即送入乘法流水线。
 
@@ -507,7 +511,7 @@ $$
   <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260526202701.png" style="width: 420px; max-width: 32%; height: auto;" />
 </div>
 
-### **Segmented Vector**
+##### **Segmented Vector**
 
 当向量长度大于向量寄存器能够一次处理的最大长度时，需要使用 **Segmented Vector** 技术。
 
@@ -520,7 +524,7 @@ $$
 
 这一点与前面纵横处理方法一致： **硬件资源有限时，必须通过分段让长向量继续享受向量执行优势** 。
 
-### Multi-Processor System
+##### Multi-Processor System
 
 另一种提升向量性能的方法是增加更多向量处理器。
 
@@ -534,9 +538,9 @@ slides 给出的例子包括：
 这种方法的本质仍然是： **通过更多硬件执行资源提高整体并行能力** 。
 
 
-## Modern Vector Architecture: RV64V
+#### Modern Vector Architecture: RV64V
 
-### RV64V 的结构
+##### RV64V 的结构
 
 现代处理器中的向量结构仍然能够看到 CRAY-1 的设计思想。
 
@@ -552,7 +556,7 @@ RV64V 的结构特点包括：
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260526202739.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### DAXPY：从标量循环到向量指令
+##### DAXPY：从标量循环到向量指令
 
 **DAXPY（Double Precision $a\times X$ plus $Y$）** 计算：
 
@@ -560,7 +564,7 @@ $$
 Y \leftarrow a \times X + Y
 $$
 
-#### Scalar RISC-V 实现
+###### Scalar RISC-V 实现
 
 ```asm
 fld   f0, a             # Load scalar a
@@ -576,7 +580,7 @@ addi  x6, x6, #8        # Increment index to Y
 bne   x28, x5, Loop     # Check if done
 ```
 
-#### RV64V 向量实现
+###### RV64V 向量实现
 
 ```asm
 vsetdcfg  4*FP64        # Enable 4 DP FP vregs
@@ -600,7 +604,7 @@ vdisable                 # Disable vector regs
 
 对 DAXPY 而言，每个 $Y[i]$ 只依赖对应的 $X[i]$ 与原 $Y[i]$，不同 $i$ 之间互不依赖，因此可以安全地向量化。
 
-### Multiple Lanes: One Cycle 处理多个元素
+##### Multiple Lanes: One Cycle 处理多个元素
 
 单条向量指令本身已经表达了多个元素的并行任务；硬件还可以进一步增加多个 **lane** ，使同一个 clock cycle 内处理多个元素。
 
@@ -619,7 +623,7 @@ RV64V 类型向量指令具有一个非常重要的规律：
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260526202827.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Gather-Scatter: 稀疏数据的向量访问
+##### Gather-Scatter: 稀疏数据的向量访问
 
 连续数组容易向量化，但稀疏矩阵或稀疏向量中的有效元素往往分散在不同位置。此时需要 **gather-scatter** 支持按索引向量完成不连续访存。
 
@@ -656,9 +660,11 @@ vdisable                 # Disable vector registers
 - 向量结构不只适用于连续内存，也可以用于带索引的数据访问模式。
 
 
-## SIMD: **Array Processor**
+## Array Processors and Interconnection Networks
 
-### **Array Processor** 的基本概念
+### SIMD: **Array Processor**
+
+#### **Array Processor** 的基本概念
 
 SIMD 的另一种实现方式是 **Array Processor** 。
 
@@ -680,7 +686,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260526202913.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### **Vector Processor** 与 **Array Processor** 的侧重点
+#### **Vector Processor** 与 **Array Processor** 的侧重点
 
 比较了两者的出发点：
 
@@ -695,14 +701,14 @@ $$
 - **Array Processor** 首先要解决大量 PE 如何连接、如何访问数据的问题。
 
 
-## Memory Organization of Array Processors
+#### Memory Organization of Array Processors
 
 按照系统中 memory 的组织方式， **Array Processor** 可以分为两类基本结构：
 
 1. **Distributed memory（分布式存储器）** ；
 2. **Centralized shared memory（集中共享存储器）** 。
 
-### **Distributed Memory**
+##### **Distributed Memory**
 
 在 **distributed memory** 结构中：
 
@@ -725,7 +731,7 @@ slides 说明： **distributed memory configuration 是 SIMD array processor 的
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260526202957.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### **Centralized Shared Memory**
+##### **Centralized Shared Memory**
 
 在 **centralized shared memory** 结构中：
 
@@ -758,9 +764,9 @@ MM0, MM1, ..., MMK-1
 </div>
 
 
-## **Interconnection Network**
+### **Interconnection Network**
 
-### 为什么需要 **ICN**
+#### 为什么需要 **ICN**
 
 无论是 **distributed memory** 还是 **centralized shared memory**， **Array Processor** 都需要解决一个核心问题：
 
@@ -778,7 +784,7 @@ MM0, MM1, ..., MMK-1
 
 **ICN** 与普通计算机网络具有相似的术语和工作原理，但这里关注的是并行机器内部节点之间的高效数据交换；部分并行系统也可能直接采用高速 Ethernet 或 ATM 等网络技术作为互联基础。
 
-### 直接连接路径的代价
+#### 直接连接路径的代价
 
 如果要求 $N$ 个 processing units 中任意两个都具有一条直接连接路径，那么所需无向连接对数为：
 
@@ -796,7 +802,7 @@ $$
 - 怎样设计 **ICN** 拓扑，使连接数可控；
 - 怎样在硬件成本、通信能力与性能之间折中。
 
-### **ICN** 的组成与设计因素
+#### **ICN** 的组成与设计因素
 
 **Interconnection network** 一般由五类部分构成：
 
@@ -817,7 +823,7 @@ $$
 
 其中 SIMD **array processor** 通常属于同步系统：多个 PE 在统一控制下执行同一条指令，因此更容易采用统一时钟。更一般的多处理器系统中，各处理器可能独立运行，此时就需要异步通信和更复杂的同步机制。
 
-### **ICN** 的分类与目标
+#### **ICN** 的分类与目标
 
 按照连接路径是否在程序运行过程中变化， **ICN** 可以分为两类。
 
@@ -839,7 +845,7 @@ $$
 
 如果只使用一个层次的连接来完成任意两个处理单元之间的传输，称为 **single-stage interconnection network** ；如果把多个单级网络串联起来，称为 **multi-stage interconnection network** 。
 
-### **Interconnection Function（互联函数）**
+#### **Interconnection Function（互联函数）**
 
 设 **ICN** 有 $N$ 个输入端：
 
@@ -852,11 +858,11 @@ $$
 通常把输入编号和输出编号都写成二进制。根据二进制位之间的变化规律，就可以写出对应的 **Interconnection Function**。
 
 
-## Single-Stage **Interconnection Network**
+#### Single-Stage **Interconnection Network**
 
 单级 **ICN** 在一个网络层次上给出固定或有限的连接方式。它的结构简单、规则性强、成本低，适合构造大规模阵列的基本连接单元。
 
-### Cube Single-Stage **Interconnection Network**
+##### Cube Single-Stage **Interconnection Network**
 
 对于 $N$ 个输入和输出，令：
 
@@ -879,7 +885,7 @@ $$
 
 因此，cube 网络中的一条边表示两个节点的二进制编号只相差一位。
 
-#### 例子：$N=8$ 的 cube 网络
+###### Example: $N=8$ 的 cube 网络
 
 当 $N=8$ 时，节点编号为 3 bit：
 
@@ -915,7 +921,7 @@ $$
 
 当 $n>3$ 时，图形已经很难在三维空间直观画出，但二进制翻转 bit 的规律仍然成立。
 
-### PM2I Single-Stage **Interconnection Network**
+##### PM2I Single-Stage **Interconnection Network**
 
 PM2I 的含义是 **Plus Minus $2^i$** 。它包括加 $2^i$ 与减 $2^i$ 两类连接。
 
@@ -937,7 +943,7 @@ $$
 
 它的直观含义是：每个节点可以与编号相差 $2^i$ 的节点相连，并且采用模 $N$ 形成环状连接。
 
-#### 例子：$N=8$ 的 PM2I 网络
+###### Example: $N=8$ 的 PM2I 网络
 
 当 $N=8$ 时：
 
@@ -960,7 +966,7 @@ ILLIAC IV 的阵列互联使用了 $PM2_{\pm0}$ 和 $PM2_{\pm n/2}$，从而在�
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260601193451.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Shuffle Exchange Network
+##### Shuffle Exchange Network
 
 Shuffle exchange network 由两部分构成：
 
@@ -988,7 +994,7 @@ $$
 
 exchange 函数通常对应最低位翻转，也就是相邻奇偶节点之间的交换。
 
-#### 例子：$N=8$ 的 shuffle
+###### Example: $N=8$ 的 shuffle
 
 当 $N=8$ 时：
 
@@ -1046,7 +1052,7 @@ $$
 
 也就是最多需要 $n$ 次 exchange 和 $n-1$ 次 shuffle。例如从全 0 编号节点到全 1 编号节点，需要经过 3 次 exchange 和 2 次 shuffle。
 
-### 单级 **ICN** 的特点
+##### 单级 **ICN** 的特点
 
 单级 **ICN** 的优点主要有：
 
@@ -1059,7 +1065,7 @@ $$
 它的限制也很明显：单级网络只提供有限种连接关系，若要支持更多连接模式，通常需要多次使用单级网络，或者把多个单级网络组合成多级网络。
 
 
-## Static Network Topologies
+#### Static Network Topologies
 
 除了 cube、PM2I、shuffle exchange 这些 **Interconnection Function**，slides 还总结了常见的静态拓扑。它们可以从以下几个指标比较：
 
@@ -1070,7 +1076,7 @@ $$
 - **symmetry** ：不同节点在拓扑中的地位是否等价；
 - **link** ：总连接数。
 
-### Linear Array
+##### Linear Array
 
 线性阵列有 $N$ 个节点和 $N-1$ 条边：
 
@@ -1083,7 +1089,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260601194732.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Circular Array
+##### Circular Array
 
 环形阵列把线性阵列首尾相连。
 
@@ -1101,7 +1107,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260601194852.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Loop with Chord Array
+##### Loop with Chord Array
 
 在环上增加 chord（弦）可以缩短通信路径，提高网络可靠性。对于 slides 中 12 个节点的双向环加弦：
 
@@ -1112,7 +1118,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260601194922.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Tree Array
+##### Tree Array
 
 对于 $K$ 层完全二叉树：
 
@@ -1133,7 +1139,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260601195102.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Star Array
+##### Star Array
 
 星形阵列可以看成两层树。
 
@@ -1148,7 +1154,7 @@ $$
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260601195040.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
 
-### Grid 与 2D Torus
+##### Grid 与 2D Torus
 
 二维网格常用于规则并行计算。
 
@@ -1170,7 +1176,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260601195128.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Hypercube 与 Cube with Loop
+##### Hypercube 与 Cube with Loop
 
 $n$ 维 hypercube 有：
 
@@ -1208,7 +1214,7 @@ Cube with loop 则在 cube 结构上加入环形结构，使每个节点组内�
 | Cube with loop | $N=k2^k$ | $3$ | $2k-1+\lfloor k/2 \rfloor$ | $N/2^k$ | Yes | $3N/2$ |
 
 
-## Dynamic **Interconnection Network**
+#### Dynamic **Interconnection Network**
 
 动态 **ICN** 的连接关系可以在程序运行期间改变。它依靠主动的 switching elements，通过设置开关状态重构链路。
 
@@ -1218,7 +1224,7 @@ Cube with loop 则在 cube 结构上加入环形结构，使每个节点组内�
 2. crossbar switches；
 3. multi-stage interconnection networks。
 
-### Bus
+##### Bus
 
 Bus 是一组连接 processor、memory、I/O 等部件的导线和插槽。
 
@@ -1240,7 +1246,7 @@ Bus 与 linear array 的区别在于：
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260601195841.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Crosspoint Switches
+##### Crosspoint Switches
 
 Crosspoint switch 在输入和输出之间布置交叉开关点。
 
@@ -1259,7 +1265,7 @@ Crosspoint switch 在输入和输出之间布置交叉开关点。
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260601195851.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Multi-Stage **Interconnection Network**
+##### Multi-Stage **Interconnection Network**
 
 Multi-stage **interconnection network** 通过多个 switch stage 串联来降低全交叉开关的硬件成本。
 
@@ -1312,7 +1318,7 @@ $$
 - multi-stage PM2I；
 - 上述网络的组合。
 
-### Multi-Stage Cube **Interconnection Network**
+##### Multi-Stage Cube **Interconnection Network**
 
 multi-stage cube 网络的特征是：
 
@@ -1370,7 +1376,7 @@ multi-stage cube 还可以分为：
 
 其中采用 stage control 的 multi-stage cube 网络称为 **switching network / flip network** ，主要实现成组元素的对称交换。
 
-### Multi-Stage Shuffle Exchange Network / Omega Network
+##### Multi-Stage Shuffle Exchange Network / Omega Network
 
 multi-stage shuffle exchange network 又称为 **Omega network** 。
 
@@ -1390,7 +1396,7 @@ multi-stage shuffle exchange network 又称为 **Omega network** 。
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260601201147.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Omega Network 与 n-cube Network 的比较
+##### Omega Network 与 n-cube Network 的比较
 
 两者的主要差异如下：
 
@@ -1413,7 +1419,7 @@ slides 中给出的 $N=8$ 例子强调了多级网络的一个重要特点：
   <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260601201421.png" style="width: 420px; max-width: 48%; height: auto;" />
 </div>
 
-### 动态 **ICN** 比较
+##### 动态 **ICN** 比较
 
 slides 从带宽、链路复杂度、开关复杂度和寻路能力比较了三种动态 **ICN**。
 
@@ -1437,7 +1443,9 @@ slides 从带宽、链路复杂度、开关复杂度和寻路能力比较了三�
 - multi-stage network 处于两者之间，是常见折中方案。
 
 
-## SIMD 
+## SIMD and GPU Execution
+
+### SIMD
 
 SIMD 结构适合利用 data-level parallelism，典型应用包括：
 
@@ -1452,9 +1460,9 @@ SIMD 相比 MIMD 更节能的原因之一是：一次 instruction fetch 可以�
 从程序员视角看，SIMD 仍然允许程序在较高层次上以顺序逻辑思考；编译器或编程模型负责把可并行的数据操作映射到向量、阵列或 GPU 线程结构上。
 
 
-## DLP in GPU
+#### DLP in GPU
 
-### GPU 的基本思想
+##### GPU 的基本思想
 
 GPU 最初面向图形处理，但现代 GPU 已经成为通用数据并行计算的重要平台。它的基本思想是采用异构执行模型：
 
@@ -1474,7 +1482,7 @@ GPU 的硬件特征是：
 
 从体系结构脉络看，GPU 可以理解为从 SIMD 进一步扩展到 **SIMT（Single Instruction Multiple Thread）** 。在 **vector processor** 中，最小并行单元可以看成向量元素；在 GPU 编程模型中，最小执行抽象是 thread。thread 除了数据元素，还包含寄存器、上下文等执行状态。
 
-### CUDA 与 SIMT
+##### CUDA 与 SIMT
 
 CUDA 的全称是 **Compute Unified Device Architecture** 。
 
@@ -1487,7 +1495,7 @@ SIMT 的关键直觉是：
 - 同一组 thread 通常执行相同指令，但作用于不同数据；
 - 线程管理主要由 GPU 硬件负责，而不是应用程序或操作系统显式调度每个 thread。
 
-### 例子：DAXPY 的 CUDA 写法
+##### Example: DAXPY 的 CUDA 写法
 
 DAXPY 的数学形式是：
 
@@ -1537,7 +1545,7 @@ void daxpy(int n, double a, double *x, double *y)
 - `if (i < n)` 用来处理 $n$ 不能被 256 整除时最后一个 block 中多出来的 thread。
 
 
-### Grid, Thread Blocks and Threads
+##### Grid, Thread Blocks and Threads
 
 CUDA 的执行组织是三层结构：
 
@@ -1586,7 +1594,7 @@ $$
   <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260601202454.png" style="width: 420px; max-width: 32%; height: auto;" />
 </div>
 
-### GPU Memory Structures
+##### GPU Memory Structures
 
 GPU 的 memory 结构与 CUDA 层次直接相关。
 
@@ -1613,7 +1621,7 @@ GPU 的 memory 结构与 CUDA 层次直接相关。
 
 这个对应关系是理解 GPU 的核心：程序员写 thread 和 block，硬件把 block 分配到 SM 上执行，并在 SM 内调度大量 thread。
 
-### Memory Hierarchy in GPU
+##### Memory Hierarchy in GPU
 
 GPU 同样需要 memory hierarchy。
 
@@ -1642,7 +1650,7 @@ GPU 同样需要 memory hierarchy。
 - L2 cache 连接多个 SM 与 GPU DRAM。
 
 
-### GPU Organization 的演化
+##### GPU Organization 的演化
 
 NVIDIA GPU 代际展示了 GPU 组织结构的变化。
 
@@ -1660,7 +1668,7 @@ NVIDIA GPU 代际展示了 GPU 组织结构的变化。
 这组例子说明：GPU 的性能并不只由 core 数决定，还受到 SM 组织、cache/shared memory 结构、调度粒度、数据通路和功耗控制共同影响。
 
 
-### NVIDIA GPU 与 Vector Machine 的比较
+##### NVIDIA GPU 与 Vector Machine 的比较
 
 NVIDIA GPU 与传统 vector machine 有许多相似点：
 
@@ -1683,9 +1691,9 @@ NVIDIA GPU 与传统 vector machine 有许多相似点：
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260601202803.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
 
-## Loop-Level Parallelism
+### Loop-Level Parallelism
 
-### 基本概念
+#### 基本概念
 
 程序中的循环是并行性的主要来源。很多 DLP、TLP 以及更激进的静态 ILP 方法，都需要从循环中发现可并行的迭代。
 
@@ -1704,7 +1712,7 @@ Loop-level parallelism 的核心问题是：
 
 循环计数变量 `i` 本身也跨迭代变化，但它属于 induction variable，编译器通常可以识别和消除，不构成主要限制。
 
-### Example 1：无 **loop-carried dependence**
+#### Example: 无 **loop-carried dependence**
 
 ```c
 for (i = 999; i >= 0; i = i - 1)
@@ -1719,7 +1727,7 @@ for (i = 999; i >= 0; i = i - 1)
 
 这类循环是最典型的数据级并行来源。
 
-### Example 2：存在 **Loop-Carried Dependence**，难以并行
+#### Example: 存在 **Loop-Carried Dependence**，难以并行
 
 ```c
 for (i = 0; i < 100; i = i + 1) {
@@ -1765,7 +1773,7 @@ S1(i) -> S2(i)
 
 这也是老师强调的点：如果循环体之间存在跨迭代相关，就不能简单地把每一次迭代拆开并行执行；硬件再强，也必须服从程序语义。
 
-### Example 3：有 **loop-carried dependence**，但可以改写为并行
+#### Example: 有 **loop-carried dependence**，但可以改写为并行
 
 原始循环为：
 
@@ -1824,7 +1832,9 @@ B[100] = C[99] + D[99];
 
 
 
-## MIMD: Thread-Level Parallelism
+## Multiprocessors and Shared Memory
+
+### MIMD: Thread-Level Parallelism
 
 前面 SIMD 讨论的是 **一个Instruction Stream控制多个Data Stream** ，适合向量、阵列处理器和 GPU 中大量同构数据运算。本节开始进入 **MIMD（Multiple Instruction streams, Multiple Data streams）** ，也就是多个处理器或多个核各自执行自己的 **Instruction Stream**，并处理自己的 **Data Stream**。
 
@@ -1836,7 +1846,7 @@ MIMD 不是简单地“堆很多 CPU”。只要多个执行实体之间需要�
 - 处理器之间的通信、同步和数据一致性维护有成本；
 - 共享内存系统必须解决 **cache coherence** 与 **memory consistency** 。
 
-### 从 TLP 到 MIMD
+#### 从 TLP 到 MIMD
 
 **TLP（Thread-Level Parallelism，线程级并行）** 是由软件系统或程序员在较高层次识别出来的并行性。一个线程通常包含成百上千甚至上百万条指令，不同线程可以并行执行。
 
@@ -1848,11 +1858,11 @@ TLP 与前面 ILP/DLP 的区别在于：
 
 如果程序希望多个线程并行执行，底层就需要多个执行上下文、多个 PC，最终自然发展到多核或多处理器结构。
 
-### MIMD 的两类基本组织
+#### MIMD 的两类基本组织
 
 MIMD 可以按照内存组织方式分为两大类。
 
-#### Multi-Processor System：基于 Shared Memory
+##### Multi-Processor System：基于 Shared Memory
 
 **共享内存多处理器系统** 的特点是：整个系统只有一个统一的地址空间，所有处理器共享这个地址空间。
 
@@ -1866,7 +1876,7 @@ MIMD 可以按照内存组织方式分为两大类。
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260608231121.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### Multi-Computer System：基于 Message Passing
+##### Multi-Computer System：基于 Message Passing
 
 **多计算机系统** 的特点是：每个处理器或节点都有自己的本地内存，本地内存只能由本节点直接访问，其他节点不能直接 load/store。
 
@@ -1898,11 +1908,11 @@ Processor A  --message-->  Processor B
 | 编程直觉 | 更像多线程程序 | 更像分布式程序 |
 | 主要挑战 | 一致性、同步、共享数据竞争 | 通信延迟、消息划分、数据分布 |
 
-### UMA / NUMA / COMA
+#### UMA / NUMA / COMA
 
 共享内存 MIMD 系统又可以按照访存模型进一步分为 UMA、NUMA 和 COMA。
 
-#### UMA：Uniform Memory Access
+##### UMA：Uniform Memory Access
 
 **UMA（Uniform Memory Access，一致/均匀存储访问）** 指所有处理器访问任意共享内存单元的时间相同。
 
@@ -1926,7 +1936,7 @@ SMP = Symmetric shared-memory multiprocessor
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260608231356.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### NUMA：Non-Uniform Memory Access
+##### NUMA：Non-Uniform Memory Access
 
 **NUMA（Non-Uniform Memory Access，非均匀存储访问）** 中，每个处理器或节点附近有本地内存，但系统仍然提供统一地址空间。
 
@@ -1963,7 +1973,7 @@ DSP = Distributed Shared-memory Processor
   <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260608231530.png"  style="width: 420px; max-width: 49%; height: auto; display: block; margin: 0 auto;" />
 </div>
 
-#### COMA：Cache Only Memory Access
+##### COMA：Cache Only Memory Access
 
 **COMA（Cache Only Memory Access）** 可以看作 NUMA 的一种特殊形式。
 
@@ -1983,11 +1993,11 @@ COMA 的核心思想是：数据一开始可以放在任意位置，运行时会
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260608231803.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
 
-### Parallel Processing 的两个挑战
+#### Parallel Processing 的两个挑战
 
 多处理器可以让多个任务并行执行，但并行处理有两个根本挑战。
 
-#### 挑战一：程序可用并行性有限
+##### 挑战一：程序可用并行性有限
 
 并不是处理器越多， **Speedup（加速比）** 就越高。程序中总有一部分必须串行执行，或者并行度不足以填满所有处理器。
 
@@ -2006,7 +2016,7 @@ $$
 Speedup = \frac{1}{(1-f)+\frac{f}{N}}
 $$
 
-##### 例子：100 个处理器达到 80 倍加速
+###### Example: 100 个处理器达到 80 倍加速
 
 题目：假设有 100 个处理器，希望整体 **Speedup** 达到 80，原始计算中最多允许多少比例是串行的？
 
@@ -2038,7 +2048,7 @@ $$
 
 结论：要用 100 个处理器达到 80 倍加速，串行部分只能约为 **0.25%** 。这个比例极小，说明大规模并行对程序并行性的要求非常苛刻。
 
-##### 例子：100 处理器中部分时间只能用 50 个处理器
+###### Example: 100 处理器中部分时间只能用 50 个处理器
 
 题目：一个应用运行在 100 处理器系统上。假设 95% 的时间可以完美使用全部 100 个处理器，剩下 5% 的时间只能选择使用 50 个处理器或串行执行。若希望整体 **Speedup** 为 80，剩余 5% 中有多少必须使用 50 个处理器？
 
@@ -2077,11 +2087,11 @@ $$
 
 这个例子说明：高 **Speedup** 不仅要求“大部分程序可以并行”，还要求并行部分能使用足够多的处理器。
 
-#### 挑战二：通信成本高
+##### 挑战二：通信成本高
 
 即使程序并行性足够，处理器之间也需要通信。通信会导致额外延迟，降低有效 **Speedup**。
 
-##### 例子：远程访存通信对 CPI 的影响
+###### Example: 远程访存通信对 CPI 的影响
 
 题目：一个 32 处理器系统中，远程内存访问延迟为 100 ns。处理器主频为 4 GHz，base CPI 为 0.5，0.2% 的指令涉及远程通信引用。问没有通信的多处理器会快多少？
 
@@ -2116,13 +2126,13 @@ $$
 结论：即使只有 **0.2%** 的指令涉及远程通信，也会让 CPI 从 0.5 增加到 1.3，性能损失非常明显。
 
 
-## Cache Coherence
+### Cache Coherence
 
 共享内存多处理器中，每个处理器通常都有自己的 private cache。这样可以降低访存延迟，但也带来了核心问题： **同一个内存块可能在多个 cache 中存在多个副本** 。
 
 如果其中一个处理器修改了自己的副本，其他处理器的副本就可能变成旧值。这个问题称为 **cache coherence problem（缓存一致性问题）** 。
 
-### 为什么共享内存多处理器会出现一致性问题
+#### 为什么共享内存多处理器会出现一致性问题
 
 考虑一个内存位置 `X`，初始值为 1，处理器 A 和 B 都可能读写它。假设最开始两个 cache 中都没有 `X`。
 
@@ -2134,9 +2144,9 @@ $$
 
 这就违反了共享内存程序员的直觉：既然大家访问同一个地址 `X`，就应该看到同一个最近写入的值。
 
-### Memory Consistency 与 Cache Coherence
+#### Memory Consistency 与 Cache Coherence
 
-#### Cache Coherence：同一地址的多个副本是否一致
+##### Cache Coherence：同一地址的多个副本是否一致
 
 Cache coherence 关注的是 **同一个内存位置** 的读写行为。
 
@@ -2147,7 +2157,7 @@ Cache coherence 关注的是 **同一个内存位置** 的读写行为。
 
 正确的一致性协议应该保证：程序员仅通过 loads/stores 的结果，不能判断系统到底有没有 cache、cache 在哪里。换句话说，cache 不能引入新的功能行为差异，只能改变性能。
 
-#### Memory Consistency：不同地址读写之间的顺序规则
+##### Memory Consistency：不同地址读写之间的顺序规则
 
 Memory consistency 关注的是 **不同内存位置之间** 的读写顺序。
 
@@ -2175,7 +2185,7 @@ Memory Consistency 规定不同地址读写的全局可见顺序。
 - **Cache coherence protocol** ：维护同一 cache block 的副本一致；
 - **Memory consistency model** ：规定不同地址访问的可见顺序。
 
-### Snoopy Coherence Protocols
+#### Snoopy Coherence Protocols
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260608232047.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
@@ -2189,7 +2199,7 @@ Memory Consistency 规定不同地址读写的全局可见顺序。
 
 根据写操作的处理方式，常见策略有两类。
 
-#### Write Invalidate Protocol
+##### Write Invalidate Protocol
 
 **Write-Invalidate Protocol（写无效协议）** 的思想是： **一个处理器写某个块时，让其他 cache 中该块的副本失效** 。
 
@@ -2203,7 +2213,7 @@ Memory Consistency 规定不同地址读写的全局可见顺序。
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260608232143.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### Write Update / Write Broadcast Protocol
+##### Write Update / Write Broadcast Protocol
 
 **Write-Update Protocol（写更新协议）** 的思想是： **一个处理器写某个块时，把新值广播给所有持有该块副本的 cache** 。
 
@@ -2211,7 +2221,7 @@ Memory Consistency 规定不同地址读写的全局可见顺序。
 
 缺点：每次写都需要广播新数据，带宽开销大。老师强调，更新策略和无效策略没有绝对优劣，需要看访问模式和系统设计。
 
-#### **Write-through（写直达）** 与 Write-back
+##### **Write-through（写直达）** 与 Write-back
 
 Snoopy protocol 还要结合 cache 写策略理解。
 
@@ -2225,7 +2235,7 @@ Snoopy protocol 还要结合 cache 写策略理解。
 
 Write-back 能减少内存写流量，但一致性协议更复杂。
 
-#### **Write-through** + **No-write Allocation（写不分配）** 的基本行为
+##### **Write-through** + **No-write Allocation（写不分配）** 的基本行为
 
 对于 **write-through** cache with **no-write allocation**，可以按本地请求和远程请求理解：
 
@@ -2238,7 +2248,7 @@ Write-back 能减少内存写流量，但一致性协议更复杂。
 | Remote Write | 本地若有该块副本，则 invalidate |
 
 
-### MSI Protocol
+#### MSI Protocol
 
 **MSI** 是写无效监听协议的经典实现。它给每个 cache block 增加三种状态。
 
@@ -2255,7 +2265,7 @@ MSI 的关键规则：
 - 写 invalid block：先获得该块和独占权，再写入，进入 M；
 - 其他处理器读到本地 M block：本地需要提供或写回最新数据，状态通常降级为 S。
 
-#### 例子：4-line **direct-mapped（直接映射）** write-back cache
+##### Example: 4-line **direct-mapped（直接映射）** write-back cache
 
 题目设定：
 
@@ -2294,7 +2304,7 @@ MSI 的关键规则：
 | A118 | 0118 |
 | A11C | 011C |
 
-##### 示例：`C0, R, A100`
+###### Example: `C0, R, A100`
 
 `A100` 映射到 C0 的 line 0。C0 line 0 当前为 I，因此 read miss。
 
@@ -2306,7 +2316,7 @@ Memory return 0100 to C0
 C0.0 (S, A100, 0100)
 ```
 
-##### Action 1：`C0, R, A10C`
+###### Action 1：`C0, R, A10C`
 
 `A10C` 映射到 C0 的 line 3。C0 line 3 当前为 I，因此 C0 read miss。
 
@@ -2325,7 +2335,7 @@ C0.3 (S, A10C, 020C)
 
 要点：当其他 cache 中有 M 状态副本时，读请求不能直接相信内存，必须先让 M 状态拥有者写回或提供最新数据。
 
-##### Action 2：`C1, W, A104, 0204`
+###### Action 2：`C1, W, A104, 0204`
 
 C1 line 1 中已有 `A104`，状态为 S，因此这是 write hit on shared block。
 
@@ -2344,7 +2354,7 @@ C1.1 (M, A104, 0204)
 
 注意：write-back 策略下，C1 写完后进入 M，内存中的 `A104` 暂时没有更新。
 
-##### Action 3：`C0, W, A118, 0308`
+###### Action 3：`C0, W, A118, 0308`
 
 `A118` 映射到 C0 line 2。C0 line 2 当前是 `A108`，状态为 M，数据为 `0208`。
 
@@ -2363,7 +2373,7 @@ C0.2 (M, A118, 0308)
 
 要点：写 miss 需要替换本地 **cache line**；如果被替换行是 M，必须先 write back。
 
-### MESI 与 MOESI
+#### MESI 与 MOESI
 
 MSI 中，读入一个没有任何其他 cache 持有的块时，也只能放入 S。这样如果随后本处理器写这个块，还需要广播一次 bus transaction 从 S 变为 M。
 <div style="display: flex; gap: 16px; justify-content: center; align-items: flex-start; flex-wrap: wrap; margin: 12px 0;">
@@ -2387,7 +2397,7 @@ E 状态的关键价值：
 - E 状态下本地写 hit 可以 **silent upgrade** 到 M，不需要总线广播；
 - 如果其他处理器读该 block，则 E 降级为 S。
 
-#### MESI 状态变化例子
+##### Example: MESI 状态转换
 
 假设四个处理器 P0/P1/P2/P3 起始都没有块 `a`。
 
@@ -2420,7 +2430,7 @@ P0 的 Block 0 已经是 M，写命中后仍然保持 M。
 
 如果没有其他 cache 拥有副本，读入后进入 E 状态。
 
-#### MOESI
+##### MOESI
 
 **MOESI** 在 MESI 基础上增加 O（Owned）状态。
 
@@ -2433,7 +2443,7 @@ O 状态表示：
 
 MOESI 可以减少某些共享读场景下的写回开销，但状态机更复杂。课程中重点掌握 MSI 和 MESI。
 
-### Directory-Based Coherence Protocol
+#### Directory-Based Coherence Protocol
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260608232759.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
@@ -2450,7 +2460,7 @@ Snoopy protocol 适合 UMA / SMP，因为所有处理器都能监听共享总线
 
 这是一种点对点的一致性维护方式，避免了全局广播。
 
-#### Directory 的三种状态
+##### Directory 的三种状态
 
 对每个 block，directory 至少维护三种状态。
 
@@ -2460,21 +2470,21 @@ Snoopy protocol 适合 UMA / SMP，因为所有处理器都能监听共享总线
 | Shared | 一个或多个节点缓存该 block，内存中数据最新 |
 | Modified / Exclusive | 只有一个节点缓存该 block 且已写入，内存中过期；该节点是 owner |
 
-#### 状态转移规则
+##### 状态转移规则
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260608232825.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-##### Uncached block
+###### Uncached block
 
 - **Read miss** ：把数据发给请求节点，请求节点成为唯一 sharer，block 变为 Shared。
 - **Write miss** ：把数据发给请求节点，请求节点成为 owner，block 变为 Exclusive/Modified。
 
-##### Shared block
+###### Shared block
 
 - **Read miss** ：从内存把数据发给请求节点，并把请求节点加入 sharing set。
 - **Write miss** ：把数据发给请求节点，同时向所有 sharers 发送 invalidation，sharing set 只保留请求节点，block 变为 Exclusive/Modified。
 
-##### Exclusive / Modified block
+###### Exclusive / Modified block
 
 - **Read miss** ：directory 向 owner 发送 data fetch，owner 提供数据；block 变为 Shared，旧 owner 和请求者都在 sharer set 中，必要时数据写回内存。
 - **Data write back** ：owner 写回后，block 变为 Uncached，sharer set 清空。
@@ -2488,7 +2498,7 @@ Snoopy protocol 适合 UMA / SMP，因为所有处理器都能监听共享总线
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260608232921.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### **False Sharing（伪共享）**
+#### **False Sharing（伪共享）**
 
 **False Sharing** 指多个线程访问的是不同变量，但这些变量落在同一个 **cache line** 中，导致 coherence protocol 把它们当成同一个共享块来维护。
 
@@ -2511,7 +2521,7 @@ class Pointer {
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260608233011.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### 避免 **false sharing** 的方法
+##### 避免 **false sharing** 的方法
 
 常见方法是让频繁被不同线程写入的变量落在不同 **cache line** 中。
 
@@ -2553,11 +2563,11 @@ class MyLong {
 实际工程中应结合运行时参数、对象布局和 JVM 版本判断 padding 是否生效。
 
 
-## Memory Consistency
+### Memory Consistency
 
 Memory consistency model 规定多处理器系统中，不同处理器对不同地址执行读写操作时，哪些顺序必须被其他处理器观察到。
 
-### **Sequential Consistency（顺序一致性）**
+#### **Sequential Consistency（顺序一致性）**
 
 **Sequential Consistency** 是最容易理解的模型。
 
@@ -2581,7 +2591,7 @@ if (B == 0) ...       if (A == 0) ...
 
 如果处理器允许 store buffer、 **Out-of-Order Execution**、写读重排，就可能出现程序员直觉之外的结果。Memory consistency model 就是用来明确这些行为是否合法。
 
-### **Relaxed Consistency（放松一致性）** Models
+#### **Relaxed Consistency（放松一致性）** Models
 
 **Relaxed Consistency** 模型的核心思想是： **允许普通读写乱序完成，但用同步操作显式建立顺序约束** 。
 
@@ -2613,11 +2623,13 @@ W -> W
 **Relaxed Consistency** 的意义是提高性能，但程序员必须通过锁、barrier、atomic、fence 等同步原语明确建立 happens-before 关系。
 
 
-## MIMD: **Massively Parallel Processor（大规模并行处理机，MPP）** / **Cluster of Workstations（工作站集群，COW）** / **Warehouse-Scale Computer（仓库级计算机，WSC）**
+## Large-Scale and Specialized Systems
+
+### MIMD: **Massively Parallel Processor（大规模并行处理机，MPP）** / **Cluster of Workstations（工作站集群，COW）** / **Warehouse-Scale Computer（仓库级计算机，WSC）**
 
 除了 UMA / NUMA / COMA 这类共享内存多处理器，MIMD 还包括更大规模、更松耦合的系统组织。
 
-### **MPP**： **Massively Parallel Processor**
+#### **MPP**： **Massively Parallel Processor**
 
 **MPP** 是由数百个甚至更多处理器组成的大规模并行计算系统。
 
@@ -2633,7 +2645,7 @@ W -> W
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260608233043.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### **COW**： **Cluster of Workstations**
+#### **COW**： **Cluster of Workstations**
 
 **COW** 由大量 PC 或工作站通过商用网络连接而成。
 
@@ -2649,7 +2661,7 @@ W -> W
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260608233052.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### **WSC**： **Warehouse-Scale Computer**
+#### **WSC**： **Warehouse-Scale Computer**
 
 **WSC** 可以理解为超大规模 cluster。大量服务器通过网络连接，在软件系统协调下共同对外提供服务。
 
@@ -2664,13 +2676,13 @@ W -> W
 - 集群调度与系统软件。
 
 
-## Domain-Specific Architectures
+### Domain-Specific Architectures
 
 **Domain-Specific Architecture（领域专用架构，DSA）** 。
 
 **DSA** 的背景是：Moore’s Law 和 Dennard Scaling 放缓后，通用处理器很难继续依靠单核频率和复杂微结构获得高性能。因此，体系结构开始更多转向特定领域专用加速。
 
-### 通用处理器过去依赖的复杂机制
+#### 通用处理器过去依赖的复杂机制
 
 Moore’s Law 曾经让通用处理器可以不断加入复杂硬件：
 
@@ -2685,7 +2697,7 @@ Moore’s Law 曾经让通用处理器可以不断加入复杂硬件：
 
 这些机制的目标是：在软件不太关心底层架构的情况下，尽可能从程序中自动提取性能。
 
-### **DSA** 的设计原则
+#### **DSA** 的设计原则
 
 **DSA** 的设计更强调让硬件结构匹配领域特征。基本原则包括：
 
@@ -2695,7 +2707,7 @@ Moore’s Law 曾经让通用处理器可以不断加入复杂硬件：
 4. 把数据大小和类型降到领域所需的最简单形式；
 5. 使用 domain-specific programming language 或领域专用软件栈。
 
-### CNN 与 TPU 例子
+#### Example: CNN 与 TPU
 
 神经网络是 **DSA** 的典型应用场景。
 

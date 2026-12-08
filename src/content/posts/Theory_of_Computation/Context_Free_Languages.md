@@ -9,7 +9,9 @@ draft: false
 
 **Context-Free Language（上下文无关语言，CFL）恰好是Pushdown Automaton（下推自动机，PDA）能够接受的语言，且严格包含全部Regular Language（正则语言）。**
 
-## The Chomsky Hierarchy
+## Grammars, Derivations, and Parse Trees
+
+### The Chomsky Hierarchy
 
 | 语言类别 | 识别装置 |
 | --- | --- |
@@ -20,9 +22,9 @@ draft: false
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261020123908.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-## **Context-Free Grammars（上下文无关文法，CFG）**
+### **Context-Free Grammars（上下文无关文法，CFG）**
 
-### From **Regular Expressions（正则表达式）** to Grammars
+#### From **Regular Expressions（正则表达式）** to Grammars
 
 **CFG** ：通过递归替换规则描述 **String（字符串）** 的结构。
 
@@ -49,7 +51,7 @@ $$
 
 **“上下文无关”指规则的适用性与被替换符号左右两侧的内容无关。** 只要有规则 $A\to\alpha$，任何 $xAy$ 都可以变成 $x\alpha y$。例如，$A$ 出现在 `aaAb` 或 `bAa` 中时，均可应用同一条规则。
 
-### Definition and Derivations
+#### Definition and Derivations
 
 **CFG** 是四元组：
 
@@ -90,7 +92,7 @@ $$
 
 **判断 $w\in L(G)$，只需找到一条从 $S$ 到Terminal串 $w$ 的有限推导。** 某些其他选择可能无法结束。含有 **Nonterminal** 的中间串不属于 $L(G)$。
 
-### Examples
+#### Constructing Grammars for Context-Free Languages
 
 1. **Equal Counts in Two Blocks**
 
@@ -227,7 +229,7 @@ $$
 
 </details>
 
-### From **Finite Automata** to Grammars
+#### From **Finite Automata** to Grammars
 
 **所有Regular Language都是CFL。** 可以直接把 **Deterministic Finite Automaton（确定性有限自动机，DFA）** 的一次识别过程改写成文法的生成过程。
 
@@ -267,7 +269,7 @@ $$
 
 </details>
 
-#### Example
+##### Example: Converting a Finite Automaton to a Grammar
 
 自动机对应文法：
 
@@ -305,9 +307,9 @@ $$
 \mathrm{Regular}\subsetneq\mathrm{CFL}.
 $$
 
-## **Parse Tree（分析树）**
+### **Parse Tree（分析树）**
 
-### Structure and **Yield（产出）**
+#### Structure and **Yield（产出）**
 
 **Parse Tree** 把一次生成过程中的递归结构画成有序树。展开不同分支的先后次序可以变化，树仍可能相同。
 
@@ -332,7 +334,7 @@ $$
 
 </details>
 
-### Similar Derivations
+#### Similar Derivations
 
 若两次推导使用相同的树结构，只改变不同分支的展开顺序，就称它们 **相似** 。
 
@@ -403,7 +405,7 @@ $$
 
 </details>
 
-### Leftmost and **Rightmost Derivations（最右推导）**
+#### Leftmost and **Rightmost Derivations（最右推导）**
 
 **Leftmost Derivation（最左推导）** 每一步都展开当前句型中最左侧的 **Nonterminal**。一步 **Leftmost Derivation** 的形式为：
 
@@ -420,7 +422,7 @@ $$
 
 > 最左推导中的“最左”指最左侧的 **Nonterminal** 。例如在 `id+T*F` 中应展开 $T$，前面的 **Terminal** `id` 无需再展开。
 
-#### Theorem
+##### Theorem
 
 给定 $A\in V-\Sigma$ 与 $w\in\Sigma^*$，以下四个命题等价：
 
@@ -435,13 +437,13 @@ $$
 
 证明思路：任意成功推导都可以记录成树；给定树后，按最左或最右顺序展开即可恢复推导。因此，为了证明一个串能生成，可以专注于 **Leftmost Derivation**，表达能力不会减少。
 
-### Ambiguity
+#### Ambiguity
 
 如果存在某个 $w\in L(G)$，使它在同一个文法 $G$ 中拥有两棵不同的 **Parse Tree**，就称 $G$ 是 **Ambiguous Grammar（歧义文法）** 。
 
 等价地，该 **String** 存在两条不同的 **Leftmost Derivation**，或两条不同的 **Rightmost Derivation**。
 
-#### Ambiguous Arithmetic Expressions
+##### Ambiguous Arithmetic Expressions
 
 考虑开始符号为 $E$ 的文法：
 
@@ -479,7 +481,7 @@ $$
 
 </details>
 
-#### Ambiguous Parentheses Grammar
+##### Ambiguous Parentheses Grammar
 
 文法 $S\to e\mid SS\mid(S)$ 本身也有歧义。最简单的例子是空串：
 
@@ -501,9 +503,11 @@ $$
 
 **文法歧义是某个表示的性质；Inherent Ambiguity（固有歧义）是语言的性质。** 若一个 **CFL** 的所有 **CFG** 表示都存在歧义，称它具有 **Inherent Ambiguity**。一个具体文法有歧义，尚不能断言它的语言具有 **Inherent Ambiguity**。
 
-## **Pushdown Automata**
+## Pushdown Automata and Equivalence
 
-### From **Finite Automata** to a Stack
+### **Pushdown Automata**
+
+#### From **Finite Automata** to a Stack
 
 **Finite Automaton** 只能通过有限个状态保存信息。处理回文串时，需要记住前半段并按相反顺序核对后半段；处理括号匹配时，需要保存尚未匹配的左括号。这些任务自然对应一个 **Last In, First Out（后进先出，LIFO）的栈** 。
 
@@ -513,7 +517,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261020144950.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Formal Definition
+#### Formal Definition
 
 采用六元组：
 
@@ -538,7 +542,7 @@ $$
 
 **允许一次替换栈顶的一个有限String。** 因此转换中的栈操作对象属于 $\Gamma^*$，长度可以为零、一个或多个符号；后面会把这种一般形式化成更受限制的 **Simple PDA（简单 PDA）**。
 
-### Transitions and **Configurations（配置）**
+#### Transitions and **Configurations（配置）**
 
 转换
 
@@ -574,7 +578,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261020145151.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Acceptance Conditions
+#### Acceptance Conditions
 
 初始栈为空。它接受 $w$ 当且仅当
 
@@ -591,7 +595,7 @@ $$
 
 一般 **PDA** 允许同一 **Configuration** 有多个可用转换。接受的含义是 **存在一条成功的计算分支** ；某些分支卡住或无法接受，不妨碍其他分支接受。
 
-### Example
+#### Pushdown Automata for Palindromes and Symbol Counts
 
 1. **Marked Palindromes**
 
@@ -725,7 +729,7 @@ $$
 
 </details>
 
-### **Finite Automata** as **Pushdown Automata**
+#### **Finite Automata** as **Pushdown Automata**
 
 任何 **Finite Automaton** 都可看成始终不使用栈的 **PDA**。将 **Nondeterministic Finite Automaton（非确定性有限自动机，NFA）** 的每条转换
 
@@ -743,7 +747,7 @@ $$
 
 这说明 **PDA** 至少能够接受所有 **Regular Language**；回文等例子展示了栈带来的额外能力。
 
-## **Pushdown Automata** and **Context-Free Language**
+### **Pushdown Automata** and **Context-Free Language**
 
 **PDA 接受的语言恰好是CFL。** 即
 
@@ -754,7 +758,7 @@ $$
 
 证明分为两个构造： **CFG $\to$ PDA：用栈模拟Leftmost Derivation；PDA $\to$ CFG：用Nonterminal描述消去栈符号的计算片段。**
 
-### Building a **PDA** from a **CFG**
+#### Building a **PDA** from a **CFG**
 
 给定 $G=(V,\Sigma,R,S)$，构造
 
@@ -770,7 +774,7 @@ $$
 
 栈顶是 **Nonterminal** 时，选择一条生成规则展开；栈顶是 **Terminal** 时，必须与当前输入匹配。已匹配的 **Prefix** 不断被移除，下一次露出的 **Nonterminal** 就是当前句型的最左 **Nonterminal**。
 
-#### Example
+##### Example: A Grammar for Marked Palindromes
 
 1. **A Grammar for Marked Palindromes**
 
@@ -823,7 +827,7 @@ $$
 
 </details>
 
-#### Correctness of the Construction
+##### Correctness of the Construction
 
 关键对应关系为：对 $w\in\Sigma^*$、$\alpha\in(V-\Sigma)V^*\cup\{e\}$，
 
@@ -863,11 +867,11 @@ $$
 
 </details>
 
-### Building a **CFG** from a **PDA**
+#### Building a **CFG** from a **PDA**
 
 反向构造先将一般 **PDA** 化为 **Simple PDA**，再把计算过程翻译成生成规则。
 
-#### **Simple Pushdown Automata**
+##### **Simple Pushdown Automata**
 
 **Simple PDA** 要求：除 **Initial State** 发出的转换外，每条
 
@@ -883,7 +887,7 @@ $$
 
 也就是每步检查并替换 **恰好一个栈顶符号** ，替换结果可以含零、一个或两个符号。 **Initial State** 需要例外，才能从空栈开始运行。
 
-#### Converting to a **Simple PDA**
+##### Converting to a **Simple PDA**
 
 设原机为 $M=(K,\Sigma,\Gamma,\Delta,s,F)$。引入新的 **Initial State** $s'$、唯一 **Final State** $f'$、栈底标记 $Z\notin\Gamma$：
 
@@ -961,7 +965,7 @@ $$
 
 </details>
 
-#### Meaning of the **Nonterminals**
+##### Meaning of the **Nonterminals**
 
 记 $\Gamma'=\Gamma\cup\{Z\}$。为每个 $q,p\in K'$、$A\in\Gamma'\cup\{e\}$ 建立一个 **Nonterminal**
 
@@ -984,7 +988,7 @@ V=\Sigma\cup\{S\}\cup
 \{\langle q,A,p\rangle:q,p\in K',\ A\in\Gamma'\cup\{e\}\}.
 $$
 
-#### **Production Rules**
+##### **Production Rules**
 
 生成规则分为四类。
 
@@ -1038,7 +1042,7 @@ $$
 \langle q,e,q\rangle\to e\qquad(q\in K').
 $$
 
-#### Correctness of the Construction
+##### Correctness of the Construction
 
 核心命题为
 
@@ -1075,7 +1079,7 @@ $$
 
 </details>
 
-#### Example
+##### Example: Converting Individual Transitions
 
 **Converting Individual Transitions**
 
@@ -1284,7 +1288,7 @@ $$
 
 **这个构造只需要一个栈。** 若同时模拟两个一般 **PDA**，两者的栈信息无法直接塞进上述“有限状态乘积”中；不能据此推出两个 **CFL** 的交集 **Closure Property**。
 
-#### Example
+#### Example: Equal Counts without Forbidden Substrings（子串）
 
 **Equal Counts without Forbidden Substrings（子串）**
 
@@ -1427,7 +1431,7 @@ $$
 
 > 找到一种可以泵的分解，或者没有成功构造反例，都不足以证明语言属于 **CFL**。要证明属于 **CFL**，通常应给出文法、 **PDA**，或使用已证明的 **Closure Property**。
 
-### Example
+### Non-Context-Free Languages and the Pumping Theorem
 
 1. **Three Equal Blocks**
 

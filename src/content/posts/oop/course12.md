@@ -7,9 +7,11 @@ category: 笔记
 draft: false
 ---
 
-## **Function overloading（函数重载）**
+## 函数接口与模板动机
 
-### 基本概念
+### **Function overloading（函数重载）**
+
+#### 基本概念
 
 **Function Overloading** 指：多个函数可以拥有同一个函数名，但参数表必须不同。
 
@@ -41,7 +43,7 @@ print(1999L, 15);      // #3
 
 **Function Overloading** 的意义是：把一组语义相同或相似的操作组织成同一个名字。这样使用者只需要记住一个概念性的函数名，具体版本由编译器选择。
 
-### Overload and auto-cast
+#### Overload and auto-cast
 
 普通 **Function Overloading** 允许发生一定程度的 **implicit conversion（隐式类型转换）**。
 
@@ -71,9 +73,9 @@ int main() {
 :::
 
 
-## **Default arguments（默认参数）**
+### **Default arguments（默认参数）**
 
-### **Default Argument** 的含义
+#### **Default Argument** 的含义
 
 **Default Argument** 是写在函数声明中的默认值。当函数调用时少传了一部分参数，编译器会自动把缺失的参数补上。
 
@@ -107,7 +109,7 @@ harpo(2, 4, 5);
 
 函数定义本身仍然接收三个参数。
 
-### **Default Argument** 必须从右往左给
+#### **Default Argument** 必须从右往左给
 
 **Default Argument** 必须从参数列表右端开始连续提供。
 
@@ -119,9 +121,9 @@ int groucho(int k = 1, int m = 2, int n = 3); // ok
 原因是：调用时实参按从左到右匹配。若中间参数有默认值，右边参数没有默认值，编译器无法判断用户省略的是哪一个参数。
 
 
-## Why templates?
+### Why templates?
 
-### 问题背景
+#### 问题背景
 
 假设现在需要：
 
@@ -142,9 +144,9 @@ list of Y
 
 如果没有泛型能力，就需要为 `X` 和 `Y` 各写一份 list 代码。代码逻辑重复，维护困难。
 
-### 不用模板的几种做法
+#### 不用模板的几种做法
 
-#### 1. Clone the code
+##### 1. Clone the code
 
 直接复制代码，为不同类型写不同版本。
 
@@ -161,7 +163,7 @@ list of Y
 
 重复代码通常是设计上的坏味道。
 
-#### 2. Make a common **base class（基类）**
+##### 2. Make a common **base class（基类）**
 
 把所有对象都继承自某个公共 **Base Class**，例如 `Object`，然后写 `list<Object*>`。
 
@@ -172,7 +174,7 @@ list of Y
 - 可能引入运行时开销；
 - 使用时经常需要向下转型。
 
-#### 3. Untyped lists
+##### 3. Untyped lists
 
 类似 C 语言风格，用 `void*` 抹掉类型信息。
 
@@ -182,7 +184,7 @@ list of Y
 - 需要大量显式类型转换；
 - 编译器无法帮你检查元素类型是否正确。
 
-### 模板的基本思想
+#### 模板的基本思想
 
 模板的做法是：
 
@@ -213,9 +215,11 @@ class List {
 - **class template（类模板）**：例如 `std::vector<T>`、`std::list<T>`、`std::stack<T>`、`std::queue<T>`。
 
 
-## **Function templates**
+## 函数模板、类模板与参数
 
-### 从 swap 开始
+### **Function templates**
+
+#### 从 swap 开始
 
 如果只交换两个 `int`：
 
@@ -287,7 +291,7 @@ y = temp;
 
 如果某个类型禁止拷贝或赋值，这个模板在该类型上实例化时会编译失败。
 
-### 模板语法
+#### 模板语法
 
 ```cpp
 template<typename T>
@@ -323,7 +327,7 @@ T max_value(T a, T b) {
 
 这里 `T` 同时出现在参数、返回值和局部变量中。
 
-### 实例化
+#### 实例化
 
 模板本身是一个“板子”，不是最终运行的函数代码。只有当具体类型被用到时，编译器才会根据模板生成真实函数。
 
@@ -358,7 +362,7 @@ my_swap<string>
 模板的类型检查主要发生在实例化阶段。模板定义本身可能看起来没问题，但一旦用某个不满足要求的类型实例化，才会报错。
 :::
 
-### **Template Argument Deduction（模板参数推导）**
+#### **Template Argument Deduction（模板参数推导）**
 
 **Function Template** 调用时，编译器会根据实参类型推导模板参数。
 
@@ -391,7 +395,7 @@ my_swap(int, double);    // error
 print(static_cast<double>(2), 5.3); // T = double
 ```
 
-### **Function Template** 与普通函数共存
+#### **Function Template** 与普通函数共存
 
 **Function Template** 可以和普通 **Function Overloading** 共存。
 
@@ -443,7 +447,7 @@ print(2, 3.5);
 
 模板 `print(T, T)` 无法推出同一个 `T`，普通 `print(float, float)` 可以通过转换调用，所以最终调用普通函数。
 
-### 显式给出模板参数
+#### 显式给出模板参数
 
 模板参数也可以显式写出来。
 
@@ -467,9 +471,9 @@ foo<float>();
 这里 `T` 没有出现在函数参数中，编译器无法根据实参推导，所以需要写 `foo<int>()`。
 
 
-## **Class templates**
+### **Class templates**
 
-### 基本概念
+#### 基本概念
 
 **Class Template** 是把类型参数用于类定义。
 
@@ -491,7 +495,7 @@ vector<double>
 
 `stack` 的 push/pop/top 逻辑不依赖元素类型。元素类型可以是 `int`，也可以是自定义类。
 
-### Vector 示例
+#### Example: 定义泛型 `Vector<T>` 类
 
 一个简化版 `Vector`：
 
@@ -527,7 +531,7 @@ v2[20] = Complex(cos(pi / 4), sin(pi / 4));
 
 `Vector<int>` 和 `Vector<Complex>` 是两个不同的具体类型。它们来自同一个 **Class Template**，但实例化后的类型不同。
 
-### **Class Template** 的 **Member Function** 定义
+#### **Class Template** 的 **Member Function** 定义
 
 如果 **Member Function** 写在类外，需要重复写模板头，并且用 `Vector<T>::` 指明作用域。
 
@@ -574,7 +578,7 @@ T& Vector<T>::operator[](int index)
 - `Vector<T>::` 表示这是 `Vector<T>` 这个 **Class Template** 实例的成员；
 - 返回值、参数和函数体中都可以使用 `T`。
 
-### **Class Template** 与 **Function Template** 组合：sort
+#### **Class Template** 与 **Function Template** 组合：sort
 
 **Function Template** 可以接收 **Class Template** 实例。
 
@@ -621,9 +625,9 @@ sort(vs); // sort(Vector<string>&)
 这说明模板不仅参数化类型，也隐含了对类型能力的要求。
 
 
-## 更复杂的模板参数
+### 更复杂的模板参数
 
-### 多个类型参数
+#### 多个类型参数
 
 模板可以有多个类型参数。
 
@@ -650,7 +654,7 @@ HashTable<int, Student> student_table;
 
 这里 `Key` 和 `Value` 是两个独立的类型参数。
 
-### 嵌套模板参数
+#### 嵌套模板参数
 
 模板实例本身也是类型，因此可以继续作为其他模板的参数。
 
@@ -683,7 +687,7 @@ using Func = int (*)(Vector<double>&, int);
 Vector<Func> funcs;
 ```
 
-### Non-type template parameters
+#### Non-type template parameters
 
 模板参数除了类型，也可以是 **Compile-Time Constant（编译期常量）** 值。这叫 **non-type template parameter** 。
 
@@ -781,9 +785,11 @@ FixedVector<int> v3; // FixedVector<int, 100>
 :::
 
 
-## Member templates
+## 成员模板、继承与代码组织
 
-### 跨类型 complex 构造
+### Member templates
+
+#### 跨类型 complex 构造
 
 **Member template** 指：在类或 **Class Template** 内部，某个 **Member Function** 本身又是模板。
 
@@ -900,11 +906,11 @@ U = double
 :::
 
 
-## Templates and inheritance
+### Templates and inheritance
 
 模板可以和继承组合。关键是看实例化之后产生了哪些具体类型。
 
-### **Class Template** 继承普通类
+#### **Class Template** 继承普通类
 
 ```cpp
 class Base {
@@ -946,7 +952,7 @@ Base
  └── Derived<string>
 ```
 
-### **Class Template** 继承 **Class Template**
+#### **Class Template** 继承 **Class Template**
 
 ```cpp
 template<typename T>
@@ -976,7 +982,7 @@ List<double> <- MyList<double>
 
 这里的 **base class** 也随着 `T` 变化。`List<int>` 和 `List<double>` 是不同类型。
 
-### 普通类继承 **Template Instantiation** 类型
+#### 普通类继承 **Template Instantiation** 类型
 
 普通类也可以继承某个已经实例化好的模板类型。
 
@@ -1006,9 +1012,9 @@ class SupervisorGroup : public List<Employee*> {
 | 普通类继承模板实例 | `class D : public B<int> {}` | `B<int>` 已经是具体 **base class** |
 
 
-## CRTP
+### CRTP
 
-### 基本形式
+#### 基本形式
 
 **CRTP（Curiously Recurring Template Pattern，奇异递归模板模式）** 的形式是：
 
@@ -1054,7 +1060,7 @@ struct Derived : public Base<Derived> {
 
 CRTP 常用来在泛型编程中模拟类似 **virtual function（虚函数）** 的接口，但调用在编译期决定。
 
-### 用普通 **Virtual Function** 做 Newton solver
+#### 用普通 **Virtual Function** 做 Newton solver
 
 前面设计课里用过 Newton solver。这里先用 **Virtual Function** 版本回顾 **Dynamic Polymorphism（动态多态）**。
 
@@ -1148,7 +1154,7 @@ int main() {
 
 代价：通过 **Virtual Table（虚函数表）** 进行 **Dynamic Binding（动态绑定）**，有运行时开销。
 
-### 普通 **Function Template** 版本
+#### 普通 **Function Template** 版本
 
 也可以不用继承，把 `newton_solve` 写成 **Function Template**。
 
@@ -1240,7 +1246,7 @@ double newton_solve(const Problem& p, double x0, ...)
 
 用户从 **Function Signature（函数签名）** 上只能看到 `Problem` 这个模板参数，看不到 `Problem` 必须提供 `f` 和 `df`。如果误传一个没有 `f` / `df` 的类型，错误会在 **Template Instantiation** 时出现。
 
-### CRTP 版本
+#### CRTP 版本
 
 CRTP 可以让接口关系更明确，同时避免 **Virtual Function** 调用。
 
@@ -1362,7 +1368,7 @@ double newton_solve(const Problem<Derived>& p, double x0, ...)
 
 这说明传入对象必须处在 `Problem<Derived>` 这套 CRTP 结构中。相比普通 **Function Template**，使用者更容易看出问题类应当如何定义。
 
-### CRTP 的特点
+#### CRTP 的特点
 
 CRTP 可以看成一种 **static polymorphism（静态多态）** 。
 
@@ -1387,7 +1393,7 @@ CRTP 的限制：
 - 报错仍可能比较长。
 
 
-## 模板代码放在哪里
+### 模板代码放在哪里
 
 普通类通常可以拆成：
 
@@ -1447,7 +1453,7 @@ class Vector {
 :::
 
 
-## 写模板的建议流程
+### 写模板的建议流程
 
 写模板不要一开始就泛化。更稳妥的流程：
 

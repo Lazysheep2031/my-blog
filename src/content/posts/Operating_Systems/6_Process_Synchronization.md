@@ -7,9 +7,11 @@ category: 笔记
 draft: false
 ---
 
-## Background
+## Critical Sections and Mutual Exclusion
 
-### Why Synchronization Is Needed
+### Background
+
+#### Why Synchronization Is Needed
 
 **Process Synchronization（进程同步）** 要解决两类问题： **协调共享资源的访问** ，以及 **保证必要的执行先后关系** 。
 
@@ -19,7 +21,7 @@ draft: false
 
 不能为了避免竞争就把所有进程全部排成串行序列。应当只对必要的访问和依赖关系加约束，保留其他部分的并发能力。
 
-### Producer–Consumer Revisited
+#### Producer–Consumer Revisited
 
 回顾 **Producer–Consumer Problem（生产者—消费者问题）**：生产者向共享缓冲区放入数据，消费者从中取出数据。缓冲区大小为 $N$，每个位置存一个元素。
 
@@ -66,7 +68,7 @@ while (true) {
 
 **这是一份用于暴露问题的代码，不能作为正确的并发解法。** 生产者与消费者分别看起来合理，但并发修改 `count` 时可能丢失更新。
 
-### **Race Condition（竞争条件）**
+#### **Race Condition（竞争条件）**
 
 **Race Condition** ：多个执行者并发访问和修改共享数据，最终结果依赖具体的访问次序。
 
@@ -82,7 +84,7 @@ count = register1                count = register2
 
 这是一个“读取—修改—写回”的示意。 **重点在于整体缺少原子性，具体机器未必恰好使用三条指令。**
 
-#### Example
+##### Example: Lost Updates to a Shared Counter
 
 初始 `count = 5`，生产者加一、消费者减一，正确最终结果应为 **5** 。为什么会得到 4 或 6？
 
@@ -117,9 +119,9 @@ count = register1                count = register2
 
 </details>
 
-## The Critical-Section Problem
+### The Critical-Section Problem
 
-### Process Structure
+#### Process Structure
 
 **Critical Section（临界区）** 是一段访问、更新共享数据，因而需要协调执行的 **代码区域** 。在本节的互斥模型中，访问同一受保护资源的这些 **Critical Section** 不能同时执行。
 
@@ -136,7 +138,7 @@ while (true) {
 
 **Critical Section** 的范围要“刚刚好”：必须覆盖需要共同保护的操作，但不宜把无关计算、生产和消费过程全部包进去。保护范围过大会降低并发度；漏掉关键更新则不能保证正确性。
 
-### Three Requirements
+#### Three Requirements
 
 **Critical Section** 问题的正确解法需要满足三个条件：
 
@@ -155,9 +157,9 @@ while (true) {
 
 </details>
 
-## Peterson’s Solution
+### Peterson’s Solution
 
-### Shared Variables and Assumptions
+#### Shared Variables and Assumptions
 
 **Peterson 算法** 是一种两进程软件解法。用 $P_i$ 表示当前进程，$P_j$ 表示另一个进程，其中 $j=1-i$。
 
@@ -172,7 +174,7 @@ int turn;                       // 初始可取 0 或 1
 
 假设共享变量的单次 LOAD、STORE 是原子的。下面的算法证明还采用按程序次序执行、共享读写按一致次序被观察的教学模型。
 
-### Algorithm for Process Pi
+#### Algorithm for Process Pi
 
 ```c
 while (true) {
@@ -202,7 +204,7 @@ $P_j$ 使用对称代码，将 `i`、`j` 交换。
 
 用“谦让”解释 `turn = j`：先表达自己的进入意愿，再把同时竞争时的先行权让给对方。
 
-### Correctness
+#### Correctness
 
 <details>
 <summary>互斥、进展和<strong>Bounded Waiting</strong>分别怎样满足？</summary>
@@ -219,7 +221,7 @@ $P_j$ 使用对称代码，将 `i`、`j` 交换。
 
 </details>
 
-### Example
+##### Example: Setting Turn to Itself
 **Setting Turn to Itself**
 
 把“让对方先进入”改成“让自己先进入”，其余条件不变，是否仍然正确？
@@ -263,9 +265,9 @@ while (flag[i] && turn == i)
 
 </details>
 
-## Synchronization Hardware
+### Synchronization Hardware
 
-### Disabling Interrupts
+#### Disabling Interrupts
 
 单处理器上的思路： **在短小的受保护操作期间关闭中断，操作完成后恢复中断** ，避免由中断引起的抢占使这些操作交错执行。
 
@@ -281,7 +283,7 @@ while (flag[i] && turn == i)
 
 因此，需要进一步考虑由硬件提供的原子读改写指令。
 
-### TestAndSet Instruction
+#### TestAndSet Instruction
 
 `TestAndSet` 的语义： **读出旧值，把目标设置为 `true`，返回旧值** ，并把整个动作作为不可分割的操作完成。
 
@@ -317,7 +319,7 @@ while (true) {
 
 **后来者** 读到旧值 `true`，留在循环中等待。持有者退出时写入 `false`，之后才可能有另一个进程取得锁。
 
-### Swap Instruction
+#### Swap Instruction
 
 另一种原子操作是 `Swap`，交换两个位置的值：
 
@@ -359,7 +361,7 @@ while (true) {
 
 注意按代码跟踪时， **未取得锁的其他进程，其 `key` 保持为 `true`** 。`key = false` 才表示这个进程的循环可以结束。
 
-### **Busy Waiting（忙等待）** and Resource Multiplicity
+#### **Busy Waiting（忙等待）** and Resource Multiplicity
 
 以上简单实现都包含 **Busy Waiting** ：进程反复检查条件，在等待期间仍消耗 CPU 执行机会。这样的 **Circular Wait（循环等待）** 也称自旋。
 
@@ -369,9 +371,11 @@ while (true) {
 
 **多个独立资源实例可以同时被使用；同一个需要互斥保护的临界资源，仍须满足互斥要求。**
 
-## Semaphores
+## Synchronization Primitives and Classical Problems
 
-### Definition and Atomic Operations
+### Semaphores
+
+#### Definition and Atomic Operations
 
 **Semaphore（信号量）** 具有一个整数值，除初始化外，通过两个标准原子操作访问：
 
@@ -397,7 +401,7 @@ signal(S) {
 
 这段伪代码也不表示在整个等待期间独占底层保护：等待者必须允许别的进程执行 `signal()`，否则条件无法改变。
 
-### Binary and Counting Semaphores
+#### Binary and Counting Semaphores
 
 **Binary Semaphore（二元信号量）** 的抽象许可值只有 0、1，可以用来实现互斥。把它命名为 `mutex`：
 
@@ -424,7 +428,7 @@ signal(mutex);
 
 </details>
 
-### Enforcing Execution Order
+#### Enforcing Execution Order
 
 **Semaphore** 还可以跨进程使用，保证先后关系。例题要求： **$P_1$ 的语句 $S_1$ 完成后，$P_2$ 才能执行语句 $S_2$。**
 
@@ -461,7 +465,7 @@ S2;
 
 P、V 操作通常成对出现。应追踪 **一个许可由谁产生、由谁消耗** ：互斥场景常在同一执行者中申请和释放；先后同步则可以由不同进程分别执行。
 
-### Implementation Without **Busy Waiting**
+#### Implementation Without **Busy Waiting**
 
 让等待者反复自旋会浪费 CPU。阻塞式实现为每个 **Semaphore** 附带一个 **Wait Queue（等待队列）**：
 
@@ -482,7 +486,7 @@ typedef struct {
 
 **唤醒只表示重新就绪，不保证立刻得到 CPU。** 是否立即运行，还要看调度器的选择。
 
-#### Wait and Signal
+##### Wait and Signal
 
 阻塞式实现如下。将省略的字段归属补成 `S->value`、`S->list`，但仍属于算法伪代码：
 
@@ -538,7 +542,7 @@ P2 执行 signal：   0 →  1，无等待者需要唤醒
 
 </details>
 
-### Protecting the **Semaphore** Implementation
+#### Protecting the **Semaphore** Implementation
 
 **Semaphore解决应用层的同步问题，但 `wait`／`signal` 自身仍然需要同步保护。**
 
@@ -546,9 +550,9 @@ P2 执行 signal：   0 →  1，无等待者需要唤醒
 
 实现内部也可能需要 **Busy Waiting**，但应尽量限制在短小的内部操作中，避免让应用为了等待一个长 **Critical Section** 而持续自旋。
 
-## **Deadlock（死锁）** and **Starvation**
+### **Deadlock（死锁）** and **Starvation**
 
-### **Deadlock**
+#### **Deadlock**
 
 **Deadlock** ：一组进程中的每个进程，都在等待只能由组内其他等待进程产生的事件，使这一组进程无法继续前进。
 
@@ -588,7 +592,7 @@ P1：申请 S，等待 P0 释放
 
 </details>
 
-### **Starvation**
+#### **Starvation**
 
 **Starvation** 表示某个进程无限期得不到所需的服务或许可，例如在 **Semaphore**  **Wait Queue** 中长期未被选中。
 
@@ -596,13 +600,13 @@ P1：申请 S，等待 P0 释放
 
 公平的 **Wait Queue** 组织有助于避免反复插队，但不能从“使用了 **Semaphore** ”这一点直接推出 **Bounded Waiting**。
 
-## Classic Problems of Synchronization
+### Classic Problems of Synchronization
 
 三个经典问题： **Bounded-Buffer Problem（有界缓冲区问题）** 、 **Readers–Writers Problem（读者—写者问题）** 和 **Dining-Philosophers Problem（哲学家进餐问题）** 。
 
-### **Bounded-Buffer Problem**
+#### **Bounded-Buffer Problem**
 
-#### Shared Data and Initial Values
+##### Shared Data and Initial Values
 
 有 $N$ 个缓冲位置，每个位置容纳一个元素。生产者不能向满缓冲区继续放入，消费者不能从空缓冲区取出，同时还需要保护共享缓冲区的更新。
 
@@ -626,7 +630,7 @@ item buffer[N];
 
 **`mutex` 解决“能否同时修改”；`empty`、`full` 解决“当前是否具备生产／取出条件”。** 两类职责不能合并成一句“给 buffer 上锁”。
 
-#### Producer
+##### Producer
 
 下面把“add the item to the buffer”展开成前面环形缓冲区的写入方式：
 
@@ -647,7 +651,7 @@ while (true) {
 
 次序是： **准备数据 → 等空位 → 互斥写入 → 释放互斥 → 发布新元素许可。**
 
-#### Consumer
+##### Consumer
 
 ```c
 while (true) {
@@ -675,7 +679,7 @@ while (true) {
 
 生产和消费的主要计算放在 `mutex` 外面。只要资源条件允许，它们就可以与其他任务重叠执行；必须串行保护的是共享缓冲区的关键更新。
 
-#### Example
+##### Example: Semaphore Counts and Wait Order in the Bounded Buffer
 
 1. **Why Two Counting Semaphores?**
 
@@ -724,7 +728,7 @@ wait(empty);
 
 </details>
 
-#### Correctness and Concurrency
+##### Correctness and Concurrency
 
 初始 `full = 0`，让消费者在没有数据时等待；初始 `empty = N`，允许生产者利用全部空位；`mutex = 1` 保证修改时只有一个进入者。
 
@@ -732,9 +736,9 @@ wait(empty);
 
 在满、空之间的中间状态，生产者和消费者都可能具备继续工作的条件。把数据生成与后续处理放在 **Critical Section** 外，能避免不必要的串行等待。
 
-### **Readers-Writers Problem**
+#### **Readers-Writers Problem**
 
-#### Access Rules
+##### Access Rules
 
 多个进程共享同一数据集，其中读者只读取，写者可以修改。访问规则是：
 
@@ -746,7 +750,7 @@ wait(empty);
 
 **读者可并发，写者要独占。** 这比“所有人共用一个互斥锁把整个访问过程串行化”保留了更多并发机会。
 
-#### Shared Data
+##### Shared Data
 
 沿用变量名：
 
@@ -762,7 +766,7 @@ int readcount = 0;
 
 **`readcount`** ：登记加入本轮读者组的数量，是受保护的普通整数。它没有独立 **Wait Queue**；本题的等待和通知由 **Semaphore** 完成。
 
-#### Writer
+##### Writer
 
 ```c
 while (true) {
@@ -776,7 +780,7 @@ while (true) {
 
 一个写者取得 `wrt` 后，其他写者以及尚未获准开始读取的读者组都不能进入数据访问阶段。
 
-#### Reader
+##### Reader
 
 ```c
 while (true) {
@@ -808,7 +812,7 @@ while (true) {
 
 中间加入和离开的读者只更新计数，无需每人再申请一次 `wrt`。 **`mutex` 没有覆盖实际 reading 阶段，所以多个读者能够同时读取。**
 
-#### Example
+##### Example: Two Readers and One Writer
 
 **Two Readers and One Writer**
 
@@ -831,7 +835,7 @@ R1、R2 可以在读取阶段重叠。R1 离开时不能释放写入许可，因
 
 </details>
 
-#### Why Readcount Also Needs Protection
+##### Why Readcount Also Needs Protection
 
 `readcount++`、`readcount--` 同样是共享变量的读改写操作。如果不保护，多个读者可能丢失更新，进而错误判断“我是第一个”或“我是最后一个”。
 
@@ -850,13 +854,13 @@ R1、R2 可以在读取阶段重叠。R1 离开时不能释放写入许可，因
 
 </details>
 
-#### Fairness Limitation
+##### Fairness Limitation
 
 这一写法具有读者优先的特点。已有读者活动时，新的读者可以加入；等待中的写者可能一直等不到 `readcount` 归零，因此存在写者 **Starvation** 的可能。
 
 所以，此算法实现了本题的访问互斥规则，但不能据此保证每个写者都 **Bounded Waiting**。
 
-### **Dining-Philosophers Problem**
+#### **Dining-Philosophers Problem**
 
 五位哲学家围坐，每人进餐需要相邻的两根筷子，每根筷子只能由一人占用。哲学家交替思考、进餐，不能用“规定所有人严格轮流吃饭”来代替对合理并发的分析。
 
@@ -868,7 +872,7 @@ semaphore chopstick[5] = {1, 1, 1, 1, 1};
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261019093601.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### Naive Solution and **Deadlock**
+##### Naive Solution and **Deadlock**
 
 直接方案：
 
@@ -904,7 +908,7 @@ P4：持有 C4，等待 C0
 
 </details>
 
-#### Limiting the Number of Contenders
+##### Limiting the Number of Contenders
 
 **最多允许 4 人参与拿筷子的过程，可以避免上述Deadlock；它不自动保证没有Starvation。** 还有同时分配两根筷子、非对称拿筷子等方案，限制人数只是其中一种。
 
@@ -955,9 +959,9 @@ $$
 
 </details>
 
-## Monitors
+### Monitors
 
-### Motivation and Structure
+#### Motivation and Structure
 
 使用 **Semaphore** 时，程序员需要安排正确的申请、释放和等待顺序。
 
@@ -984,7 +988,7 @@ monitor Example {
 
 **此刻没有线程在 CPU 上执行Monitor代码** 不足以证明 **Monitor** 空闲；应看互斥执行权是否已释放。
 
-### Condition Variables
+#### Condition Variables
 
 自动互斥只保证访问不能冲突。有时线程已经进入 **Monitor**，却发现业务条件不满足，例如消费者发现缓冲区为空。这时需要 **Condition Variable（条件变量）** 。
 
@@ -1001,7 +1005,7 @@ while (count == 0)
 
 **`x.signal()`** ：有等待者时通知其中一个；没有等待者时，通知不积累成将来的许可。它不替代修改共享状态的语句，也不自动证明业务条件已经满足。
 
-### Entry Queue and Condition Queue
+#### Entry Queue and Condition Queue
 
 | 等待位置 | 为什么等待？ | 怎样继续？ |
 | --- | --- | --- |
@@ -1025,7 +1029,7 @@ B 退出时，入口申请者可以竞争执行权。 **仅仅退出Monitor，�
 
 </details>
 
-### Signal-and-Wait and Signal-and-Continue
+#### Signal-and-Wait and Signal-and-Continue
 
 A 等待 `x`，B 在 **Monitor** 内执行 `x.signal()`。要保持互斥，就必须安排二者的交接次序。
 
@@ -1061,7 +1065,7 @@ remove_item();
 
 </details>
 
-### **Semaphore**, Mutex, and **Condition Variable**
+#### **Semaphore**, Mutex, and **Condition Variable**
 
 三个层次应分开： **Semaphore管理许可，互斥锁管理独占访问，Monitor封装共享状态与互斥操作；Condition Variable在Monitor或配套锁之下管理条件等待。**
 
@@ -1133,7 +1137,7 @@ B 调用 `changed.wait()` 时让出 **Monitor**，C 可以进入并存款。B �
 
 </details>
 
-### **Monitor** Solution to Dining Philosophers
+#### **Monitor** Solution to Dining Philosophers
 
 **统一检查两侧资源，并在Monitor内登记进餐许可** ，避免每人先占一根筷子再互相等待。
 
@@ -1221,7 +1225,7 @@ while (state[i] != EATING)
 
 </details>
 
-### Implementing a **Monitor** Using Semaphores
+#### Implementing a **Monitor** Using Semaphores
 
 这里实现 **Signal-and-Wait** 语义。
 
@@ -1289,7 +1293,7 @@ B 通知 A 后，B 在 `next` 上等待。A 退出或再次条件等待时，看
 
 </details>
 
-### Implementing a **Semaphore** Using a Java **Monitor**
+#### Implementing a **Semaphore** Using a Java **Monitor**
 
 基本实现：
 
@@ -1320,13 +1324,15 @@ public class Semaphore {
 
 被通知的线程仍需重新取得对象监视器，`while` 用于重新检查许可。
 
-## Synchronization Examples
+## Synchronization in Practice
 
-### Solaris Synchronization
+### Synchronization in Operating Systems
+
+#### Solaris Synchronization
 
 **Adaptive Mutex（自适应互斥锁）** 根据持锁线程是否正在某个处理器上运行，选择自旋或阻塞：持有者正在运行时，短暂自旋可能很快等到释放；持有者没有运行时，让等待者睡眠，避免无效占用 CPU。
 
-### Windows XP Synchronization
+#### Windows XP Synchronization
 
 单处理器和多处理器：单处理器上可以屏蔽相关中断，保护短小的内核访问；多处理器上还需要 **Spinlock（自旋锁）** 等跨处理器互斥机制。
 
@@ -1334,13 +1340,13 @@ public class Semaphore {
 
 事件与 **Condition Variable** 都能表达等待与通知，但不能仅凭用途相似就认为二者的状态保留、唤醒数量和复位语义完全相同。
 
-### Linux Synchronization
+#### Linux Synchronization
 
 单处理器环境可以通过禁止／恢复内核抢占保护相应短 **Critical Section**；多处理器环境需要获取／释放 **Spinlock**。较长等待则考虑能够阻塞的机制。
 
 **禁止抢占与关闭中断需要区分。** 前者约束任务切换，后者约束相关中断处理；只禁止当前 CPU 的抢占，不能阻止其他 CPU 或所有中断上下文访问共享数据。
 
-### Pthreads Synchronization
+#### Pthreads Synchronization
 
 Pthreads 将互斥锁、 **Condition Variable**、读写锁等能力提供给应用程序。它规定接口，不限定某个特定内核的内部实现。
 
@@ -1385,9 +1391,9 @@ while (true) {
 
 </details>
 
-## Examples of Using Semaphores
+### Semaphore Patterns in Practice
 
-### Exercise 1: Ticket Hall
+#### Exercise 1: Ticket Hall
 
 售票厅最多容纳 20 位购票者；未满时可以进入，已满时在厅外等待。定义 **Semaphore**，解释取值并写出程序。
 
@@ -1439,7 +1445,7 @@ V(S);
 
 </details>
 
-### Exercise 2: Fruit Plate
+#### Exercise 2: Fruit Plate
 
 盘子只能放一个水果；爸爸放苹果或橘子，女儿只取苹果，儿子只取橘子。初始盘子为空。
 
@@ -1530,7 +1536,7 @@ eat(a);
 
 </details>
 
-### Exercise 3: Bus Driver and Conductor
+#### Exercise 3: Bus Driver and Conductor
 
 司机执行“启动—行驶—停车”，售票员执行“关门—售票—开门”。保证关门后启动、停车后开门，同时保留行驶与售票的并发。
 
@@ -1570,7 +1576,7 @@ while (true) {
 
 </details>
 
-### Exercise 4: Odd-Even Buffer
+#### Exercise 4: Odd-Even Buffer
 
 R 向容量为 1 的 B 存入整数；W1 取出奇数并打印，W2 取出偶数并打印。不能读取空缓冲区，每个数只打印一次。题面还规定旧数被“取出打印后”，R 才能再存入新数。
 
@@ -1630,7 +1636,7 @@ print(y);
 
 </details>
 
-### Exercise 5: One-Lane Road
+#### Exercise 5: One-Lane Road
 
 A、B 之间同方向多辆车可以通行，不同方向不能同时通行。道路空闲时任一端可以申请；当前方向车辆全部离开、暂无新车进入时，另一方向等待者应有机会通过。
 
@@ -1713,12 +1719,12 @@ A 侧第一辆车可能持有 `S1` 等待 `Sab`。这不必然形成 **Deadlock*
 
 </details>
 
-### Exercise 6: Sleeping Barber
+#### Exercise 6: Sleeping Barber
 
 一位理发师、5 个等待座位；无人时理发师休息，有空位的顾客等待，满员的顾客直接离开。最多可有 **1 位正在理发的顾客＋5 位等待者** 。
 
 
-#### Original Slide Solution
+##### Original Slide Solution
 
 <details>
 <summary>代码</summary>
@@ -1761,7 +1767,7 @@ if (waiting < 5) {
 
 </details>
 
-#### A Reference Design with Explicit Matching
+##### A Reference Design with Explicit Matching
 
 **补全方案**
 
@@ -1827,7 +1833,7 @@ while (true) {
 
 </details>
 
-### Exercise 7: Two Production Workshops and One Assembler
+#### Exercise 7: Two Production Workshops and One Assembler
 
 两个车间分别生产 A、B 零件，放到各自货架 F1、F2；每个货架容量为 10。装配者每次各取一个 A 和一个 B，再组装产品。
 
@@ -1900,11 +1906,11 @@ P(emptyA);                      // F1 已满时，持锁等空位
 
 </details>
 
-### Exercise 8: Concurrent Operations on Complex Numbers
+#### Exercise 8: Concurrent Operations on Complex Numbers
 
  三个线程访问复数结构体，要求添加必要 **Semaphore** 保证互斥，并尽量保留并发度。
 
-#### Original Code
+##### Original Code
 
 ```c
 typedef struct {
@@ -1951,7 +1957,7 @@ y = add(y, w);
 
 **读—读允许并发；同一对象的读—写必须协调。** 不应给整个 `add` 函数加一把全局大锁，导致不同输入、纯局部计算也全部串行。
 
-#### Reference Solution
+##### Reference Solution
 
 **参考解**
 
@@ -2024,9 +2030,11 @@ cnum w = add(local_y, local_z);
 </details>
 
 
-## Atomic Transactions
+## Atomicity and Recovery
 
-### System Model
+### Atomic Transactions
+
+#### System Model
 
 **事务（Transaction）** 是一组完成同一逻辑功能的操作。原子事务要求这些操作作为整体生效： **全部完成，或者全部撤销** 。
 
@@ -2050,7 +2058,7 @@ A 初始为 500，B 初始为 300，转账 100：
 
 </details>
 
-### ACID Properties
+#### ACID Properties
 
 | 性质 | 要求 | 含义 |
 | --- | --- | --- |
@@ -2061,7 +2069,7 @@ A 初始为 500，B 初始为 300，转账 100：
 
 一致性还依赖事务逻辑本身正确。把错误的金额计算包进事务，并不会自动使业务规则正确。
 
-### Types of Storage Media
+#### Types of Storage Media
 
 **Volatile Storage（易失性存储）** ：内存、缓存等，系统崩溃可能使其中信息丢失。
 
@@ -2069,9 +2077,9 @@ A 初始为 500，B 初始为 300，转账 100：
 
 **Stable Storage（稳定存储）** ：信息不丢失的理想化抽象。
 
-## Log-Based Recovery
+### Log-Based Recovery
 
-### **Write-Ahead Logging（预写日志，WAL）**
+#### **Write-Ahead Logging（预写日志，WAL）**
 
 **WAL** 先记录修改所需的信息，再执行相应的数据更新。
 
@@ -2102,7 +2110,7 @@ A 初始为 500，B 初始为 300，转账 100：
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261019132950.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Undo and Redo
+#### Undo and Redo
 
 **UNDO** 使用旧值撤销未完成事务的修改； **REDO** 使用新值重建已提交事务的效果。
 
@@ -2131,7 +2139,7 @@ T0 已提交，重做其修改，确保 `A = 100`。T1 没有提交记录，撤�
 
 </details>
 
-### **Idempotence（幂等性）** and Operation Order
+#### **Idempotence（幂等性）** and Operation Order
 
 恢复过程自己也可能被故障打断，因此要求 UNDO、REDO 具有 **Idempotence** ：重复执行应与执行一次得到相同效果。
 
@@ -2151,9 +2159,9 @@ UNDO：A = 90     → 重复设置不会累减
 
 </details>
 
-## Checkpoints
+#### Checkpoints
 
-### Purpose and Procedure
+##### Purpose and Procedure
 
 日志很长时，从系统运行之初全部扫描、重做代价很高。 **Checkpoint（检查点）** 记录一个可利用的恢复边界，缩小恢复范围。
 
@@ -2161,7 +2169,7 @@ UNDO：A = 90     → 重复设置不会累减
 
 **Checkpoint不能把未提交事务自动变成已提交事务。** **Checkpoint** 之前开始、当时还没结束的事务，可能仍需要撤销早于 **Checkpoint** 的修改。
 
-### Example
+###### Example: Four Transactions around a Checkpoint
 
 **Four Transactions around a Checkpoint**
 
@@ -2182,9 +2190,11 @@ UNDO：A = 90     → 重复设置不会累减
 
 </details>
 
-## Concurrent Atomic Transactions
+## Concurrent Transactions and Consistency
 
-### Serial Schedules and **Serializability**
+### Concurrent Atomic Transactions
+
+#### Serial Schedules and **Serializability**
 
 **调度（Schedule）** 表示多个事务操作的执行顺序，每个事务内部仍须遵守自身程序次序。
 
@@ -2196,7 +2206,7 @@ UNDO：A = 90     → 重复设置不会累减
 
 > **讨论补充** ：仅比较某组初值下的最终数值，不能充分证明 **Serializability**；事务读到了什么、读写依赖是否一致，也要考虑。
 
-### Conflicting Operations
+#### Conflicting Operations
 
 两个操作冲突，需要同时满足： **属于不同事务、访问同一数据项、至少一个是写操作** 。
 
@@ -2204,7 +2214,7 @@ UNDO：A = 90     → 重复设置不会累减
 
 操作规则：两个 **相邻、来自不同事务、互不冲突** 的操作可以交换，不改变相应执行效果。若通过这样一系列交换能得到 **Serial Schedule**，就称原调度 **Conflict Serializability（冲突可串行化）** 。
 
-### Example
+##### Example: Transforming the Slide Schedule
 
 **Transforming the Slide Schedule**
 
@@ -2234,9 +2244,9 @@ R0(A), W0(A), R0(B), W0(B), R1(A), W1(A), R1(B), W1(B)
 
 </details>
 
-## Locking Protocols
+#### Locking Protocols
 
-### Shared and Exclusive Locks
+##### Shared and Exclusive Locks
 
 将锁与数据项关联，事务先申请相应访问权： **Shared Lock（共享锁）（S）允许读，Exclusive Lock（排他锁）（X）允许读写。**
 
@@ -2244,7 +2254,7 @@ R0(A), W0(A), R0(B), W0(B), R1(A), W1(A), R1(B), W1(B)
 
 这与读者—写者规则一致：多个读者共享，写者独占。
 
-### **Two-Phase Locking（两阶段锁协议，2PL）**
+##### **Two-Phase Locking（两阶段锁协议，2PL）**
 
 **2PL** 把每笔事务分为两个阶段：
 
@@ -2275,7 +2285,7 @@ lock(A) → lock(B) → 操作数据 → unlock(A) → unlock(B)
 
 </details>
 
-### **Deadlock** under **Two-Phase Locking**
+##### **Deadlock** under **Two-Phase Locking**
 
 **2PL 不保证无Deadlock。**
 
@@ -2288,9 +2298,9 @@ T2：取得 B 的锁 → 请求 A 的锁，等待
 
 **Serializability与无Deadlock是两个不同性质。** 一个并发控制协议可以保证成功完成的调度满足串行等价，同时仍需要额外的 **Deadlock** 处理机制。
 
-## Timestamp-Based Protocols
+#### Timestamp-Based Protocols
 
-### Ordering Transactions in Advance
+##### Ordering Transactions in Advance
 
 为事务 Ti 分配时间戳 $TS(T_i)$。使用系统时钟或递增逻辑计数器；数值较小者在预定串行顺序中较早。
 
@@ -2301,7 +2311,7 @@ $$
 
 它不要求旧事务的所有操作都完成后，新事务才能开始。不同数据项上的非冲突操作仍能交错执行。
 
-### Per-Item Timestamps
+##### Per-Item Timestamps
 
 每个数据项 Q 维护两个值：
 
@@ -2311,7 +2321,7 @@ $$
 
 它们记录访问者的 **事务时间戳** ，不应直接理解为对应 I/O 操作完成的真实墙钟时间。
 
-### Read Rule
+##### Read Rule
 
 Ti 执行 `read(Q)`：
 
@@ -2329,7 +2339,7 @@ $$
 R\text{-}TS(Q)\leftarrow\max\bigl(R\text{-}TS(Q),TS(T_i)\bigr).
 $$
 
-### Write Rule
+##### Write Rule
 
 Ti 执行 `write(Q)` 时，有两种拒绝情况：
 
@@ -2351,7 +2361,7 @@ $$
 
 采用基本协议对以上违规操作进行回滚，并给重启事务分配新时间戳。这里的比较用严格小于号：事务可以读取或继续修改自己已写入的数据，不应因为时间戳相等被直接拒绝。
 
-### Example
+###### Example: Checking a Schedule with Timestamp Ordering
 
 **The Schedule**
 
@@ -2385,7 +2395,7 @@ $$
 
 </details>
 
-### Correctness and Limitations
+##### Correctness and Limitations
 
 基本时间戳排序保证 **Conflict Serializability**，并避免锁等待形成的 **Deadlock**。冲突操作按预定时间戳次序执行，违反顺序者回滚重启。
 
@@ -2393,9 +2403,9 @@ $$
 
 对比两阶段锁：前者通过加锁等待协调冲突，可能 **Deadlock**；此处的基本时间戳协议通过检查并拒绝违规操作维护次序，不形成相同的锁等待环。
 
-## Consistency Models
+### Consistency Models
 
-### **Sequential Consistency（顺序一致性）**
+#### **Sequential Consistency（顺序一致性）**
 
 **Sequential Consistency** ：执行结果等价于把所有处理器的操作放入某个全局顺序，并且每个处理器自己的操作仍按程序规定的次序出现。
 
@@ -2410,13 +2420,13 @@ $$
 
 </details>
 
-### **Causal Consistency（因果一致性）**
+#### **Causal Consistency（因果一致性）**
 
 **Causal Consistency** 要求所有节点以一致次序观察可能具有因果关联的内存操作。彼此没有因果关系的并发写入，可以被不同节点观察为不同顺序。
 
 例如，一条回复依赖于先看到的一条消息；需要保留这组因果先后。两位用户独立发布、互不依赖的消息，则不一定被所有节点排成同一先后顺序。
 
-### **Eventual Consistency（最终一致性）**
+#### **Eventual Consistency（最终一致性）**
 
 **Eventual Consistency** ：对某数据项不再有新更新后，经过传播与协调，各副本最终对该数据给出一致结果。
 。

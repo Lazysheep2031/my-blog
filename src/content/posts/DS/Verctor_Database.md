@@ -7,9 +7,11 @@ category: 笔记
 draft: false
 ---
 
-## 从数据对象到向量
+## 向量表示与距离度量
 
-### **Vector Embedding（向量嵌入）**
+### 从数据对象到向量
+
+#### **Vector Embedding（向量嵌入）**
 
 **Vector Embedding** ，就是把真实世界中复杂、高维、非结构化的数据对象，转换成数学上更容易处理的低维、稠密、连续数值向量。
 
@@ -52,32 +54,32 @@ draft: false
 - 哪张图最符合一句文本描述？
 :::
 
-### 主流 Embedding 模型
+#### 主流 Embedding 模型
 
 embedding 模型分成三类：
 
-#### 文本模型
+##### 文本模型
 
 - **OpenAI text-embedding-3** ：闭源行业标杆
 - **BAAI BGE 系列** ：开源代表
 
 它们主要负责把自然语言文本映射成向量。
 
-#### 图像与视觉模型
+##### 图像与视觉模型
 
 - **ResNet** ：工业界图像特征提取的重要基础模型
 - **Vision Transformer（ViT）** ：利用全局注意力机制捕捉图像细节
 
 它们主要负责从图像中提取视觉特征。
 
-#### 多模态模型
+##### 多模态模型
 
 - **CLIP** ：可以同时“读文本、看图像”，并把两者映射到同一个向量空间
 
 这类模型特别重要，因为它直接关系到后面多模态 **Vector Database（向量数据库）** 的发展。
 
 
-## **Vector Database**
+### **Vector Database**
 
 **Vector Database** 是：专门用于高效存储、索引和查询高维向量数据的系统。
 
@@ -107,7 +109,7 @@ embedding 模型分成三类：
 
 
 
-## 从精确匹配到语义理解
+### 从精确匹配到语义理解
 
 传统数据库（SQL / NoSQL）很擅长：
 
@@ -129,7 +131,7 @@ embedding 模型分成三类：
 - 传统数据库擅长匹配“值”
 - **Vector Database** 擅长匹配“意思”
 
-### **Keyword Search（关键词搜索）** vs **Vector Search（向量搜索）**
+#### **Keyword Search（关键词搜索）** vs **Vector Search（向量搜索）**
 
 搜索词： **“手机”**
 
@@ -156,9 +158,9 @@ embedding 模型分成三类：
 :::
 
 
-## 距离度量方式
+### 距离度量方式
 
-### **Dot Product（点积）**
+#### **Dot Product（点积）**
 
 **Dot Product** 衡量的是：
 
@@ -173,7 +175,7 @@ $$
 
 - 越同向、且模长也合适， **Dot Product** 通常越大
 
-### **Cosine Similarity（余弦相似度）**
+#### **Cosine Similarity（余弦相似度）**
 
 **Cosine Similarity** 只关心两个向量夹角，不太关心绝对长度。
 
@@ -187,7 +189,7 @@ $$
 
 因为很多文本场景里，重点是方向上的语义一致性，而不是长度本身。
 
-### **Euclidean Distance（欧氏距离）**
+#### **Euclidean Distance（欧氏距离）**
 
 **Euclidean Distance** 衡量的是两个向量在空间中的绝对距离。
 
@@ -203,9 +205,11 @@ $$
 
 
 
-## 核心挑战与 ANN
+## 近似最近邻搜索与索引
 
-### 暴力 KNN 
+### 核心挑战与 ANN
+
+#### 暴力 KNN
 
 如果完全不建索引，而是对数据库里每一条向量都和查询向量做一次比较，这就是最直接的 **KNN（k-Nearest Neighbors）暴力检索** 。
 
@@ -229,7 +233,7 @@ ANN 的目标是：
 - 更低的内存 / 计算代价
 - 找到“足够接近”的近邻
 
-### 准确度 / 速度 / 内存的权衡
+#### 准确度 / 速度 / 内存的权衡
 
 - **准确度（Accuracy）** ：KNN 最强
 - **查询速度（Speed）** ：HNSW 很突出
@@ -250,7 +254,7 @@ ANN 的关键词是 **Approximate** 。
 :::
 
 
-## HNSW
+### HNSW
 
 **HNSW（Hierarchical Navigable Small World）** 是一种基于图的索引方法。
 
@@ -264,7 +268,7 @@ ANN 的关键词是 **Approximate** 。
 2. 再理解 **NSW**
 3. 最后把二者拼起来得到 **HNSW**
 
-### **Skip List**
+#### **Skip List**
 
 **Skip List** 解决的问题是：在有序链表里找元素，如果每次都从头一个个走，太慢。
 
@@ -288,7 +292,7 @@ ANN 的关键词是 **Approximate** 。
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202604230918921.png" alt="Skip List 多层索引示意图" style="width: 520px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### NSW
+#### NSW
 
 **NSW（Navigable Small World）** 可以理解成一种“可导航的小世界图”。
 
@@ -316,7 +320,7 @@ ANN 的关键词是 **Approximate** 。
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202604230919616.png" alt="NSW 图结构示意图" style="width: 520px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### HNSW 的工作原理
+#### HNSW 的工作原理
 
 HNSW 把 NSW 图做成了 **Skip List式的多层结构** 。
 
@@ -339,7 +343,7 @@ HNSW 把 NSW 图做成了 **Skip List式的多层结构** 。
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202604230919700.png" alt="HNSW 多层图结构示意图" style="width: 520px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
 
-## **IVF**
+### **IVF**
 
 **IVF** 的核心思想是：
 
@@ -376,7 +380,7 @@ HNSW 把 NSW 图做成了 **Skip List式的多层结构** 。
 :::
 
 
-## **PQ**
+### **PQ**
 
 **PQ** 的核心思想是：
 
@@ -434,7 +438,7 @@ HNSW 把 NSW 图做成了 **Skip List式的多层结构** 。
 :::
 
 
-## IVF-PQ 的结合应用
+### IVF-PQ 的结合应用
 
 **IVF_PQ** 结合了 **IVF** 和 **PQ** 的优势。
 
@@ -442,7 +446,7 @@ HNSW 把 NSW 图做成了 **Skip List式的多层结构** 。
 
 可以概括成两层结构：
 
-### 第一层： **IVF** 粗量化
+#### 第一层： **IVF** 粗量化
 
 - 用高精度向量训练出 `N` 个聚类中心
 - 查询时先定位“最可能相关”的若干簇
@@ -450,7 +454,7 @@ HNSW 把 NSW 图做成了 **Skip List式的多层结构** 。
 
 > 可以过滤掉 **99% 以上的数据**
 
-### 第二层： **PQ** 细量化
+#### 第二层： **PQ** 细量化
 
 - 簇内向量不再完整存储
 - 而是统一做 **PQ** 编码压缩
@@ -466,18 +470,20 @@ HNSW 把 NSW 图做成了 **Skip List式的多层结构** 。
 - 再做快速近似排序
 
 
-## 查询增强能力
+## 查询能力与向量数据库应用
+
+### 查询增强能力
 
 只会做“向量最近邻搜索”还不够。  
 一个真正能落地的 **Vector Database**，还要支持更复杂的查询组织方式。
 
-### **Hybrid Search（混合搜索）**
+#### **Hybrid Search（混合搜索）**
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202604231039915.png" alt="混合搜索示意图" style="width: 520px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
 两类向量：
 
-#### **Sparse Vector（稀疏向量）**
+##### **Sparse Vector（稀疏向量）**
 
 - 维度很高
 - 大多数位置都是 0
@@ -488,7 +494,7 @@ HNSW 把 NSW 图做成了 **Skip List式的多层结构** 。
 - 关键词匹配
 - 精确术语命中
 
-#### **Dense Vector（密集向量）**
+##### **Dense Vector（密集向量）**
 
 - 大部分位置都是非零实数
 - 由深度学习模型压缩得到
@@ -518,7 +524,7 @@ HNSW 把 NSW 图做成了 **Skip List式的多层结构** 。
 
 这时 **hybrid search** 就非常有价值。
 
-### **Filtered Search（过滤搜索）**
+#### **Filtered Search（过滤搜索）**
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202604231039047.png" alt="过滤搜索示意图" style="width: 520px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
@@ -550,11 +556,11 @@ HNSW 把 NSW 图做成了 **Skip List式的多层结构** 。
 
 
 
-## 主流 **Vector Database** 概览
+### 主流 **Vector Database** 概览
 
 当前系统大致分成两类：
 
-### 独立 **Vector Database**
+#### 独立 **Vector Database**
 
 - **Milvus**
 - **Pinecone**
@@ -563,7 +569,7 @@ HNSW 把 NSW 图做成了 **Skip List式的多层结构** 。
 
 这类系统通常以向量检索为核心能力来设计。
 
-### 传统数据库的向量化扩展
+#### 传统数据库的向量化扩展
 
 - **PostgreSQL**
 - **RedisVL**
@@ -577,7 +583,7 @@ HNSW 把 NSW 图做成了 **Skip List式的多层结构** 。
 - 或者在已有数据库 / 检索系统上增加向量支持
 
 
-## 多模态 **Vector Database**
+### 多模态 **Vector Database**
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202604231042776.png" alt="多模态向量数据库示意图" style="width: 520px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
@@ -585,7 +591,7 @@ HNSW 把 NSW 图做成了 **Skip List式的多层结构** 。
 
 > 把文本、图像、音频、视频等不同模态的数据，尽量放进同一个统一特征空间中进行存储和检索。
 
-### 传统割裂式检索的痛点
+#### 传统割裂式检索的痛点
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202604231041615.png" alt="传统割裂式检索痛点示意图" style="width: 520px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
@@ -606,9 +612,9 @@ HNSW 把 NSW 图做成了 **Skip List式的多层结构** 。
    - 效率低
 
 
-### 多模态 **Vector Database** 的核心能力
+#### 多模态 **Vector Database** 的核心能力
 
-#### 统一的特征空间
+##### 统一的特征空间
 
 支持将：
 
@@ -619,7 +625,7 @@ HNSW 把 NSW 图做成了 **Skip List式的多层结构** 。
 
 的特征向量统一放到同一个高维空间中。
 
-#### 多模态对齐模型
+##### 多模态对齐模型
 
 关键支撑是：
 

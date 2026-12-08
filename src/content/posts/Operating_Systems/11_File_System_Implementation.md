@@ -7,9 +7,11 @@ category: 笔记
 draft: false
 ---
 
-## File-System Structure
+## File-System and Directory Structures
 
-### Files and Disk Blocks
+### File-System Structure
+
+#### Files and Disk Blocks
 
 **文件是逻辑上的存储单位，磁盘块是文件系统分配和读写空间的基本单位。** 文件系统需要把文件中的位置转换成磁盘上的块号，并记录哪些块已经分配、哪些块仍然空闲。
 
@@ -20,7 +22,7 @@ draft: false
 - **Cylinder（柱面）**：不同盘面上半径相同的一组 **Track**。
 - **块（Block）**：文件系统管理的单位，可以由多个 **Sector** 组成。例如，一个 4 KB 块可以包含 8 个 512 B **Sector**。
 
-### Layered File System
+#### Layered File System
 
 文件系统按层组织，从文件名、目录和权限逐步落实到设备读写。
 
@@ -36,7 +38,7 @@ draft: false
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261123145607.png"  style="width: 220px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### **File Control Block**
+#### **File Control Block**
 
 **File Control Block** 保存管理一个文件所需的信息，主要包括：
 
@@ -50,9 +52,9 @@ UFS 用 **inode** 表示这类结构，NTFS 使用主文件表中的记录。目
 
 **找文件名依靠目录，找文件内容依靠 inode 中的块地址。**
 
-## File-System Implementation
+### File-System Implementation
 
-### On-Disk Structures
+#### On-Disk Structures
 
 磁盘上需要长期保存以下信息：
 
@@ -61,7 +63,7 @@ UFS 用 **inode** 表示这类结构，NTFS 使用主文件表中的记录。目
 3. **目录结构**：记录文件名及其对应的文件信息。
 4. **每个文件的 FCB**：保存文件属性和数据位置。
 
-### In-Memory Structures
+#### In-Memory Structures
 
 文件系统运行时，会把常用信息保存在内存中：
 
@@ -73,7 +75,7 @@ UFS 用 **inode** 表示这类结构，NTFS 使用主文件表中的记录。目
 
 磁盘保存持久状态，内存中的这些结构加快运行时的访问。
 
-### Example
+##### Example: Opening a File and Reading Its Data
 
 **打开一个文件，再读取它的数据。**
 
@@ -104,7 +106,7 @@ UFS 用 **inode** 表示这类结构，NTFS 使用主文件表中的记录。目
 
 </details>
 
-### **Virtual File Systems（虚拟文件系统，VFS）**
+#### **Virtual File Systems（虚拟文件系统，VFS）**
 
 **Virtual File System** 为不同文件系统提供统一接口。应用使用相同的 `open()`、`read()`、`write()`、`close()`，具体操作由相应文件系统实现。
 
@@ -115,9 +117,9 @@ UFS 用 **inode** 表示这类结构，NTFS 使用主文件表中的记录。目
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261123145714.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-## Directory Implementation
+### Directory Implementation
 
-### **Linear List（线性表）**
+#### **Linear List（线性表）**
 
 目录可以实现为**目录项的 Linear List**，每项保存文件名和指向文件信息的指针。
 
@@ -127,7 +129,7 @@ UFS 用 **inode** 表示这类结构，NTFS 使用主文件表中的记录。目
 
 如果目录项按名称排序并支持随机访问，可以用二分查找加快搜索；创建和删除时需要维护次序。
 
-### **Hash Table（哈希表）**
+#### **Hash Table（哈希表）**
 
 对文件名计算哈希值，用结果定位目录项所在的位置，从而缩短查找时间。
 
@@ -135,13 +137,15 @@ UFS 用 **inode** 表示这类结构，NTFS 使用主文件表中的记录。目
 
 **Hash Table** 在负载合适时查找较快，但还需要处理冲突和表的扩容。**目录实现主要影响“按名字找到文件”的代价。**
 
-## Allocation Methods
+## Allocation and Free-Space Management
+
+### Allocation Methods
 
 **分配方法决定一个文件的数据块怎样放到磁盘上，以及怎样找到这些块。** 常见方法有 **Contiguous Allocation（连续分配）**、**Linked Allocation（链接分配）** 和 **Indexed Allocation（索引分配）**。
 
 下面用 $LA$ 表示文件内的逻辑地址，块号和块内偏移从 $0$ 开始。
 
-### **Contiguous Allocation**
+#### **Contiguous Allocation**
 
 **Contiguous Allocation** 为一个文件分配一组连续的磁盘块。只需要记录起始块号 $s$ 和块数 $n$。
 
@@ -167,7 +171,7 @@ $$
 
 寻找连续空间可以使用 **First Fit（首次适应）**、**Best Fit（最佳适应）** 等方法，与动态内存分配中的问题相似。
 
-#### Example
+##### Example: Locating a Contiguously Allocated File
 
 **根据起始块号和长度确定文件位置。**
 
@@ -202,7 +206,7 @@ $$
 
 若再申请一个需要 $10$ 个连续块的文件，图中空闲块总数虽足够，最长连续空闲区却不足 $10$ 块，仍然无法分配。这就是 **External Fragmentation**。
 
-### Extent-Based Systems
+#### Extent-Based Systems
 
 **Extent（扩展区）** 是一段连续的磁盘块，一个文件可以由一个或多个 **Extent** 组成。
 
@@ -212,7 +216,7 @@ $$
 
 Veritas File System 使用这种分配思想。它缓解了文件增长的问题，同时需要记录各 **Extent** 的起始位置和长度。预留的 **Extent** 过大、尚未用满时，也会产生 **Internal Fragmentation（内部碎片）**。
 
-### **Linked Allocation**
+#### **Linked Allocation**
 
 **Linked Allocation** 把文件的数据块组织成链表。块可以分散在磁盘各处，每块保存指向下一块的指针，目录记录文件的起始位置，也可以记录尾块位置以方便追加。
 
@@ -231,7 +235,7 @@ $$
 
 从首块开始沿链找到逻辑块 $Q$，即链上的第 $Q+1$ 块。目标在物理块内的偏移为 $R+1$ words，因为第一个字已经用于保存指针。
 
-#### Example
+##### Example: Following the Block Chain of jeep
 
 **文件 `jeep` 的数据块链：**
 
@@ -262,7 +266,7 @@ $$
 
 </details>
 
-### **File-Allocation Table（文件分配表，FAT）**
+#### **File-Allocation Table（文件分配表，FAT）**
 
 **File-Allocation Table** 把各块的后继指针集中保存到一张表中。目录项保存文件的首块号，**FAT** 的第 $i$ 项记录块 $i$ 的后继。
 
@@ -281,7 +285,7 @@ $$
 
 它仍然保留链式关系，定位靠后的块需要遍历相应表项；卷很大时，**FAT** 本身也会占用较多空间。MS-DOS、OS/2 使用过这种分配方式。
 
-### **Indexed Allocation**
+#### **Indexed Allocation**
 
 **Indexed Allocation** 为每个文件设置索引块，把该文件所有数据块的地址集中存放。目录项保存索引块地址，索引块的第 $i$ 项指向文件的第 $i$ 个逻辑块。
 
@@ -289,7 +293,7 @@ $$
 
 代价是索引块本身占用空间。小文件可能只使用少数索引项，却仍占用一个完整索引块；大文件则需要扩展索引结构。
 
-#### Example
+##### Example: Translating an Offset with the Index Block of jeep
 
 **文件 `jeep` 的索引块为 19。** 其中各项依次为：
 
@@ -314,7 +318,7 @@ $$
 
 </details>
 
-### **Single-Level Index（单级索引）**
+#### **Single-Level Index（单级索引）**
 
 若数据块大小为 $B$，索引表为 $I$：
 
@@ -330,7 +334,7 @@ $$
 
 这个过程与页表映射类似：先分出逻辑块号和块内偏移，再用逻辑块号查表。
 
-#### Example
+##### Example: Sizing a Single Index Block for a 256K-Word File
 
 **块大小为 512 words，每个指针占 1 word，文件最大为 256K words。一个索引块是否足够？**
 
@@ -347,7 +351,7 @@ $$
 
 </details>
 
-### Linked Index Blocks
+#### Linked Index Blocks
 
 索引块不够用时，可以把多个索引块串起来。每块的最后一项保存下一索引块的地址，其余项指向数据块。
 
@@ -384,7 +388,7 @@ $$
 - $Q_2$：该索引块中哪个数据指针。
 - $R_2$：目标数据块内的偏移。
 
-### **Multilevel Index（多级索引）**
+#### **Multilevel Index（多级索引）**
 
 **Multilevel Index** 用上层索引块指向下层索引块，再由最下层索引指向数据块。
 
@@ -416,7 +420,7 @@ $$
 
 没有缓存时，两级索引访问一个数据块需要读取两层索引和一个数据块，共 $3$ 次磁盘访问。索引块已经在内存中时，可以省去对应的读取。
 
-### Combined Scheme in UNIX
+#### Combined Scheme in UNIX
 
 传统 UNIX 的混合索引把 **Direct Pointer（直接指针）** 和多级间接指针结合起来。一个 inode 包含：
 
@@ -443,7 +447,7 @@ $$
 
 inode 已经在内存、索引块尚未缓存时，读取一个直接、一级间接、二级间接、三级间接数据块，分别需要 $1、2、3、4$ 次磁盘访问。
 
-### Example
+##### Example: Disk Space for a DVD Image and Its Metadata
 
 **一个 4 GB DVD 镜像，连同 Metadata 共占多少磁盘空间？**
 
@@ -513,7 +517,7 @@ $$
 
 </details>
 
-### Comparison of Allocation Methods
+#### Comparison of Allocation Methods
 
 | 方法 | 如何定位逻辑块 $i$ | 文件增长 | 主要代价 |
 | --- | --- | --- | --- |
@@ -521,9 +525,9 @@ $$
 | **Linked Allocation** | 从链头沿指针查找 | 方便追加 | 随机访问慢、指针空间和可靠性 |
 | **Indexed Allocation** | 按 $i$ 查索引 | 在索引容量内追加，或扩展索引 | 索引块空间和索引读取 |
 
-## Free-Space Management
+### Free-Space Management
 
-### **Bit Map / Bit Vector（位图）**
+#### **Bit Map / Bit Vector（位图）**
 
 **Bit Map** 为每个磁盘块设置一位。本章约定：
 
@@ -549,7 +553,7 @@ $$
 \boxed{\text{第一个空闲块号}=wz+r}
 $$
 
-#### Example
+##### Example: Sizing a Free-Space Bitmap
 
 **磁盘容量为 $2^{30}$ B，块大小为 $2^{12}$ B，需要多大的 Bit Map？**
 
@@ -576,7 +580,7 @@ $$
 
 </details>
 
-### Linked Free List
+#### Linked Free List
 
 把所有空闲块串成链表，保存一个空闲链表头指针。每个空闲块记录下一空闲块的位置。
 
@@ -584,7 +588,7 @@ $$
 
 这种方法便于逐块分配，但查找一段连续空闲空间通常要遍历多个块。
 
-#### Example
+##### Example: Following a Linked List of Free Blocks
 
 一组空闲块按以下顺序连接：
 
@@ -594,7 +598,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261123150021.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### **Grouping（成组链接）**
+#### **Grouping（成组链接）**
 
 **Grouping** 在一个块中集中保存一组空闲块地址，减少为了获取空闲地址而反复读盘的次数。
 
@@ -605,7 +609,7 @@ $$
 
 把一组地址读入内存后，可以连续分配多个块。当前组用完，再读取下一组。保存组信息的块在其地址内容被取出后，也可以回收使用。
 
-### Counting
+#### Counting
 
 空闲空间经常以连续区间出现，可以只记录：
 
@@ -621,7 +625,7 @@ $$
 
 其中 $(8,6)$ 表示块 $8$ 到块 $13$ 共 $6$ 块空闲。分配时缩短或拆分区间，释放时可以合并相邻区间。
 
-### Protecting Free-Space Information
+#### Protecting Free-Space Information
 
 空闲链表头、**Bit Map** 等信息需要保存在磁盘上，也常在内存中保留副本。它们决定哪些块可以重新分配，损坏后可能导致重复分配或空间丢失。
 
@@ -633,7 +637,7 @@ $$
 
 这样可以避免磁盘上仍标记占用时，内存已经把该块作为空闲块分出去。文件引用、空闲记录等多处修改还需要协调，后面的日志机制用于处理这类更新。
 
-### Example
+##### Example: Comparing Address Translation and Disk Reads across Allocation Methods
 
 **三种分配方式的地址转换与读盘次数。**
 
@@ -667,7 +671,7 @@ $$
 
 </details>
 
-### Example
+##### Example: Managing 4 KB Blocks and 512 B Fragments
 
 **同一个文件系统既能分配一个 4 KB 块，也能分配八个 512 B 小块，怎样利用它？空闲空间管理需要怎样修改？**
 
@@ -687,9 +691,11 @@ $$
 
 </details>
 
-## Efficiency and Performance
+## Performance and Recovery
 
-### Sources of Overhead
+### Efficiency and Performance
+
+#### Sources of Overhead
 
 文件系统的效率首先取决于目录结构和分配方法：前者影响按名字找到文件的速度，后者影响定位与访问数据块的速度。
 
@@ -697,7 +703,7 @@ $$
 
 块大小同样存在取舍：较大的块便于批量传输、减少索引项，较小的块可以减少小文件和文件尾部的 **Internal Fragmentation**。
 
-### **Disk Cache / Buffer Cache（磁盘缓存）**
+#### **Disk Cache / Buffer Cache（磁盘缓存）**
 
 **Disk Cache** 在主存中保存近期使用的磁盘块。
 
@@ -707,7 +713,7 @@ $$
 
 缓存减少了磁盘访问，合并写入还能减少重复 I/O。异步写入返回时，数据可能仍在内存中，持久化还需要完成后续写回。
 
-### **Read-Ahead（预读）** and **Free-Behind（读后释放）**
+#### **Read-Ahead（预读）** and **Free-Behind（读后释放）**
 
 顺序读取大文件时，可以利用访问顺序优化缓存。
 
@@ -719,13 +725,13 @@ $$
 
 例如，顺序读取块 $0,1,2,3,\ldots$ 时，可以在处理块 $2$ 的同时 **Read-Ahead** 后续块，并释放已经用完的块 $0$。**Read-Ahead** 准备后面的数据，**Free-Behind** 回收前面用过的空间。
 
-### **RAM Disk（内存盘）**
+#### **RAM Disk（内存盘）**
 
 **RAM Disk** 把一段内存模拟成磁盘设备，可以在其中创建和读写文件。
 
 它的访问速度快，但会占用主存；普通 RAM 断电后内容丢失。**Disk Cache** 仍有磁盘上的文件作为后备，**RAM Disk** 则直接把这段内存作为文件的存储空间。
 
-### **Page Cache（页缓存）**
+#### **Page Cache（页缓存）**
 
 **Page Cache** 以页为单位缓存文件内容，与虚拟内存机制配合。
 
@@ -738,7 +744,7 @@ $$
 
 同一份文件数据可能同时出现在两种缓存中，形成 **Double Caching（重复缓存）**，既占用额外内存，也增加数据复制与一致性维护的开销。
 
-### **Unified Buffer Cache（统一缓冲区缓存）**
+#### **Unified Buffer Cache（统一缓冲区缓存）**
 
 **Unified Buffer Cache** 让普通文件 I/O 与 **Memory Mapping** 共用同一份 **Page Cache**。
 
@@ -749,7 +755,7 @@ $$
   <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261123150051.png" style="width: calc((100% - 16px) / 2); min-width: 0; height: auto; display: block; margin: 0;" />
 </div>
 
-#### Example
+##### Example: Sharing Cached Data between read() and mmap()
 
 **同一文件既被 `read()` 读取，又被 `mmap()` 映射，会经过哪些缓存？**
 
@@ -774,9 +780,9 @@ $$
 
 </details>
 
-## Recovery
+### Recovery
 
-### **Consistency Checking（一致性检查）**
+#### **Consistency Checking（一致性检查）**
 
 一次文件操作可能同时修改目录、inode、数据块和空闲空间信息。系统在操作中途崩溃时，可能只完成其中一部分。
 
@@ -784,7 +790,7 @@ $$
 
 **Consistency Checking** 对照目录、文件属性与磁盘块的使用情况，查找重复占用、丢失块等问题，并尝试修复。需要检查的范围较大时，恢复过程也会较慢。
 
-### Backup and Restore
+#### Backup and Restore
 
 **备份（Backup）** 把数据保存到其他存储设备，在文件损坏或丢失后用于恢复。
 
@@ -795,9 +801,11 @@ $$
 
 **Consistency Checking** 修复文件系统结构；备份用于恢复已经丢失的数据内容。
 
-## **Log-Structured File Systems（日志结构文件系统，LFS）**
+## Log-Structured and Distributed Designs
 
-### **Journaling（日志恢复）**
+### **Log-Structured File Systems（日志结构文件系统，LFS）**
+
+#### **Journaling（日志恢复）**
 
 **Journaling** 把一次操作涉及的更新组织成事务，先写日志，再把更新落实到文件系统原有结构中。
 
@@ -812,7 +820,7 @@ $$
 
 如果这时崩溃，重新启动后重放已经提交、尚未完成的事务，就能继续完成这些修改。
 
-### Log-Structured Layout
+#### Log-Structured Layout
 
 **Log-Structured File System** 将新的数据和 **Metadata** 更新集中起来，按日志形式顺序追加到磁盘。
 
@@ -820,9 +828,9 @@ $$
 
 **Journaling** 关注事务怎样安全完成，日志结构布局进一步决定数据怎样组织在磁盘上。
 
-## **Log-Structured Merge Tree（日志结构合并树，LSM Tree）**
+### **Log-Structured Merge Tree（日志结构合并树，LSM Tree）**
 
-### Memtable and SSTable
+#### Memtable and SSTable
 
 **Log-Structured Merge Tree** 把频繁的小更新先积累在内存中，再批量写成磁盘上的有序文件。
 
@@ -833,7 +841,7 @@ $$
 
 读操作需要结合内存表与磁盘表中的信息取得所需版本。写入恢复日志可以重建尚未刷盘的内存表。
 
-### Example
+##### Example: Looking Up Keys across a Memtable and SSTables
 
 **内存表与多个磁盘表中保存不同批次的键。**
 
@@ -846,7 +854,7 @@ $$
 
 不同表的键可能重叠，需要结合版本判断哪个值有效。**Compaction** 时，把多个有序表归并成新的有序表，并清理已经过时的记录。
 
-### Layer-by-Layer **Compaction**
+#### Layer-by-Layer **Compaction**
 
 磁盘文件可以组织成多个层次，较深的层容纳更多数据。某层达到容量限制后，选择文件与下一层中键范围重叠的文件进行 **Compaction**。
 
@@ -862,9 +870,9 @@ SSTable 内部由数据块和索引块组成，索引用于定位要读取的数
 
 LSM 利用批量写入减少随机 I/O，代价是查询可能检查多个表，后台 **Compaction** 也会产生额外读写。删除可以先写入删除标记，再在 **Compaction** 时清理旧记录。
 
-## **Network File System（网络文件系统，NFS）**
+### **Network File System（网络文件系统，NFS）**
 
-### Remote File Access
+#### Remote File Access
 
 **Network File System** 让程序通过通常的文件接口访问远程服务器上的文件。客户端把文件操作转换成远程请求，服务器再通过自己的文件系统访问存储。
 
@@ -872,7 +880,7 @@ LSM 利用批量写入减少随机 I/O，代价是查询可能检查多个表，
 
 跨机器调用使用 **Remote Procedure Call（远程过程调用，RPC）**；**External Data Representation（外部数据表示，XDR）** 统一参数和返回值的编码，使不同机器、操作系统可以交换数据。
 
-### Mounting
+#### Mounting
 
 把服务器上的某个目录挂载到客户端目录树后，远程目录成为本地路径的一部分。
 
@@ -880,7 +888,7 @@ LSM 利用批量写入减少随机 I/O，代价是查询可能检查多个表，
 
 挂载点原有内容会被新挂载的目录遮住，卸载后可以再次看到原有内容。
 
-#### Example
+##### Example: Mounting Directories from Two NFS Servers
 
 **客户端 U 依次挂载服务器 S1 和 S2 的目录。**
 
@@ -907,7 +915,7 @@ LSM 利用批量写入减少随机 I/O，代价是查询可能检查多个表，
 
 </details>
 
-### Mount Protocol
+#### Mount Protocol
 
 挂载协议建立客户端对远程目录的初始访问关系：
 
@@ -916,7 +924,7 @@ LSM 利用批量写入减少随机 I/O，代价是查询可能检查多个表，
 3. 成功后返回 **File Handle（文件句柄）**，其中包含定位文件系统及目标目录所需的标识。
 4. 客户端把句柄与本地挂载点关联，后续访问据此定位远程对象。
 
-### **NFS** Protocol and Architecture
+#### **NFS** Protocol and Architecture
 
 传统 **NFS** 提供目录查找、读取目录项、链接与目录操作、属性访问以及文件读写等远程过程。
 
@@ -938,9 +946,9 @@ LSM 利用批量写入减少随机 I/O，代价是查询可能检查多个表，
 
 传统同步写模型要求成功回复前把修改保存到稳定存储；客户端收到这一确认后，才可以释放相应的待写缓存。
 
-## WAFL File System
+### WAFL File System
 
-### Write-Anywhere File Layout
+#### Write-Anywhere File Layout
 
 **WAFL（Write-Anywhere File Layout）** 用于 NetApp 的 Filer 网络存储设备，可以向外提供 **NFS**、CIFS 等文件服务，也可支持 HTTP、FTP 访问。
 
@@ -950,7 +958,7 @@ WAFL 把文件系统组织成一棵块树：根 inode 指向 inode 文件，再�
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261123150342.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### **Snapshots（快照）**
+#### **Snapshots（快照）**
 
 **Snapshot** 保留文件系统在某个时刻的视图。创建 **Snapshot** 时，保存对应的根和引用关系，原有数据块可以由当前版本与 **Snapshot** 共享。
 
@@ -958,7 +966,7 @@ WAFL 把文件系统组织成一棵块树：根 inode 指向 inode 文件，再�
 
 因此，创建 **Snapshot** 无需立即复制全部文件数据，新增空间主要来自后续修改保留下来的版本。旧块在不再被当前文件系统或任何 **Snapshot** 引用后，可以回收。
 
-### Example
+##### Example: Copy-on-Write after a File-System Snapshot
 
 **文件系统中有 A、B、C、D、E 五个块，创建 Snapshot 后修改 D。**
 

@@ -7,7 +7,9 @@ category: 笔记
 draft: false
 ---
 
-## Introduction
+## First-Order Models and Separable Equations
+
+### Introduction
 
 **What is an ODE?**
 An ODE is an equation involving an unknown function and its derivatives:
@@ -54,9 +56,9 @@ A slope field visualizes the local direction of solutions.
 
 Phenomenon → Modeling → ODE + conditions → Analysis → Solve / Approximate → Predict / Control
 
-## Separable Equations and Applications
+### Separable Equations and Applications
 
-### Basic Setup
+#### Basic Setup
 
 
 $$\frac{dy}{dx}=H(x,y)=g(x)h(y), \quad y(x_0)=y_0$$
@@ -90,9 +92,9 @@ $$
 > [!TIP]
 > **Separation of Variables（分离变量）时如果除掉了某个可能为 0 的因子，可能会漏掉解。**
 
-### Solution Types: Implicit, General, and Singular
+#### Solution Types: Implicit, General, and Singular
 
-#### **Implicit Solution（隐式解）**
+##### **Implicit Solution（隐式解）**
 
 例如
 
@@ -129,7 +131,7 @@ $$
 </details>
 
 
-#### **General Solution**
+##### **General Solution**
 带任意常数 $C$ 的解族通常叫 **General Solution**。
 
 例如：
@@ -146,7 +148,7 @@ $$
 
 都属于 **General Solution** 族。
 
-#### **Singular Solution（奇异解）**
+##### **Singular Solution（奇异解）**
 **Singular Solution** 是：
 
 > 是原方程的解，但 **不能** 通过 **General Solution** 中取某个常数得到。
@@ -241,9 +243,9 @@ $$
 
 :::
 
-### Applications
+#### Applications
 
-#### Logistic model
+##### Logistic model
 
 $$
 \frac{dP}{dt}=kP\left(1-\frac{P}{M}\right),\qquad P(0)=P_0
@@ -316,7 +318,7 @@ $$
 $P=0$ 和 $P=M$ 也是常数解，需要单独检查；  
 它们有时能在 **General Solution** 表达式中体现出来，有时最好单独写明。
 
-#### Torricelli’s law
+##### Torricelli’s law
 
 考虑底部有小孔的水箱。
 
@@ -374,9 +376,9 @@ $$
 \boxed{A(y)\frac{dy}{dt}=-k\sqrt{y}}
 $$
 
-### Extensions and Reductions
+#### Extensions and Reductions
 
-#### Equidimensional Equations
+##### Equidimensional Equations
 
 $$
 \frac{dy}{dx}=g\!\left(\frac{y}{x}\right)
@@ -402,7 +404,7 @@ $$
 
 代回原方程后，通常可以化成关于 $u$ 的 separable equation。
 
-##### Example
+###### Example: Equidimensional Substitution
 
 **Equidimensional Substitution**
 
@@ -479,7 +481,7 @@ $$
 </details>
 
 
-#### Linear Fractional Form
+##### Linear Fractional Form
 
 $$
 \frac{dy}{dx}=
@@ -538,7 +540,7 @@ $$
 
 则表达式可进一步简化成“一个线性组合”的函数形式，再寻找合适换元。
 
-### Solving Strategy for First-Order ODEs
+#### Solving Strategy for First-Order ODEs
 
 **Step 1：Identify**
 先识别方程类型：
@@ -575,7 +577,9 @@ $$
 - 是否还有额外常数解/ **Singular Solution**
 - 定义区间
 
-## Linear First-Order Equations
+## Linear Equations, Substitutions, and Exactness
+
+### Linear First-Order Equations
 
 **First-Order Linear Differential Equation（一阶线性微分方程）** ：
 
@@ -583,7 +587,7 @@ $$
 
 $$\boxed{y'+P(x)y=Q(x)}$$
 
-### **Homogeneous** vs **Nonhomogeneous**
+#### **Homogeneous** vs **Nonhomogeneous**
 
 对线性方程
 
@@ -603,7 +607,7 @@ $$\boxed{y'+P(x)y=Q(x)}$$
 
 称为 **Nonhomogeneous** 线性方程。
 
-### **Integrating Factor Method（积分因子法）**
+#### **Integrating Factor Method（积分因子法）**
 
 对方程
 
@@ -668,7 +672,7 @@ $$
 
 这才是 **Integrating Factor Method** 的本质。
 
-#### Standard Workflow
+##### Standard Workflow
 
 **Step 1: Rewrite to standard form**
 先写成
@@ -704,7 +708,7 @@ y=\frac{1}{\rho}\left(\int \rho Q\,dx+C\right)
 }
 $$
 
-#### Example 1
+##### Example: Solving $y'+y=e^x$ with an Integrating Factor
 
 求解
 
@@ -771,7 +775,7 @@ $$
 </details>
 
 
-#### Example 2
+##### Example: An Initial-Value Problem with a Variable Coefficient
 
 求解
 
@@ -850,7 +854,7 @@ $x=0$ 不是一条解曲线，而是方程的 **Singular Point（奇点）** 。
 
 </details>
 
-### Existence and Uniqueness for Linear ODEs
+#### Existence and Uniqueness for Linear ODEs
 
 考虑 **IVP**
 
@@ -868,7 +872,7 @@ $$
 
 而且这个解在整个区间 $I$ 上存在。
 
-### Initial-Value **Integrating Factor** Formula
+#### Initial-Value **Integrating Factor** Formula
 
 对 **IVP**
 
@@ -895,11 +899,11 @@ y_0+\int_{x_0}^{x}\rho(t)Q(t)\,dt
 }
 $$
 
-#### Benefits
+##### Benefits
 - 自动满足初值
 - 不用最后再额外求常数 $C$
 
-### Structure: **Homogeneous** + Particular
+#### Structure: **Homogeneous** + Particular
 
 对 **Nonhomogeneous Equation（非齐次方程）**
 
@@ -921,7 +925,7 @@ $$
 \boxed{y(x)=Y(x)+y^*(x)}
 $$
 
-#### Linear Superposition Principle
+##### Linear Superposition Principle
 
 对 **Nonhomogeneous Linear Equation（非齐次线性方程）**
 
@@ -937,7 +941,7 @@ $$
 
 这是 **Principle of Linear Superposition（线性叠加原理）** 。
 
-### Bernoulli Equation
+#### Bernoulli Equation
 
 **Standard form**
 $$
@@ -965,7 +969,7 @@ $$
 
 解出 $z$ 后，再反代回 $y$。
 
-#### Example
+##### Example: Reducing a Bernoulli Equation to Linear Form
 
 **Bernoulli Equation in Detail**
 
@@ -1054,9 +1058,9 @@ $$
 
 </details>
 
-## Substitution Methods and Exact Equations
+### Substitution Methods and Exact Equations
 
-### Equations of the form $y'=F(ax+by+c)$
+#### Equations of the form $y'=F(ax+by+c)$
 
 若一阶方程可写成
 
@@ -1078,7 +1082,7 @@ $$
 
 （若 $b\neq 0$），对 $x$ 求导后可把原方程化成关于 $v$ 的 **separable equation** 。
 
-#### Standard substitution
+##### Standard substitution
 
 对最常见的形式
 
@@ -1100,7 +1104,7 @@ $$
 
 代回后得到关于 $v$ 的一阶方程，再 **Separation of Variables**。
 
-#### Classic example
+##### Example: Substituting for $x+y+3$
 
 $$
 \frac{dy}{dx}=(x+y+3)^2
@@ -1158,7 +1162,7 @@ $$
 
 </details>
 
-### **Homogeneous Equations**
+#### **Homogeneous Equations**
 
 若方程可写成
 
@@ -1170,7 +1174,7 @@ $$
 
 这类方程右边只依赖于比值 $y/x$。
 
-#### Standard substitution
+##### Standard substitution
 
 令
 
@@ -1199,7 +1203,7 @@ $$
 
 这就是一个 **separable equation** 。
 
-#### How to recognize it
+##### How to recognize it
 
 若微分方程能整理成
 
@@ -1215,7 +1219,7 @@ $$
 
 其中 $P,Q$ 的每一项都有相同总次数，则通常可化成 **homogeneous equation**。
 
-#### Classic example
+##### Example: Testing Exactness with Quadratic Terms
 
 $$
 2xy\frac{dy}{dx}=4x^2+3y^2
@@ -1282,7 +1286,7 @@ $$
 
 </details>
 
-#### Domain check
+##### Domain check
 
 由
 
@@ -1307,7 +1311,7 @@ $$
 > - 根号带来的定义域限制
 > - 写成 $y=\pm\sqrt{g(x)}$ 后要求 $g(x)\ge 0$
 
-#### A Special **Homogeneous** **IVP** with Radical
+##### A Special **Homogeneous** **IVP** with Radical
 
 考虑
 
@@ -1376,7 +1380,7 @@ y(x)=x\sin\!\left(\ln\frac{x}{x_0}\right)
 }
 $$
 
-##### Region restriction
+###### Region restriction
 
 因为原方程中有根号
 
@@ -1408,7 +1412,7 @@ $$
 
 </details>
 
-### Exact Equations
+#### Exact Equations
 
 若方程写成
 
@@ -1436,7 +1440,7 @@ $$
 \boxed{F(x,y)=C}.
 $$
 
-#### Exactness criterion
+##### Exactness criterion
 
 在通常的连续性条件下，若
 
@@ -1448,7 +1452,7 @@ $$
 
 则方程是 exact。
 
-#### How to find the potential function $F(x,y)$
+##### How to find the potential function $F(x,y)$
 
 若已知 exact，可按下面步骤求 $F$：
 
@@ -1466,7 +1470,7 @@ $$
 
 也可反过来先由 $F_y=N$ 对 $y$ 积分。
 
-#### Classic example
+##### Example: Finding a Potential for an Exact Differential
 
 $$
 y^3\,dx+3xy^2\,dy=0
@@ -1507,7 +1511,7 @@ $$
 
 </details>
 
-#### Important remark: exactness depends on the form
+##### Important remark: exactness depends on the form
 
 若把上式在 $y\neq 0$ 的区域中除以 $y^2$，得到
 
@@ -1534,7 +1538,7 @@ $$
 > [!WARNING]
 > exactness 不是“解集本身”的性质，而与方程写成的具体形式 $Mdx+Ndy=0$ 有关。
 
-### **Integrating Factor** for Nonexact Equations
+#### **Integrating Factor** for Nonexact Equations
 
 若
 
@@ -1552,7 +1556,7 @@ $$
 
 这个 $\mu$ 叫做 **integrating factor** 。
 
-#### Exactness condition after multiplying by $\mu$
+##### Exactness condition after multiplying by $\mu$
 
 需要满足
 
@@ -1562,7 +1566,7 @@ $$
 
 一般直接求 $\mu(x,y)$ 很难，所以常先试两种简单情形：
 
-##### Case 1: $\mu=\mu(x)$
+###### Case 1: $\mu=\mu(x)$
 
 若
 
@@ -1578,7 +1582,7 @@ $$
 }
 $$
 
-##### Case 2: $\mu=\mu(y)$
+###### Case 2: $\mu=\mu(y)$
 
 若
 
@@ -1601,7 +1605,9 @@ $$
 > $$
 > 本质上就是 exact equation 理论中的一个特殊情形。
 
-## Reducible Second-Order Equations
+## Order Reduction and Implicit Equations
+
+### Reducible Second-Order Equations
 
 二阶微分方程一般写成
 
@@ -1611,7 +1617,7 @@ $$
 
 若其中 **缺少 $y$** 或 **缺少 $x$** ，则常可通过代换降为一阶方程。
 
-### Dependent variable $y$ missing
+#### Dependent variable $y$ missing
 
 若方程形如
 
@@ -1659,7 +1665,7 @@ y(x)=\int p(x,C_1)\,dx+C_2
 }
 $$
 
-#### Example
+##### Example: Reducing Order When the Dependent Variable Is Missing
 
 $$
 y''+(y')^2=0
@@ -1708,7 +1714,7 @@ $$
 
 </details>
 
-### Independent variable $x$ missing
+#### Independent variable $x$ missing
 
 若方程形如
 
@@ -1764,7 +1770,7 @@ $$
 
 通常最后得到的是 **Implicit Solution** 。
 
-#### Classic example
+##### Example: Reducing Order When the Independent Variable Is Missing
 
 $$
 yy''=(y')^2
@@ -1833,7 +1839,7 @@ $$
 
 </details>
 
-#### Important remark
+##### Important remark
 
 虽然推导过程中常暂时假设 $y>0,\ p>0$ 以便写成 $\ln y,\ \ln p$，  
 但最后结果
@@ -1850,7 +1856,7 @@ $$
 - $A<0$ 时，对应关于 $x$ 轴的对称
 - $B<0$ 时，对应关于 $y$ 轴的反射型指数曲线
 
-## Implicit First-Order Equations and 3D Embedding
+### Implicit First-Order Equations and 3D Embedding
 
 在前面的小节中，我们主要学习的是能够写成显式形式的一阶方程：
 
@@ -1886,7 +1892,7 @@ $$
 
 这就是 **Parametrization with 3D Embedding** 。
 
-### Basic geometric idea
+#### Basic geometric idea
 
 对于隐式方程
 
@@ -1925,7 +1931,7 @@ $$
 
 > 在曲面 $F(x,y,p)=0$ 上找一条曲线，使它同时满足 $dy=p\,dx$。
 
-### General procedure of 3D embedding
+#### General procedure of 3D embedding
 
 若能将曲面参数化为
 
@@ -1982,7 +1988,7 @@ $$
 x=f(u,\psi(u)),\qquad y=g(u,\psi(u)).
 $$
 
-### Direct substitution as a simpler method
+#### Direct substitution as a simpler method
 
 在很多例子里，其实不必完整走“两个参数 $u,v$”那一套。  
 如果能把曲面方程直接写成
@@ -2012,9 +2018,9 @@ $$
 
 这就是 **Direct substitution** 。
 
-### Examples
+#### Implicit Equations and Their Solution Curves
 
-#### Example 1
+##### Example: Solving $(y')^2+y-x=0$
 
 考虑
 
@@ -2041,7 +2047,7 @@ y=x-p^2
 }
 $$
 
-##### Method 1: direct parametrization
+###### Method 1: direct parametrization
 
 可把曲面直接参数化为
 
@@ -2113,7 +2119,7 @@ $$
 
 其中 $v$ 是自由参数。
 
-##### Method 2: direct substitution
+###### Method 2: direct substitution
 
 由
 
@@ -2170,7 +2176,7 @@ $$
 
 这就是参数解，其中 $p$ 是自由参数。
 
-##### Note
+###### Note
 
 这个例子说明：
 
@@ -2224,7 +2230,7 @@ $$
 
 </details>
 
-#### Example 2: Clairaut-Type Equation and **Singular Solution**
+##### Example: Clairaut-Type Equation and **Singular Solution**
 
 考虑
 
@@ -2271,7 +2277,7 @@ $$
 
 这给出两种可能性。
 
-##### Branch 1: $\dfrac{dp}{dx}=0$
+###### Branch 1: $\dfrac{dp}{dx}=0$
 
 则
 
@@ -2297,7 +2303,7 @@ $$
 
 这是一族直线，称为 **general solution family** 。
 
-##### Branch 2: $x+p=0$
+###### Branch 2: $x+p=0$
 
 则
 
@@ -2325,7 +2331,7 @@ $$
 \boxed{\text{singular solution}}
 $$
 
-##### Geometric interpretation
+###### Geometric interpretation
 
 对于 **General Solution** 族
 
@@ -2351,7 +2357,7 @@ $$
 </details>
 
 
-#### Example 3
+##### Example: Solving a Quadratic Equation in the Derivative
 
 考虑
 
@@ -2384,7 +2390,7 @@ y=\frac{xp}{2}+\frac{9x}{2p}
 }
 $$
 
-##### Differentiate
+###### Differentiate
 
 对 $x$ 求导：
 
@@ -2417,7 +2423,7 @@ $$
 
 因此又分成两支。
 
-##### Branch 1: $1-\dfrac{9}{p^2}=0$
+###### Branch 1: $1-\dfrac{9}{p^2}=0$
 
 即
 
@@ -2441,7 +2447,7 @@ $$
 
 这两条直线是 **singular solutions**。
 
-##### Branch 2: $x\dfrac{dp}{dx}-p=0$
+###### Branch 2: $x\dfrac{dp}{dx}-p=0$
 
 即
 
@@ -2489,7 +2495,7 @@ y=\pm 3x
 }
 $$
 
-##### Important observation
+###### Important observation
 
 这个例子再次说明：
 
@@ -2505,7 +2511,7 @@ $$
 
 </details>
 
-#### Example 4
+##### Example: Solution Curves for $y^2+(y')^2=1$
 
 考虑
 
@@ -2537,7 +2543,7 @@ $$
 
 这里 $x$ 不受约束，可保留为自变量。
 
-##### Use the relation $p=y'$
+###### Use the relation $p=y'$
 
 因为
 
@@ -2559,7 +2565,7 @@ $$
 
 所以有两种可能。
 
-##### Branch 1: $\sin\theta=0$
+###### Branch 1: $\sin\theta=0$
 
 则
 
@@ -2587,7 +2593,7 @@ y=1,\qquad y=-1
 }
 $$
 
-##### Branch 2: $1+\dfrac{d\theta}{dx}=0$
+###### Branch 2: $1+\dfrac{d\theta}{dx}=0$
 
 即
 
@@ -2623,7 +2629,7 @@ y=\pm 1
 }
 $$
 
-##### Why are $y=\pm 1$ **singular solutions**?
+###### Why are $y=\pm 1$ **singular solutions**?
 
 因为对于 **General Solution**
 
@@ -2638,7 +2644,7 @@ $$
 
 </details>
 
-#### Example 5
+##### Example: Implicit Solutions of $y(1+(y')^2)=1$
 
 Consider the implicit first-order ODE
 $$
@@ -2664,7 +2670,7 @@ y=\frac{1}{1+p^2}
 }
 $$
 
-##### Differentiate with respect to $x$
+###### Differentiate with respect to $x$
 
 Since $p=y'$, differentiate
 $$
@@ -2680,7 +2686,7 @@ $$
 p=-\frac{2p}{(1+p^2)^2}\frac{dp}{dx}.
 $$
 
-##### Branch 1: $p=0$
+###### Branch 1: $p=0$
 
 If
 $$
@@ -2705,7 +2711,7 @@ is a solution.
 
 This is a **singular solution** .
 
-##### Branch 2: $p\neq 0$
+###### Branch 2: $p\neq 0$
 
 If $p\neq 0$, divide both sides by $p$:
 $$
@@ -2752,7 +2758,7 @@ $$
 
 where $p$ is a free parameter.
 
-##### Geometric remark
+###### Geometric remark
 
 Since
 $$
@@ -2997,7 +3003,7 @@ $$
 > [!IMPORTANT]
 > p-discriminant 的作用是帮你找到“可能的 **Singular Solution** ”，不是直接替代验算。
 
-### **Example**
+### Example: Finding the Singular Solution of $(y')^2+y-x=0$
 
 重新看讲义中的代表题：
 

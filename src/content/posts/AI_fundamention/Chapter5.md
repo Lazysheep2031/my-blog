@@ -7,7 +7,9 @@ category: 笔记
 draft: true
 ---
 
-## 概述
+## 语言模型导读
+
+### 概述
 
 **Large Language Model（大语言模型，LLM）** 。
 
@@ -26,22 +28,28 @@ draft: true
 
 ---
 
-## 目录
+### 目录
 
-- [概述](#概述)
-- [为什么语言对人工智能重要](#为什么语言对人工智能重要)
-- [计算机如何理解语言](#计算机如何理解语言)
-- [从 **Sequence-to-Sequence Model** 和 **Attention Mechanism**](#从-sequence-to-sequence-model-和-attention-mechanism)
-- [**Language Model（语言模型，LM）** 与 **LLM**](#lm-与-llm)
-- [Transformer](#transformer)
-- [**LLM** 的发展历程](#llm-的发展历程)
-- [**LLM** 训练流程](#llm-训练流程)
-- [通用基座模型与垂直领域大模型](#通用基座模型与垂直领域大模型)
-- [大模型的前景与挑战](#大模型的前景与挑战)
+- [语言模型导读](#语言模型导读)
+  - [概述](#概述)
+- [语言表示与序列建模](#语言表示与序列建模)
+  - [为什么语言对人工智能重要](#为什么语言对人工智能重要)
+  - [计算机如何理解语言](#计算机如何理解语言)
+  - [从 **Sequence-to-Sequence Model** 和 **Attention Mechanism**](#从-sequence-to-sequence-model-和-attention-mechanism)
+- [语言模型与 Transformer](#语言模型与-transformer)
+  - [**LM** 与 **LLM**](#lm-与-llm)
+  - [Transformer](#transformer)
+- [大模型的发展、训练与应用](#大模型的发展训练与应用)
+  - [**LLM** 的发展历程](#llm-的发展历程)
+  - [**LLM** 训练流程](#llm-训练流程)
+  - [通用基座模型与垂直领域大模型](#通用基座模型与垂直领域大模型)
+  - [大模型的前景与挑战](#大模型的前景与挑战)
 
 ---
 
-## 为什么语言对人工智能重要
+## 语言表示与序列建模
+
+### 为什么语言对人工智能重要
 
 语言是人类表达思想、记录知识和进行社会协作的核心工具。
 
@@ -78,9 +86,9 @@ draft: true
 
 ---
 
-## 计算机如何理解语言
+### 计算机如何理解语言
 
-### 计算机只能处理数字
+#### 计算机只能处理数字
 
 计算机不能直接处理“猫”“cat”“项庄舞剑”这样的自然语言符号。
 
@@ -103,7 +111,7 @@ draft: true
 > **语言数字化的目标，不只是给每个词一个编号，还要让数字表示能反映语义关系。**
 
 
-### **One-Hot Encoding**
+#### **One-Hot Encoding**
 
 **One-Hot Encoding** 是最简单的语言数字化方法。
 
@@ -125,7 +133,7 @@ elephant = [0, 0, 0, 0, 1]
 
 每个词对应一个唯一位置。
 
-### **One-Hot Encoding** 的特点
+#### **One-Hot Encoding** 的特点
 
 1. 唯一性
 
@@ -164,7 +172,7 @@ $$
 
 所以 **One-Hot Encoding** 只解决了“把词变成数字”的问题，没有解决“把语义变成数字”的问题。
 
-### **Word Embedding**
+#### **Word Embedding**
 
 **Word Embedding** 用连续的低维或中高维向量表示词语。
 
@@ -185,7 +193,7 @@ $$
 > **Word Embedding是把词放进一个语义空间里，让词与词之间的关系可以通过距离、方向和位置来表达。**
 
 
-### 衡量 **Word Embedding** 相似性的两种方式
+#### 衡量 **Word Embedding** 相似性的两种方式
 
 1. **Euclidean Distance（欧氏距离）**
 
@@ -222,9 +230,9 @@ $$
 
 ---
 
-## 从 **Sequence-to-Sequence Model** 和 **Attention Mechanism**
+### 从 **Sequence-to-Sequence Model** 和 **Attention Mechanism**
 
-### 语言任务通常是序列到序列任务
+#### 语言任务通常是序列到序列任务
 
 很多自然语言任务都可以看成 **从一个序列到另一个序列的转换** 。
 
@@ -240,7 +248,7 @@ $$
 
 **LLM** 的输入和输出也都是文本序列。
 
-### 早期 **Sequence-to-Sequence Model**
+#### 早期 **Sequence-to-Sequence Model**
 
 经典的 **Sequence-to-Sequence Model** 通常包含两个部分：
 
@@ -264,7 +272,7 @@ How are you  →  Encoder  →  内部表示  →  Decoder  →  你怎么样
 
 但早期 **seq2seq** 的问题也明显：如果所有输入信息都压缩进一个固定维度向量，长句子中的细节容易丢失。
 
-### **Attention Mechanism**
+#### **Attention Mechanism**
 
 同一个词在不同上下文中含义不同。
 
@@ -292,7 +300,7 @@ The animal didn't cross the street because it was too wide.
 
 于是产生了 **Attention Mechanism（attention）** 。
 
-### **Self-Attention**
+#### **Self-Attention**
 
 **Self-Attention** 用来建模同一个序列内部不同 **token（词元）** 之间的关系。
 
@@ -336,7 +344,7 @@ $$
 :::
 
 
-### **Cross-Attention**
+#### **Cross-Attention**
 
 **Cross-Attention** 用来建模两个不同序列之间的关系。
 
@@ -372,7 +380,7 @@ $$
 :::
 
 
-### **Attention Mechanism** 的直观类比
+#### **Attention Mechanism** 的直观类比
 
 **Attention Mechanism** 类似人类翻译或阅读时的行为：
 
@@ -384,9 +392,11 @@ $$
 
 ---
 
-## **LM** 与 **LLM**
+## 语言模型与 Transformer
 
-### 什么是 **LM**
+### **LM** 与 **LLM**
+
+#### 什么是 **LM**
 
 **LM** 的目标是建模自然语言序列的概率分布。
 
@@ -418,7 +428,7 @@ $$
 
 更像自然语言。
 
-### 直接建模联合概率为什么困难
+#### 直接建模联合概率为什么困难
 
 如果词汇表大小是 $|V|$，句子长度是 $m$，那么可能的词序列数量是：
 
@@ -430,7 +440,7 @@ $$
 
 所以直接对每个完整句子建模不可行。
 
-### 链式法则分解
+#### 链式法则分解
 
 为降低建模难度，可以用概率链式法则：
 
@@ -449,7 +459,7 @@ $$
 
 > **LM的核心任务：根据已有上下文，预测下一个 token。**
 
-### **LLM** 是什么
+#### **LLM** 是什么
 
 **LLM** 是大规模 **Neural Network（神经网络）**  **LM**。
 
@@ -471,7 +481,7 @@ $$
 | 模型 | 定义如何吸收、表示和生成信息 | 思考方法 |
 | 算力 | 支撑大规模训练和推理 | 大脑运算速度 |
 
-### **Scaling Laws（缩放法则）**
+#### **Scaling Laws（缩放法则）**
 
 **LLM** 的发展中，一个重要经验规律是 **Scaling Laws** 。
 
@@ -491,9 +501,9 @@ $$
 
 ---
 
-## Transformer
+### Transformer
 
-### Transformer 为什么重要
+#### Transformer 为什么重要
 
 Transformer 是一种基于 **Attention Mechanism** 的 **Neural Network** 架构，由 Vaswani 等人在 2017 年提出。
 
@@ -512,7 +522,7 @@ Transformer 是一种基于 **Attention Mechanism** 的 **Neural Network** 架�
    - 可以扩大隐藏维度、注意力头数、参数规模；
    - 适合训练超大规模 **LM**。
 
-### Transformer 的基本结构
+#### Transformer 的基本结构
 
 原始 Transformer 主要包含两部分：
 
@@ -538,7 +548,7 @@ Transformer 是一种基于 **Attention Mechanism** 的 **Neural Network** 架�
 | Decoder-only | GPT 系列、LLaMA | 文本生成、对话、代码生成 |
 | Encoder-Decoder | T5、BART | 翻译、摘要、文本重写 |
 
-### Tokenizer：把文本变成 **token** 编号
+#### Tokenizer：把文本变成 **token** 编号
 
 Transformer 不能直接处理文字，输入文本要先经过 **Tokenizer** 。
 
@@ -601,7 +611,7 @@ A little girl is looking at a black dog.
 [2, 6, 61, 33, 10, 56, 20, 4, 26, 34, 5, 3]
 ```
 
-### Input Embedding：把 **token** 编号变成向量
+#### Input Embedding：把 **token** 编号变成向量
 
 **token** 编号只是离散数字，不能直接表达语义。
 
@@ -619,7 +629,7 @@ A little girl is looking at a black dog.
 每个 token → 一个高维语义向量
 ```
 
-### 位置编码：让模型知道顺序
+#### 位置编码：让模型知道顺序
 
 **Attention Mechanism** 本身不天然知道 **token** 的先后顺序。
 
@@ -646,7 +656,7 @@ $$
 $$
 
 
-### **Encoder** 的工作方式
+#### **Encoder** 的工作方式
 
 **Encoder** 的任务是把输入序列变成更好的内部表示。
 
@@ -669,7 +679,7 @@ $$
 
 这适合文本理解任务。
 
-### **Decoder** 的工作方式
+#### **Decoder** 的工作方式
 
 **Decoder** 的任务是生成输出序列。
 
@@ -710,7 +720,7 @@ $$
    - 目标序列查看 **Encoder** 输出；
    - 用于从源序列中获取信息。
 
-### Transformer 整体流程
+#### Transformer 整体流程
 
 对于原始 Encoder-Decoder Transformer，可以总结为：
 
@@ -726,7 +736,9 @@ $$
 
 ---
 
-## **LLM** 的发展历程
+## 大模型的发展、训练与应用
+
+### **LLM** 的发展历程
 
 **LLM** 发展粗略分为三个阶段。
 
@@ -790,7 +802,7 @@ $$
 
 ---
 
-## **LLM** 训练流程
+### **LLM** 训练流程
 
 现代类 ChatGPT 模型通常可以抽象为四个阶段：
 
@@ -807,7 +819,7 @@ $$
 | **RM** | 大量输出对比排序数据 | 二分类 / 排序模型 | **Reward Model（奖励模型）** | 1–100 GPU，天级训练 |
 | **RL** | 用户 **Prompt** + **Reward Model** 反馈 | **Reinforcement Learning from Human Feedback（人类反馈强化学习，RLHF）** 等 **RL** 方法 | **RL** Model | 1–100 GPU，天级训练 |
 
-### 第一阶段： **Pretraining**
+#### 第一阶段： **Pretraining**
 
 **Pretraining** 是训练 **LLM** 的基础阶段。
 
@@ -833,7 +845,7 @@ $$
 
 **Pretraining** 通常采用 **Self-Supervised Learning（自监督学习）**。
 
-### **Self-Supervised Learning**
+#### **Self-Supervised Learning**
 
 **Self-Supervised Learning** 的特点是：
 
@@ -864,7 +876,7 @@ $$
 **Self-Supervised Learning** 的关键价值：它让模型可以利用互联网上几乎无限的无标注文本，不需要人工给每句话标答案。
 :::
 
-### 基础模型
+#### 基础模型
 
 经过 **Pretraining** 得到的模型称为 **基础模型（base model / foundation model）** 。
 
@@ -891,9 +903,9 @@ $$
 
 所以还需要后续对齐训练。
 
-### **Pretraining** 中的数据与算力量级
+#### **Pretraining** 中的数据与算力量级
 
-#### GPT-3 数据示例
+##### Example: GPT-3 的训练数据
 
 GPT-3 的训练语料包括：
 
@@ -907,7 +919,7 @@ Common Crawl 原始数据约 45TB，过滤后保留约 570GB；经过子词切�
 
 为了提高数据质量，训练时会对不同来源设置不同采样权重。例如高质量数据可能被重复采样更多次。
 
-#### OPT 与 BLOOM 资源示例
+##### Example: OPT 与 BLOOM 的训练资源
 
 - OPT 使用大量 NVIDIA A100 80GB GPU，并采用 **Fully Sharded Data Parallel（全分片数据并行）** 与 Megatron-LM **Tensor Parallelism（张量并行）**；
 - BLOOM 训练使用 48 个计算节点，每个节点 8 块 A100 80GB，总计 384 块 GPU，训练耗时约 3.5 个月。
@@ -916,7 +928,7 @@ Common Crawl 原始数据约 45TB，过滤后保留约 570GB；经过子词切�
 
 > **LLM训练属于数据、模型、算力和分布式系统共同作用的工程问题。**
 
-### 第二阶段： **SFT** / **Instruction Tuning**
+#### 第二阶段： **SFT** / **Instruction Tuning**
 
 **SFT** 使用少量高质量标注数据继续训练基础模型。
 
@@ -944,7 +956,7 @@ Ideal Output：浙江大学前身是创立于 1897 年的求是书院……
 
 > **让人工智能模型说人话、做人事。**
 
-### **Instruction Tuning**
+#### **Instruction Tuning**
 
 **Instruction Tuning** 是一种特殊的 **SFT**。
 
@@ -972,7 +984,7 @@ Ideal Output：浙江大学前身是创立于 1897 年的求是书院……
 
 因此， **Instruction Tuning** 能提升零样本能力。
 
-### **Prompt Learning（提示学习）**
+#### **Prompt Learning（提示学习）**
 
 **Prompt Learning** 是指通过设计 **Prompt**，把下游任务转换成 **LM** 能够处理的形式。
 
@@ -1003,7 +1015,7 @@ Ideal Output：浙江大学前身是创立于 1897 年的求是书院……
 - 对任务模板较敏感；
 - 不同领域可能需要反复试错。
 
-### 第三阶段： **RM**
+#### 第三阶段： **RM**
 
 **RM** 的目标是训练一个模型来判断回答质量。
 
@@ -1026,7 +1038,7 @@ Ideal Output：浙江大学前身是创立于 1897 年的求是书院……
 
 > **给后续RL阶段提供奖励信号。**
 
-### 第四阶段： **RLHF**
+#### 第四阶段： **RLHF**
 
 **RLHF** 在 **SFT** 模型基础上继续优化。
 
@@ -1052,7 +1064,7 @@ Ideal Output：浙江大学前身是创立于 1897 年的求是书院……
 - **Reward Model**  **Accuracy（准确率）** 影响最终效果；
 - **RL** 可能降低模型输出多样性，使模型熵下降。
 
-### **LLM** 训练的“三板斧”
+#### **LLM** 训练的“三板斧”
 
 可以把训练流程记成三板斧：
 
@@ -1073,9 +1085,9 @@ Ideal Output：浙江大学前身是创立于 1897 年的求是书院……
 
 ---
 
-## 通用基座模型与垂直领域大模型
+### 通用基座模型与垂直领域大模型
 
-### 什么是通用基座模型
+#### 什么是通用基座模型
 
 **通用基座模型（general foundation model）** 是在大规模、多领域、多样化数据上训练出来的基础模型。
 
@@ -1100,7 +1112,7 @@ Ideal Output：浙江大学前身是创立于 1897 年的求是书院……
 - 对高风险场景可能缺乏可靠性；
 - 容易产生 **Hallucination（幻觉）**。
 
-### 为什么需要垂直领域大模型
+#### 为什么需要垂直领域大模型
 
 通用模型很强，但专业场景往往有更高要求。
 
@@ -1124,11 +1136,11 @@ Ideal Output：浙江大学前身是创立于 1897 年的求是书院……
 
 因此，需要把通用基座模型迁移为 **垂直领域大模型（vertical domain model）** 。
 
-### 垂直领域大模型的定制流程
+#### 垂直领域大模型的定制流程
 
 教材把垂直领域定制过程概括为三步。
 
-#### 数据收集与标注
+##### 数据收集与标注
 
 领域模型需要领域特定数据。
 
@@ -1143,11 +1155,11 @@ Ideal Output：浙江大学前身是创立于 1897 年的求是书院……
 
 这些数据通常需要专业人员标注和清洗，确保准确性与一致性。
 
-#### 模型 **Fine-Tuning**
+##### 模型 **Fine-Tuning**
 
 模型 **Fine-Tuning** 通常包括两个层次。
 
-##### 二次预训练
+###### 二次预训练
 
 **二次预训练（continuous pre-training）** 是在通用基座模型基础上，用领域无监督数据继续 **Pretraining**。
 
@@ -1160,7 +1172,7 @@ Ideal Output：浙江大学前身是创立于 1897 年的求是书院……
 
 例如在法律领域，大量法律条文、判例、合同文本可以用于二次预训练。
 
-##### 领域 **Instruction Tuning**
+###### 领域 **Instruction Tuning**
 
 在二次预训练后，再使用领域指令数据进行 **Fine-Tuning**。
 
@@ -1188,7 +1200,7 @@ Ideal Output：浙江大学前身是创立于 1897 年的求是书院……
 
 **Instruction Tuning** 能让模型更好地执行具体领域任务。
 
-#### 性能评估与优化
+##### 性能评估与优化
 
 垂直领域模型必须在真实或接近真实的任务上评估。
 
@@ -1210,7 +1222,7 @@ Ideal Output：浙江大学前身是创立于 1897 年的求是书院……
 - 加入检索增强；
 - 加入安全规则和人工审核。
 
-### 通用模型与垂直模型的关系
+#### 通用模型与垂直模型的关系
 
 可以这样理解：
 
@@ -1227,7 +1239,7 @@ Ideal Output：浙江大学前身是创立于 1897 年的求是书院……
 
 ---
 
-## 大模型的前景与挑战
+### 大模型的前景与挑战
 
 1. 计算资源与能耗问题
 

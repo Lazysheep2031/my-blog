@@ -7,9 +7,11 @@ category: 笔记
 draft: false
 ---
 
-## Basic Concepts
+## Scheduling Goals and Algorithms
 
-### CPU– **I/O Burst（I/O 阶段）** Cycle
+### Basic Concepts
+
+#### CPU– **I/O Burst（I/O 阶段）** Cycle
 
 **CPU 调度（CPU Scheduling）** 决定就绪进程中谁接下来使用 CPU。
 
@@ -34,7 +36,7 @@ CPU burst → I/O burst → CPU burst → I/O burst → … → 最后一段 CPU
 
 一个 **CPU Burst** 在 **Preemptive Scheduling（抢占式调度）** 下可能分成多次获得 CPU 才执行完。 **CPU Burst的长度与一次分配的Time Quantum（时间片）长度要分开。**
 
-### CPU Scheduler
+#### CPU Scheduler
 
 **CPU 调度器** 也称 **Short-Term Scheduler（短期调度器）** ，从内存中已经就绪的进程中选出一个执行。
 
@@ -48,7 +50,7 @@ CPU burst → I/O burst → CPU burst → I/O burst → … → 最后一段 CPU
 
 > 在支持 **Kernel Thread（内核线程）** 的系统中，实际被内核调度的执行单位通常是 **Kernel Thread**。
 
-### Preemptive and **Nonpreemptive Scheduling（非抢占式调度）**
+#### Preemptive and **Nonpreemptive Scheduling（非抢占式调度）**
 
 **Nonpreemptive Scheduling** ：进程取得 CPU 后，一直运行到主动等待或终止。
 
@@ -74,7 +76,7 @@ CPU burst → I/O burst → CPU burst → I/O burst → … → 最后一段 CPU
 
 </details>
 
-### **Dispatcher（分派程序）** and **Dispatch Latency（分派延迟）**
+#### **Dispatcher（分派程序）** and **Dispatch Latency（分派延迟）**
 
 **调度器负责选择，Dispatcher负责完成 CPU 控制权的交接。**
 
@@ -94,9 +96,9 @@ CPU burst → I/O burst → CPU burst → I/O burst → … → 最后一段 CPU
 
 图中的完整响应区间还包含中断处理与实时进程自身执行的时间， **Dispatch Latency只是其中一部分** 。
 
-## Scheduling Criteria
+### Scheduling Criteria
 
-### Performance Measures
+#### Performance Measures
 
 | 指标 | 含义 | 优化方向 |
 | --- | --- | --- |
@@ -140,7 +142,7 @@ $$
 
 </details>
 
-### Solving Scheduling Problems
+#### Solving Scheduling Problems
 
 若采用单处理器、每个进程一个 **CPU Burst**、忽略调度和切换开销的模型。
 
@@ -160,15 +162,15 @@ $$
 
 每个进程在 **Gantt Chart** 上的执行片段长度之和应等于 $B_i$。没有空闲、没有切换开销时，从第一个进程开始到最后一个完成的总时长应等于 $\sum_i B_i$。
 
-## Scheduling Algorithms
+### Scheduling Algorithms
 
-### **First-Come, First-Served** Scheduling
+#### **First-Come, First-Served** Scheduling
 
 **FCFS** ：按照进入 **Ready Queue** 的先后顺序使用 CPU，通常用 FIFO 队列实现。
 
 它是 **Nonpreemptive Scheduling**。实现简单，但短进程可能被排在前面的长进程阻挡。
 
-#### Example
+##### Example: Arrival Order in First-Come, First-Served Scheduling
 
 **Arrival Order Matters**
 
@@ -214,7 +216,7 @@ $$
 
 典型情形是，一个 **CPU-Bound Process** 占用 CPU，许多 **I/O-Bound Process** 虽然已经完成 I/O，却只能等待 CPU。等长进程进入 I/O，短进程又很快运行完并集中进入 I/O 等待，CPU 反而可能空闲。结果是 CPU 与 I/O 设备的利用率都受到影响。
 
-### **Shortest-Job-First** Scheduling
+#### **Shortest-Job-First** Scheduling
 
 **SJF** ：从当前就绪进程中选择 **下一段 CPU 执行时间最短** 的进程。
 
@@ -225,7 +227,7 @@ $$
 - **非抢占式 SJF** ：选中后，运行到当前 **CPU Burst** 结束。
 - **SRTF** ：允许抢占；新到达进程的执行时间小于当前进程的剩余时间时，重新选择。
 
-#### Example
+##### Example: Nonpreemptive SJF and SRTF
 
 **Nonpreemptive SJF and SRTF**
 
@@ -297,7 +299,7 @@ $$
 </details>
 
 
-#### Predicting the Next **CPU Burst**
+##### Predicting the Next **CPU Burst**
 
 **SJF** 的实现难点：系统通常无法事先知道下一段 CPU 执行时间，只能依据过去的执行情况估计。
 
@@ -371,7 +373,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261008211110.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### Why **SJF** Is Optimal
+##### Why **SJF** Is Optimal
 
 证明非抢占式 **SJF** 的平均 **Waiting Time** 最优。
 
@@ -437,7 +439,7 @@ $$
 
 </details>
 
-### **Priority Scheduling（优先级调度）**
+#### **Priority Scheduling（优先级调度）**
 
 **Priority Scheduling** ：为每个进程关联一个优先级，优先运行就绪进程中优先级最高者。
 
@@ -451,7 +453,7 @@ $$
 
 **SJF** 可视为 **Priority Scheduling** 的特例：用预测的下一段 CPU 执行时间排序，越短越优先。
 
-#### **Starvation（饥饿）** and **Aging（老化）**
+##### **Starvation（饥饿）** and **Aging（老化）**
 
 **Starvation** ：低优先级进程一直处于就绪状态，却因为更高优先级进程不断出现，长期无法获得 CPU。
 
@@ -486,7 +488,7 @@ $$
 
 一种常见组合： **不同优先级之间选最高者，同一优先级内部使用 RR。** 此时 **Time Quantum** 结束后，只要当前优先级仍有就绪进程，低优先级进程仍需等待。
 
-### **Round-Robin** Scheduling
+#### **Round-Robin** Scheduling
 
 **RR** ：把 **Ready Queue** 组织为 FIFO 队列，每次给队首进程至多一个 **Time Quantum** $q$。
 
@@ -500,7 +502,7 @@ $$
 
 **RR** 使用定时器支持抢占，适合让多个交互任务周期性地获得执行机会。
 
-#### Waiting Bound and Time-Quantum Choice
+##### Waiting Bound and Time-Quantum Choice
 
 在固定的 $n$ 个进程持续就绪、均需继续运行、忽略切换开销的模型中，每个进程每轮最多运行 $q$，相邻两次获得 CPU 之间的等待至多约为：
 
@@ -533,7 +535,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261008212237.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### Example
+##### Example: Time Quanta and Turnaround in Round-Robin Scheduling
 
 1. **Time Quantum of Twenty**
 
@@ -687,7 +689,7 @@ $$
 
 </details>
 
-### **Multilevel Queue（多级队列）** Scheduling
+#### **Multilevel Queue（多级队列）** Scheduling
 
 **Multilevel Queue** ：把就绪进程按类别划分到多个队列，每个队列可以使用不同算法。
 
@@ -709,7 +711,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261008222210.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### **Multilevel Feedback Queue（多级反馈队列，MLFQ）** Scheduling
+#### **Multilevel Feedback Queue（多级反馈队列，MLFQ）** Scheduling
 
 **MLFQ** 允许进程在不同队列之间移动，根据其实际 CPU 使用情况调整待遇。
 
@@ -719,7 +721,7 @@ $$
 
 **MLFQ 是一类可配置算法。**
 
-#### Example
+##### Example: Three Feedback Queues
 
 **Three Feedback Queues**
 
@@ -757,7 +759,7 @@ Q2 执行剩余 6 ms，完成
 </details>
 
 
-### Comparing the Algorithms
+#### Comparing the Algorithms
 
 | 算法 | 选择依据 | 特别注意 |
 | --- | --- | --- |
@@ -769,9 +771,11 @@ Q2 执行剩余 6 ms，完成
 | **Multilevel Queue** | 类别、队列优先级或份额 | 区分队列内部和队列之间的规则 |
 | **MLFQ** | 队列优先级与运行反馈 | 允许迁移；升级、降级、重新入队规则必须明确 |
 
-## Multiple-Processor Scheduling
+## Multiprocessor, Real-Time, and Thread Scheduling
 
-### Asymmetric and **Symmetric Multiprocessing（对称多处理，SMP）**
+### Multiple-Processor Scheduling
+
+#### Asymmetric and **Symmetric Multiprocessing（对称多处理，SMP）**
 
 多个处理器允许多个线程并行运行，也增加了调度的复杂度：
 
@@ -790,7 +794,7 @@ Q2 执行剩余 6 ms，完成
 
 公共队列需要同步，防止多个处理器错误地选中同一线程或丢失队列元素。每处理器队列减少共享队列竞争，但容易出现各处理器忙闲不均的问题。
 
-### Physical and Logical Processors
+#### Physical and Logical Processors
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261008224431.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
@@ -802,7 +806,7 @@ Q2 执行剩余 6 ms，完成
 
 > 若两个软件线程可以分别放在不同核心上，就不必都挤在同一核心的两个硬件线程上竞争资源。
 
-### **Load Balancing（负载均衡）** and Affinity
+#### **Load Balancing（负载均衡）** and Affinity
 
 **Load Balancing** 尝试把工作较均匀地分配到多个处理器，避免一边有大量就绪线程等待，另一边却空闲。
 
@@ -831,9 +835,9 @@ Q2 执行剩余 6 ms，完成
 
 </details>
 
-## Real-Time Scheduling
+### Real-Time Scheduling
 
-### Hard, Firm, and **Soft Real-Time（软实时）** Systems
+#### Hard, Firm, and **Soft Real-Time（软实时）** Systems
 
 **Real-Time System（实时系统）** 关注任务能否在规定时间内完成。 **仅有较快的平均响应，无法构成截止时间保证。**
 
@@ -843,7 +847,7 @@ Q2 执行剩余 6 ms，完成
 | **Firm Real-Time** | 可以容忍少量错过截止时间，但结果一旦过期便不再有用 |
 | **Soft Real-Time** | 优先服务关键任务；超期结果的价值下降，服务质量退化 |
 
-### Latency and Deadline Guarantees
+#### Latency and Deadline Guarantees
 
 **Interrupt Latency（中断延迟）** ：从中断到达到 **Interrupt Service Routine（中断服务程序）** 开始执行的时间。
 
@@ -855,7 +859,7 @@ Q2 执行剩余 6 ms，完成
 
 **Admission Control（准入控制）** ：新任务声明需求后，系统只有在能够保证其时限要求时才接纳，否则拒绝。
 
-### Real-Time Algorithms
+#### Real-Time Algorithms
 
 <details>
 <summary>周期任务、<strong>Rate-Monotonic Scheduling（速率单调调度，RMS）</strong>与利用率界</summary>
@@ -973,10 +977,10 @@ $P_2$ 第一轮在时刻 85 才完成，错过时刻 80 的截止时间。
 
 </details>
 
-## Thread Scheduling
+### Thread Scheduling
 
 
-### Process and **System Contention Scope**
+#### Process and **System Contention Scope**
 
 **PCS** ，也称局部调度：线程库在同一进程的 **User Thread（用户线程）** 中选择一个，放到可用的 **Lightweight Process（轻量级进程，LWP）** 上。
 
@@ -996,7 +1000,7 @@ $P_2$ 第一轮在时刻 85 才完成，错过时刻 80 的截止时间。
 
 **PCS** 通常按线程优先级选择；高优先级可以抢占，但同优先级之间不保证采用 **RR**。
 
-### Pthread Scheduling **Application Programming Interface（应用程序编程接口，API）**
+#### Pthread Scheduling **Application Programming Interface（应用程序编程接口，API）**
 
 Pthreads 用不同属性分别表达 **竞争范围** 和 **调度策略** ：
 
@@ -1078,9 +1082,11 @@ int main(void)
 
 </details>
 
-## Operating Systems Examples
+## Implementations and Evaluation
 
-### Solaris Scheduling
+### Scheduling in Operating Systems
+
+#### Solaris Scheduling
 
 不同调度类的类内优先级映射到全局优先级，再选择全局优先级最高的 **Kernel Thread**。
 
@@ -1088,7 +1094,7 @@ int main(void)
 
 图中展示的整体顺序为： **实时类 → 系统类 → 交互与分时类** 。不同类可以使用不同的内部规则。
 
-#### Solaris Dispatch Table
+##### Solaris Dispatch Table
 
 分派表针对分时与交互线程。在这里， **数值越大，优先级越高** 。
 
@@ -1113,7 +1119,7 @@ int main(void)
 
 </details>
 
-### Windows XP Scheduling
+#### Windows XP Scheduling
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261008230528.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
@@ -1165,9 +1171,9 @@ real-time 类 + time-critical        → 31
 
 </details>
 
-### Linux Scheduling
+#### Linux Scheduling
 
-#### Credit-Based Time Sharing
+##### Credit-Based Time Sharing
 
 介绍一种早期的优先级／信用值分时调度：
 
@@ -1185,7 +1191,7 @@ real-time 类 + time-critical        → 31
 
 实时部分使用 **Soft Real-Time** 优先级机制，介绍 FIFO 与 **RR** 两种类别。优先运行最高优先级的就绪实时任务；FIFO／ **RR** 的区别主要在同优先级任务之间是否 **RR**。
 
-#### Priority Arrays and Time Slices
+##### Priority Arrays and Time Slices
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261008230927.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
@@ -1204,9 +1210,9 @@ expired array：本轮时间预算已用完、等待后续轮次的任务
 
 **信用值描述、双数组结构和下面的 Completely Fair Scheduler（完全公平调度器，CFS），应分别作为不同历史调度思路阅读。** 
 
-## Java Thread Scheduling
+### Java Thread Scheduling
 
-### Scheduling Model
+#### Scheduling Model
 
 JVM 线程调度概括为 **抢占式、基于优先级** ；多个线程具有相同优先级时，用 FIFO 队列组织。
 
@@ -1214,7 +1220,7 @@ JVM 线程调度概括为 **抢占式、基于优先级** ；多个线程具有�
 
 **JVM 并不保证是否采用RR。** 因此，同优先级线程按 FIFO 排队，不代表它们一定会按固定时间间隔交替执行。
 
-### Time-Slicing and Yield
+#### Time-Slicing and Yield
 
 在 CPU 密集型循环中加入：
 
@@ -1228,7 +1234,7 @@ while (true) {
 
 将 `yield()` 描述为把执行机会让给同优先级线程，用来解释主动让出的思路。
 
-### Thread Priorities
+#### Thread Priorities
 
 三个优先级符号：`Thread.MIN_PRIORITY` 表示最低优先级，`Thread.MAX_PRIORITY` 表示最高优先级，`Thread.NORM_PRIORITY` 表示默认优先级。
 
@@ -1238,21 +1244,21 @@ while (true) {
 setPriority(Thread.NORM_PRIORITY + 2);
 ```
 
-## Algorithm Evaluation
+### Algorithm Evaluation
 
-### Choosing Evaluation Criteria
+#### Choosing Evaluation Criteria
 
 评估前先明确目标和约束。例如：在最大 **Response Time** 不超过 300 ms 的约束下提高 CPU 利用率。
 
 **只有给定工作负载、指标和约束，算法的比较才有明确含义。**
 
-### **Deterministic Modeling（确定性模型）**
+#### **Deterministic Modeling（确定性模型）**
 
 **Deterministic Modeling** ：给定一组确定的到达时间和执行时间，计算各算法在这组工作负载上的性能。
 
 优点是简单、快速、能得到明确数值；局限是要求已知输入，结论首先适用于这组输入。
 
-#### Example
+##### Example: Comparing Scheduling Algorithms for Five Processes
 
 **Five Processes**
 
@@ -1317,7 +1323,7 @@ $$
 
 这一组数据得到 $13<23<28$。总 CPU 工作量和最后完成时刻都相同，但平均 **Waiting Time** 不同。
 
-### **Queueing Models（排队模型）** and **Little's Law（Little 定律）**
+#### **Queueing Models（排队模型）** and **Little's Law（Little 定律）**
 
 **Queueing Models** 用到达分布、CPU／I/O 执行段分布和服务能力描述系统，估计平均队长、 **Waiting Time**、 **Throughput** 与利用率。
 
@@ -1344,7 +1350,7 @@ $$
 
 排队分析的限制来自建模假设：真实的到达、执行时间及其相关性可能很复杂。
 
-### Simulations
+#### Simulations
 
 **仿真（Simulation）** 用程序模拟进程、设备、队列和调度器，维护模拟时钟，随事件推进更新状态并记录指标。
 
@@ -1365,6 +1371,6 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261008231346.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Implementation
+#### Implementation
 
 **实际实现（Implementation）** ：把调度算法放入操作系统，在真实运行条件下测量其效果。

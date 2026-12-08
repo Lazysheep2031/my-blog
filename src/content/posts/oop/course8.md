@@ -7,9 +7,11 @@ category: 笔记
 draft: false
 ---
 
-## Root-finding algorithm
+## 求根算法与初步封装
 
-### 问题背景
+### Root-finding algorithm
+
+#### 问题背景
 
 Root-finding algorithm 要解决的问题是：
 
@@ -39,7 +41,7 @@ $$
 
 这类方程可能存在实数解，但很难写出闭式表达式。此时就需要 **numerical method（数值方法）** ，用迭代方式求一个足够接近真实零点的近似值。
 
-### Newton's method
+#### Newton's method
 
 Newton's method 的思路：
 
@@ -79,7 +81,7 @@ x = x - f(x) / df(x);
 - `df(x)` 是导数值；
 - `x` 每轮被更新成更接近零点的值。
 
-### 收敛特点
+#### 收敛特点
 
 Newton's method 的优点是收敛很快。
 
@@ -98,9 +100,9 @@ Newton's method 不是任何初始点都一定收敛。若初始猜测离目标�
 :::
 
 
-## 从硬编码版本开始
+### 从硬编码版本开始
 
-### 解 $\sqrt 2$
+#### 解 $\sqrt 2$
 
 先解决最简单的问题：
 
@@ -147,7 +149,7 @@ int main() {
 - 常数 `2.0` 写死在公式里；
 - 用户无法方便替换问题。
 
-### **Termination Condition（终止条件）**
+#### **Termination Condition（终止条件）**
 
 迭代法需要 **Termination Condition**。
 
@@ -180,7 +182,7 @@ int main() {
 判断 root-finding 的结果是否足够好，常用的不是直接看 `x` 和真实根的差，因为真实根通常不知道；而是看 `f(x)` 是否足够接近 0。
 :::
 
-### 把 magic numbers 命名
+#### 把 magic numbers 命名
 
 代码中的 `30` 和 `1e-12` 是 magic numbers。更好的写法是给它们命名：
 
@@ -212,7 +214,7 @@ int main() {
 - `tolerance` 表示收敛容忍度；
 - `max_iters` 表示最大迭代次数。
 
-### 推广到 $\sqrt a$
+#### 推广到 $\sqrt a$
 
 如果想求 $\sqrt a$，方程变成：
 
@@ -249,9 +251,9 @@ int main() {
 但这仍然不是一个好的设计，因为它仍然只能解决平方根问题。
 
 
-## 第一次封装：把流程放进类
+### 第一次封装：把流程放进类
 
-### 封装后的 NewtonSolver
+#### 封装后的 NewtonSolver
 
 接下来把求解流程封装进一个类中。这个版本仍然只处理 $x^2=a$，但已经开始把逻辑分成几个小函数。
 
@@ -323,7 +325,7 @@ int main() {
 
 代码已经更有结构，但仍然存在设计问题。
 
-### 当前设计的问题
+#### 当前设计的问题
 
 这个类名叫 `NewtonSolver`，但它实际承担了两件事情：
 
@@ -352,9 +354,11 @@ $$
 :::
 
 
-## 第二次封装：Template Method
+## 模板方法与函数式设计
 
-### 分离不变流程与变化点
+### 第二次封装：Template Method
+
+#### 分离不变流程与变化点
 
 在 Newton's method 中：
 
@@ -375,7 +379,7 @@ $$
 
 > Template Method：在 **Base Class** 中固定算法骨架，在其中调用若干可被 **Derived Class（派生类）** 重写的步骤。
 
-### Library code：NewtonSolver
+#### Library code：NewtonSolver
 
 `NewtonSolver` 是 library code，负责 Newton's method 的通用流程。
 
@@ -446,7 +450,7 @@ x = x - f(x) / df(x);
 上面代码把 `f()` 和 `df()` 放在 `private` 下，表示外界不应该直接调用它们。即使是 private **virtual function（虚函数）**， **Derived Class** 仍然可以 override。实际工程中也常见把这类扩展点放在 `protected`，便于 **Derived Class** 理解和使用。
 :::
 
-### User code：SquareRootSolver
+#### User code：SquareRootSolver
 
 用户要解 $\sqrt a$，只需要定义具体问题：
 
@@ -492,7 +496,7 @@ int main() {
 
 用户不需要读懂 NewtonSolver 的内部迭代逻辑。
 
-### 扩展到 n-th root
+#### 扩展到 n-th root
 
 如果要解：
 
@@ -548,7 +552,7 @@ int main() {
 
 这就是 open for extension, closed for modification 的思想。
 
-### 扩展到任意函数
+#### 扩展到任意函数
 
 一个随意定义的函数：
 
@@ -595,9 +599,9 @@ solver.improve(10.0);
 不同初值可能进入不同根的吸引域。
 
 
-## 另一种设计：函数式接口
+### 另一种设计：函数式接口
 
-### 核心思想
+#### 核心思想
 
 C++ 不只能用 OO 的继承和 **Virtual Function** 来做扩展。也可以用更函数式的方式：
 
@@ -612,7 +616,7 @@ C++ 不只能用 OO 的继承和 **Virtual Function** 来做扩展。也可以�
 
 这体现了另一种接口设计方式。
 
-### 单文件版本
+#### 单文件版本
 
 先定义函数类型：
 
@@ -676,7 +680,7 @@ Fn f, Fn df
 
 它们从外部传进来。
 
-### 用 lambda 定义问题
+#### 用 lambda 定义问题
 
 求平方根：
 
@@ -748,7 +752,7 @@ int main() {
 
 这种写法没有继承，但同样达到了扩展效果：用户只需要定义 `f` 和 `df`。
 
-### 拆分成头文件和实现文件
+#### 拆分成头文件和实现文件
 
 将函数式版本拆成库代码和用户代码。
 
@@ -826,7 +830,7 @@ double newton_solve(Fn f,
 
 注意： **Default Argument（默认参数）** 只写在函数声明里即可。实现文件里的定义不再重复写 **Default Argument**。
 
-### 用户代码
+#### 用户代码
 
 `main.cpp`
 
@@ -901,7 +905,7 @@ g++ -std=c++17 main.cpp newton_solver.cpp -o main
 - 用户不需要知道 `newton_solve` 内部怎么迭代，只需要提供 `f` 和 `df`。
 
 
-## 两种设计方式对比
+### 两种设计方式对比
 
 | 设计方式 | 扩展点 | 用户需要做什么 | 优点 | 代价 |
 |---|---|---|---|---|
@@ -915,9 +919,11 @@ g++ -std=c++17 main.cpp newton_solver.cpp -o main
 设计没有绝对唯一答案。实际项目中要根据团队规范、代码风格、性能要求、模块边界来选择。
 
 
-## Class design
+## 类设计原则
 
-### 设计类时要问的问题
+### Class design
+
+#### 设计类时要问的问题
 
 class design 问题包括：
 
@@ -937,7 +943,7 @@ class design 问题包括：
 6. 哪些函数应该设计成 virtual；
 7. 类的扩展点在哪里。
 
-### Cohesion
+#### Cohesion
 
 Cohesion（内聚）描述的是：
 
@@ -967,7 +973,7 @@ Cohesion（内聚）描述的是：
 - `NewtonSolver` 只负责求解流程；
 - `SquareRootSolver` / `NthRootSolver` 只负责问题定义。
 
-### Coupling
+#### Coupling
 
 Coupling（耦合）描述的是：
 
@@ -999,7 +1005,7 @@ Coupling（耦合）描述的是：
 - OO 版本通过 virtual interface 降低耦合；
 - functional 版本通过 `std::function` 降低耦合。
 
-### Code duplication
+#### Code duplication
 
 Code duplication（代码重复）通常是 bad design 的信号。
 
@@ -1019,7 +1025,7 @@ Newton iteration 写一次
 不同问题只提供 f 和 df
 ```
 
-### Software changes
+#### Software changes
 
 软件长期会经历：
 
@@ -1044,11 +1050,11 @@ Newton iteration 写一次
 所以 `f` 和 `df` 应该成为扩展点。
 
 
-## SOLID principles
+### SOLID principles
 
 SOLID 是面向对象设计中的五个原则，用来提高代码的可理解性、灵活性和可维护性。
 
-### Single Responsibility Principle
+#### Single Responsibility Principle
 
 > There should never be more than one reason for a class to change.
 
@@ -1061,7 +1067,7 @@ SOLID 是面向对象设计中的五个原则，用来提高代码的可理解�
 
 重构后职责被拆开。
 
-### Open / Closed Principle
+#### Open / Closed Principle
 
 > Software entities should be open for extension, but closed for modification.
 
@@ -1075,7 +1081,7 @@ SOLID 是面向对象设计中的五个原则，用来提高代码的可理解�
 
 都不需要修改 `NewtonSolver` 的主流程。
 
-### Liskov Substitution Principle
+#### Liskov Substitution Principle
 
 > Functions that use pointers or references to **base classes** must be able to use objects of **derived classes** without knowing it.
 
@@ -1088,7 +1094,7 @@ virtual double f(double x) const = 0;
 virtual double df(double x) const = 0;
 ```
 
-### Interface Segregation Principle
+#### Interface Segregation Principle
 
 > Clients should not be forced to depend upon interfaces that they do not use.
 
@@ -1103,7 +1109,7 @@ df(x)
 
 这就是一个很小的接口。
 
-### Dependency Inversion Principle
+#### Dependency Inversion Principle
 
 > Depend upon abstractions, not concretions.
 

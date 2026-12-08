@@ -256,8 +256,8 @@ $$
 > [!IMPORTANT]
 > 二阶 **Homogeneous Linear Equation** 最后通常会留下 **两个自由参数** 。在级数语言里，它们往往就是 $c_0,c_1$。
 
-### Example
-#### Example 1
+### Series Solutions at Ordinary Points
+#### Example: A Power Series for $(x^2-4)y''+3xy'+y=0$
 $$
 (x^2-4)y''+3xy'+y=0
 $$
@@ -335,7 +335,7 @@ $$
 </details>
 
 
-#### Example 2
+#### Example: A Power Series for $y''-xy'-x^2y=0$
 
 $$
 y''-xy'-x^2y=0
@@ -613,8 +613,8 @@ $$
 > - **recurrence relation** 。
 
 
-### Example
-#### Example 1
+### Frobenius Series at Regular Singular Points
+#### Example: A Frobenius Series for $xy''+2y'+xy=0$
 $$
 xy''+2y'+xy=0.
 $$
@@ -834,7 +834,7 @@ $$
 </details>
 
 
-#### Example 2
+#### Example: A Frobenius Series with a Quadratic Coefficient
 
 $$
 x^2y''+(6x+x^2)y'+xy=0.
@@ -1200,8 +1200,8 @@ $$
 > $\ln x$ 是 reduction-of-order 公式中的积分自然产生的。
 
 
-### Example
-#### Example 1: the case $r_1=r_2$
+### Repeated Roots and Roots That Differ by an Integer
+#### Example: the case $r_1=r_2$
 
 **Bessel equation of order zero**
 
@@ -1442,7 +1442,7 @@ correction series 的系数往往要通过代回原方程逐项比较来求。
 </details>
 
 
-#### Example 2: the case $r_1-r_2=N>0$
+#### Example: the case $r_1-r_2=N>0$
 
 **Bessel equation of order 1**
 

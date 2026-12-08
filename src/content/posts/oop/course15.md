@@ -7,9 +7,11 @@ category: 笔记
 draft: false
 ---
 
-## 为什么需要 **Smart Pointer（智能指针）**
+## 独占所有权与 unique_ptr
 
-### raw pointer 的问题
+### 为什么需要 **Smart Pointer（智能指针）**
+
+#### raw pointer 的问题
 
 动态分配对象时，raw pointer 只保存地址，本身不负责释放资源：
 
@@ -42,7 +44,7 @@ int main() {
 - `new[]` 和 `delete` 混用：undefined behavior；
 - 所有权不清楚：不知道到底该由谁释放资源。
 
-### RAII 的基本思想
+#### RAII 的基本思想
 
 RAII（Resource Acquisition Is Initialization）的核心是：
 
@@ -80,9 +82,9 @@ int main() {
 :::
 
 
-## `unique_ptr`： **Unique Ownership（独占所有权）**
+### `unique_ptr`： **Unique Ownership（独占所有权）**
 
-### 基本使用
+#### 基本使用
 
 `unique_ptr<T>` 表示对一个 `T` 对象的 **Unique Ownership** 。
 
@@ -121,7 +123,7 @@ unique_ptr<Resource> p = new Resource(7); // Error
 
 原因是 `unique_ptr` 从 raw pointer 构造的 **Constructor** 是 `explicit` 的。`=` 初始化形式带有 **Implicit Conversion（隐式转换）** / 拷贝初始化语义，标准库不允许这样把 raw pointer 隐式转成 `unique_ptr`。
 
-### 像指针一样使用
+#### 像指针一样使用
 
 **Smart Pointer** 不仅要管理资源，还应该使用起来像普通指针。因此 `unique_ptr` 重载了指针相关运算符：
 
@@ -135,7 +137,7 @@ cout << p.get();     // 返回内部 raw pointer，只观察，不转移所有�
 
 `get()` 返回的是 **Smart Pointer** 内部保存的 raw pointer。它通常只用于观察地址或与旧接口交互，不能拿到后手动 `delete`。
 
-### 不能拷贝
+#### 不能拷贝
 
 `unique_ptr` 的核心语义是独占，所以不能拷贝：
 
@@ -155,7 +157,7 @@ p2 ---^
 
 这会破坏 **unique ownership**，并可能导致重复释放。因此 `unique_ptr` 删除了 **copy constructor（拷贝构造函数）** 和 **copy assignment（拷贝赋值）**。
 
-### **Move Semantics（移动语义）**
+#### **Move Semantics（移动语义）**
 
 虽然不能拷贝，但可以移动。移动表示 **转移所有权** 。
 
@@ -203,7 +205,7 @@ int main() {
 
 所以移动后访问 `p2->data` 会产生空指针解引用错误。
 
-### `std::move` 的含义
+#### `std::move` 的含义
 
 `std::move(p2)` 本身不搬运资源，也不释放资源。它做的是类型转换：
 
@@ -219,7 +221,7 @@ p1 = std::move(p2);
 
 含义是：把 `p2` 转换成可以被移动的对象，然后调用 `p1` 的 **Move Assignment（移动赋值）** 函数。
 
-### 管理动态数组
+#### 管理动态数组
 
 `unique_ptr` 也可以管理动态数组，但类型要写成 `T[]`：
 
@@ -256,9 +258,9 @@ int main() {
 :::
 
 
-## 实现一个简化版 `unique_ptr`
+### 实现一个简化版 `unique_ptr`
 
-### 管理单个对象的版本
+#### 管理单个对象的版本
 
 一个最小版本需要做几件事：
 
@@ -333,7 +335,7 @@ private:
 
 `operator->` 的返回值必须是指针。编译器会继续对返回的指针执行 `->`，直到最终访问到真实对象成员。
 
-### 管理数组的 **Partial Specialization（偏特化）** 版本
+#### 管理数组的 **Partial Specialization（偏特化）** 版本
 
 单对象版本不能直接管理数组，因为析构和 `reset()` 使用的是 `delete`。数组版本需要对 `T[]` 做 **partial specialization**。
 
@@ -420,9 +422,11 @@ int main() {
 ```
 
 
-## `shared_ptr`： **Shared Ownership（共享所有权）**
+## 共享所有权、循环引用与指针设计
 
-### 基本使用
+### `shared_ptr`： **Shared Ownership（共享所有权）**
+
+#### 基本使用
 
 `shared_ptr<T>` 允许多个 **Smart Pointer** 共同管理同一个对象。
 
@@ -472,7 +476,7 @@ int main() {
 }
 ```
 
-### **reference count（引用计数）** 的变化
+#### **reference count（引用计数）** 的变化
 
 上面代码中，`p2 = p1` 会产生两组变化：
 
@@ -503,7 +507,7 @@ p2 析构，Resource(0) count = 0，被释放
 
 > 最后一个管理者消失时，资源才会释放。
 
-### 移动 `shared_ptr`
+#### 移动 `shared_ptr`
 
 `shared_ptr` 也支持移动。移动时转移 control block 指针，不增加 **Reference Count**。
 
@@ -521,9 +525,9 @@ cout << p2.use_count() << endl; // 1
 如果自己实现的 `shared_ptr` 没写 **move constructor（移动构造函数）** 和 **move assignment**，那么 `std::move(p1)` 可能仍然会绑定到 **copy constructor** / **copy assignment** 上，最后表现成“拷贝共享”， **Reference Count** 会增加。要得到真正的 **Move Semantics**，就必须显式实现移动版本。
 
 
-## 实现一个简化版 `shared_ptr`
+### 实现一个简化版 `shared_ptr`
 
-### ControlBlock
+#### ControlBlock
 
 `shared_ptr` 不能只保存 raw pointer。它还需要一份和资源绑定的 **Reference Count**。
 
@@ -544,7 +548,7 @@ struct ControlBlock {
 
 多个 `s_ptr` 对象共享同一个 `ControlBlock`。每多一个共享者，`ref_count` 加 1；每少一个共享者，`ref_count` 减 1；当 `ref_count == 0` 时，删除 `ControlBlock`，进而删除资源。
 
-### 完整实现
+#### 完整实现
 
 ```cpp
 #include <cstddef>
@@ -680,9 +684,9 @@ s_ptr(s_ptr&& other) noexcept
 :::
 
 
-## `shared_ptr` 的 **Circular Reference（循环引用）** 问题
+### `shared_ptr` 的 **Circular Reference（循环引用）** 问题
 
-### **Circular Reference** 为什么释放不了
+#### **Circular Reference** 为什么释放不了
 
 `shared_ptr` 的问题是可能形成 **Circular Reference**。例如两个对象互相保存对方的 `shared_ptr`：
 
@@ -729,7 +733,7 @@ A --shared_ptr--> B
 
 这类似一种“互相等待”的状态。
 
-### `weak_ptr` 的作用
+#### `weak_ptr` 的作用
 
 `weak_ptr` 是为了解决这种问题引入的弱引用：
 
@@ -777,11 +781,11 @@ int main() {
 :::
 
 
-## UCPointer 设计
+### UCPointer 设计
 
 从更传统的 reference counting 设计讲起，用四个类展示如何让自定义 `String` 共享内部表示。
 
-### `UCObject`：把 **Reference Count** 放进被共享对象
+#### `UCObject`：把 **Reference Count** 放进被共享对象
 
 `UCObject` 是 use-counted object，负责保存和维护 **Reference Count**。
 
@@ -827,7 +831,7 @@ StringRep* p = new StringRep("abc"); // 可以由引用计数最终 delete this
 StringRep r("abc");                  // 栈对象不能让 decr() delete this
 ```
 
-### `UCPointer`： **Reference Count**  **Smart Pointer**
+#### `UCPointer`： **Reference Count**  **Smart Pointer**
 
 `UCPointer<T>` 是指向 `UCObject` **Derived Class（派生类）** 的 **Smart Pointer**。它不自己保存 **Reference Count**，而是调用被管理对象的 `incr()` / `decr()`。
 
@@ -899,7 +903,7 @@ p->increment(); // 新对象多一个管理者
 
 也就是：指针赋值不仅是地址赋值，还必须维护 **Reference Count**。
 
-### String / StringRep：Envelope and Letter
+#### String / StringRep：Envelope and Letter
 
 **Envelope and Letter** 思想：
 
@@ -1026,7 +1030,7 @@ int String::length() const {
 - `m_rep = s.m_rep` 时自动维护 **Reference Count**；
 - `m_rep->equal(...)` 和 `*s.m_rep` 使用起来像普通指针。
 
-### copy-on-write
+#### copy-on-write
 
 用字符串例子展示 **reference count** 的变化：
 
@@ -1073,7 +1077,7 @@ y ---> [count = 1 | "abcdef"]
 
 > 读和普通拷贝时共享数据；真正要写时，才复制一份独立数据。
 
-### 这种设计的优缺点
+#### 这种设计的优缺点
 
 优点：
 

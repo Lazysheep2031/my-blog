@@ -9,48 +9,29 @@ draft: true
 
 本文全面介绍 C++ 中函数式编程风格的核心工具——Lambda 表达式与 STL 算法。从传统 **Function Pointer（函数指针）** 的局限性出发，深入讲解 Lambda 的语法、捕获机制（**Capture by Value（值捕获）** vs **Capture by Reference（引用捕获）**）、 **Generic Lambda（泛型 lambda）** 的使用，以及 lambda 本质上是 functor 的实现原理。随后系统梳理 STL 常用算法（`count`、`sort`、`partition`、`copy_if`、`transform` 等）的使用模式、iterator 要求、以及 iterator adaptors（`back_inserter`、`ostream_iterator` 等）的实践技巧，并重点解析 erase-remove idiom、 **Output Iterator（输出迭代器）** 的正确用法等常见陷阱。
 
-## 目录
+## 函数与算法导读
 
-- [目录](#目录)
-- [Motivation](#motivation)
-  - [用 iterator range 写“真正泛型”的计数](#用-iterator-range-写真正泛型的计数)
-  - [range slicing](#range-slicing)
-  - [Problem 1：如果阈值不是 5？](#problem-1如果阈值不是-5)
-  - [Problem 2：想用变量 limit，但 scope 不允许](#problem-2想用变量-limit但-scope-不允许)
-  - [Problem 3：给 predicate 加参数也不行](#problem-3给-predicate-加参数也不行)
-  - [Solution：lambda + capture](#solutionlambda--capture)
-- [Lambda Functions](#lambda-functions)
-  - [为什么 **function pointers** 不够用？](#为什么-function-pointers-不够用)
-  - [Lambda：带 capture 的 predicate](#lambda带-capture-的-predicate)
-  - [Lambda 语法拆解](#lambda-语法拆解)
-  - [Capture：按值 vs 按引用](#capture按值-vs-按引用)
-  - [**Generic Lambda**：不需要 `template <typename T>`](#generic-lambda不需要-template-typename-t)
-  - [Lambda 的本质：Functors](#lambda-的本质functors)
-  - [`std::bind`：固定部分参数](#stdbind固定部分参数)
-- [Algorithms](#algorithms)
-  - [`std::count` / `std::count_if`：计数](#stdcount--stdcount_if计数)
-  - [`std::sort`：排序 + comparator](#stdsort排序--comparator)
-  - [输出：`std::copy` + `ostream_iterator`](#输出stdcopy--ostream_iterator)
-  - [`partition` / `stable_partition`：按 predicate 分组](#partition--stable_partition按-predicate-分组)
-  - [`copy_if` 的坑：第三个参数需要 **Output Iterator**，而不是容器](#copy_if-的坑第三个参数需要-output-iterator而不是容器)
-  - [`erase-remove idiom`：真正删除元素](#erase-remove-idiom真正删除元素)
-- [Callable](#callable)
-- [**Lambda capture（Lambda 捕获）** 的两个关键坑](#lambda-capture-的两个关键坑)
-  - [1) **Capture by Value** 是“当时拷贝”](#1-capture-by-value-是当时拷贝)
-  - [2) **Capture by Reference** 要注意生命周期](#2-capture-by-reference-要注意生命周期)
-- [Algorithms 的 iterator 要求](#algorithms-的-iterator-要求)
-- [**Output Iterator** 与 iterator adaptors](#output-iterator-与-iterator-adaptors)
-- [两个算法套路](#两个算法套路)
-  - [1) transform：映射（map）/逐元素变换](#1-transform映射map逐元素变换)
-  - [2) sort + unique + erase：去重](#2-sort--unique--erase去重)
+### 目录
 
-## Motivation
+- [函数与算法导读](#函数与算法导读)
+  - [Motivation](#motivation)
+- [Lambda、算法与可调用对象](#lambda算法与可调用对象)
+  - [Lambda Functions](#lambda-functions)
+  - [Algorithms](#algorithms)
+  - [Callable](#callable)
+  - [**Lambda capture** 的两个关键坑](#lambda-capture-的两个关键坑)
+- [迭代器约束与算法实践](#迭代器约束与算法实践)
+  - [Algorithms 的 iterator 要求](#algorithms-的-iterator-要求)
+  - [**Output Iterator** 与 iterator adaptors](#output-iterator-与-iterator-adaptors)
+  - [两个算法套路](#两个算法套路)
+
+### Motivation
 
 目标：对一段范围 `[begin, end)` 做“计数/筛选”等逻辑时，不希望算法绑死在某个容器/某个常量上。
 
 ---
 
-### 用 iterator range 写“真正泛型”的计数
+#### 用 iterator range 写“真正泛型”的计数
 
 问题：在 `[begin, end)` 范围内，值 `val` 出现多少次？
 
@@ -72,7 +53,7 @@ int countOccurences(InputIt begin, InputIt end, const DataType& val) {
 
 ---
 
-### range slicing
+#### range slicing
 
 对 `vector`（random access iterator）可以直接做 iterator 算术：
 
@@ -87,7 +68,7 @@ int times = countOccurences(begin2, end2, 5);
 
 ---
 
-### Problem 1：如果阈值不是 5？
+#### Problem 1：如果阈值不是 5？
 
 如果用普通函数当 predicate：
 
@@ -101,7 +82,7 @@ bool isLessThan7(int x) { return x < 7; }
 
 ---
 
-### Problem 2：想用变量 limit，但 scope 不允许
+#### Problem 2：想用变量 limit，但 scope 不允许
 
 ```cpp
 bool isLessThanLimit(int x) { return x < limit; } // limit 在 main 里 → out of scope
@@ -111,7 +92,7 @@ bool isLessThanLimit(int x) { return x < limit; } // limit 在 main 里 → out 
 
 ---
 
-### Problem 3：给 predicate 加参数也不行
+#### Problem 3：给 predicate 加参数也不行
 
 ```cpp
 bool isLessThanLimit(int x, int limit) { return x < limit; }
@@ -122,7 +103,7 @@ bool isLessThanLimit(int x, int limit) { return x < limit; }
 
 ---
 
-### Solution：lambda + capture
+#### Solution：lambda + capture
 
 ```cpp
 int limit = 8;
@@ -139,9 +120,11 @@ lambda 的关键价值：
 
 ---
 
-## Lambda Functions
+## Lambda、算法与可调用对象
 
-### 为什么 **function pointers** 不够用？
+### Lambda Functions
+
+#### 为什么 **function pointers** 不够用？
 
 普通函数（**Function Pointer** 指向的函数）不能捕获 `main` 的局部变量：
 
@@ -155,7 +138,7 @@ bool isLessThanLimit(int val) {
 
 ---
 
-### Lambda：带 capture 的 predicate
+#### Lambda：带 capture 的 predicate
 
 ```cpp
 int limit = 5;
@@ -174,7 +157,7 @@ lambda 的价值：
 
 ---
 
-### Lambda 语法拆解
+#### Lambda 语法拆解
 
 ```cpp
 auto name = [capture](params) -> return_type { body };
@@ -191,7 +174,7 @@ auto name = [capture](params) -> return_type { body };
 
 ---
 
-### Capture：按值 vs 按引用
+#### Capture：按值 vs 按引用
 
 - `[x]`： **Capture by Value** x（拷贝一份进 lambda）
 - `[&x]`： **Capture by Reference** x（引用外部同一份对象）
@@ -208,7 +191,7 @@ auto name = [capture](params) -> return_type { body };
 
 ---
 
-### **Generic Lambda**：不需要 `template <typename T>`
+#### **Generic Lambda**：不需要 `template <typename T>`
 
 想让 predicate 接受任意类型时，直接写：
 
@@ -235,7 +218,7 @@ auto pred = [limit, &num_times_called](auto val) {
 
 ---
 
-### Lambda 的本质：Functors
+#### Lambda 的本质：Functors
 
 lambda 不是“ **Syntactic Sugar（语法糖）**  **Function Pointer** ”，而是一个对象（匿名类实例），内部实现了 `operator()`：
 
@@ -246,7 +229,7 @@ int v = mult(3, 2); // 像函数一样调用
 
 ---
 
-### `std::bind`：固定部分参数
+#### `std::bind`：固定部分参数
 
 ```cpp
 auto multBound = std::bind(mult, std::placeholders::_1, 2);
@@ -261,14 +244,14 @@ auto multBound = [=](int x) { return mult(x, 2); };
 
 ---
 
-## Algorithms
+### Algorithms
 
 STL algorithms 的核心接口： **操作的是 iterator range** `[first, last)`，而不是具体容器。  
 因此同一个算法可以复用到 `vector/list/string/...`（取决于 iterator 类型要求）。
 
 ---
 
-### `std::count` / `std::count_if`：计数
+#### `std::count` / `std::count_if`：计数
 
 ```cpp
 #include <algorithm>
@@ -286,7 +269,7 @@ int k2 = std::count_if(v.begin(), v.end(),
 
 ---
 
-### `std::sort`：排序 + comparator
+#### `std::sort`：排序 + comparator
 
 ```cpp
 std::sort(numbers.begin(), numbers.end()); // 默认用 <
@@ -307,7 +290,7 @@ std::sort(courses.begin(), courses.end(), compareRating);
 
 ---
 
-### 输出：`std::copy` + `ostream_iterator`
+#### 输出：`std::copy` + `ostream_iterator`
 
 ```cpp
 std::copy(courses.begin(), courses.end(),
@@ -319,7 +302,7 @@ std::copy(courses.begin(), courses.end(),
 
 ---
 
-### `partition` / `stable_partition`：按 predicate 分组
+#### `partition` / `stable_partition`：按 predicate 分组
 
 ```cpp
 auto isCS = [dep = std::string("CS")](const Course& course) {
@@ -335,7 +318,7 @@ std::stable_partition(courses.begin(), courses.end(), isCS);
 
 ---
 
-### `copy_if` 的坑：第三个参数需要 **Output Iterator**，而不是容器
+#### `copy_if` 的坑：第三个参数需要 **Output Iterator**，而不是容器
 
 错误写法（第三参写成容器对象）：
 
@@ -363,7 +346,7 @@ std::copy_if(courses.begin(), courses.end(),
 
 ---
 
-### `erase-remove idiom`：真正删除元素
+#### `erase-remove idiom`：真正删除元素
 
 `std::remove_if` 不会改变容器大小，只会把“要删除的”挪到末尾，并返回新逻辑结尾 `newEnd`：
 
@@ -381,7 +364,7 @@ v.erase(std::remove_if(v.begin(), v.end(), pred), v.end());
 
 ---
 
-## Callable
+### Callable
 
 在 STL algorithms 里，predicate/comparator 通常是一个 **callable** ：
 
@@ -396,9 +379,9 @@ v.erase(std::remove_if(v.begin(), v.end(), pred), v.end());
 
 ---
 
-## **Lambda capture** 的两个关键坑
+### **Lambda capture** 的两个关键坑
 
-### 1) **Capture by Value** 是“当时拷贝”
+#### 1) **Capture by Value** 是“当时拷贝”
 
 ```cpp
 int limit = 5;
@@ -407,7 +390,7 @@ limit = 100;
 pred(50); // 仍然用的是旧的 limit=5
 ```
 
-### 2) **Capture by Reference** 要注意生命周期
+#### 2) **Capture by Reference** 要注意生命周期
 
 ```cpp
 std::function<bool(int)> f;
@@ -423,7 +406,9 @@ f(3); // ❌ 悬空引用（UB）
 
 ---
 
-## Algorithms 的 iterator 要求
+## 迭代器约束与算法实践
+
+### Algorithms 的 iterator 要求
 
 - `std::count / find / copy / copy_if`：Input Iterator 即可
 - `std::partition / stable_partition`：至少 Forward Iterator（需要多趟/可写）
@@ -431,7 +416,7 @@ f(3); // ❌ 悬空引用（UB）
 
 ---
 
-## **Output Iterator** 与 iterator adaptors
+### **Output Iterator** 与 iterator adaptors
 
 很多算法的签名是 `(..., OutputIt out, ...)`：
 
@@ -454,9 +439,9 @@ std::copy(v.begin(), v.end(), std::inserter(s, s.end()));
 
 ---
 
-## 两个算法套路
+### 两个算法套路
 
-### 1) transform：映射（map）/逐元素变换
+#### 1) transform：映射（map）/逐元素变换
 
 ```cpp
 std::vector<int> out;
@@ -473,7 +458,7 @@ std::transform(v.begin(), v.end(), std::back_inserter(out),
                [](int x){ return x * x; });
 ```
 
-### 2) sort + unique + erase：去重
+#### 2) sort + unique + erase：去重
 
 ```cpp
 std::sort(v.begin(), v.end());

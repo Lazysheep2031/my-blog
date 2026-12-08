@@ -7,9 +7,11 @@ category: 笔记
 draft: false
 ---
 
-## Accessing SQL from a Programming Language
+## Application Access and Stored Procedures
 
-### 为什么单靠 SQL 不够
+### Accessing SQL from a Programming Language
+
+#### 为什么单靠 SQL 不够
 
 - SQL 不是通用编程语言
 - 它没有通用语言那样完整的表达能力
@@ -23,7 +25,7 @@ draft: false
 这就是 数据库应用程序 存在的意义。
 
 
-### 两条路线：API vs Embedded SQL
+#### 两条路线：API vs Embedded SQL
 
 从通用编程语言访问数据库，主要有两种做法：
 
@@ -51,9 +53,9 @@ draft: false
 - **Embedded SQL** ：你把 SQL 写在程序里，编译器/预处理器帮你翻译
 
 
-### JDBC
+#### JDBC
 
-#### JDBC 的基本流程
+##### JDBC 的基本流程
 
 JDBC 是 Java 访问 SQL 数据库的标准 API。
 
@@ -83,7 +85,7 @@ conn.close();
 - `ResultSet`：数据库把查询结果封装成一个可迭代结果集
 
 
-#### JDBC 查询与更新示例
+##### Example: JDBC 查询与更新
 
 slides 给了两个最基础的例子。
 
@@ -127,7 +129,7 @@ while (rset.next()) {
 如果 `dept_name` 正好是 `select` 结果的第一列，这两个就等价。
 
 
-#### `PreparedStatement` 与 SQL 注入
+##### `PreparedStatement` 与 SQL 注入
 
 > 只要 SQL 中要拼接用户输入，就应该优先使用 `PreparedStatement`。
 
@@ -190,7 +192,7 @@ X'; update instructor set salary = salary + 10000;(这太爽了)
 它不仅能防攻击，也能避免名字里带引号这种正常输入把 SQL 搞坏。比如 `D'Souza`。
 
 
-#### **Metadata（元数据）** `metadata`
+##### **Metadata（元数据）** `metadata`
 
 JDBC 不只是 查数据 ，它还能 查数据库自己的结构信息 。
 
@@ -231,7 +233,7 @@ ResultSet rs = dbmd.getColumns(null, "univdb", "department", "%");
 > 找 `univdb.department` 里所有列，并返回列名、类型等信息。
 
 
-#### JDBC 中的事务控制
+##### JDBC 中的事务控制
 
 默认情况下，JDBC **每执行一条 SQL 就Autocommit（自动提交）一次** 。
 
@@ -261,7 +263,7 @@ conn.commit();
 - 多步逻辑更新，通常要关闭 **Autocommit**，自己控制 `commit/rollback`
 
 
-#### 调用函数 / 过程与 **Large Object（大对象）**
+##### 调用函数 / 过程与 **Large Object（大对象）**
 
 JDBC 还能调用数据库里的函数和 **Stored Procedure（存储过程）**，用 `CallableStatement`：
 
@@ -295,7 +297,7 @@ CallableStatement cStmt2 = conn.prepareCall("{call some_procedure(?,?)}");
 - 音视频片段等
 
 
-#### SQLJ
+##### SQLJ
 
 slides 提到：JDBC 很灵活，但 太动态 了。
 
@@ -321,9 +323,9 @@ slides 提到：JDBC 很灵活，但 太动态 了。
 但从现代工程角度看，JDBC / ORM 框架更常见。
 
 
-### ODBC
+#### ODBC
 
-#### ODBC 的思想
+##### ODBC 的思想
 
 ODBC 是一种更通用的数据库接口标准。
 
@@ -366,7 +368,7 @@ ODBC 是一种更通用的数据库接口标准。
 > 它把 应用如何访问数据库 与 底层到底是哪家数据库 进一步解耦了。
 
 
-#### ODBC 的执行流程
+##### ODBC 的执行流程
 
 ODBC 的程序结构，和 JDBC 的逻辑其实很像，只是它更底层、更 C 风格。
 
@@ -420,7 +422,7 @@ while (SQLFetch(stmt) == SQL_SUCCESS) {
 如果长度字段返回负值，往往表示该列是 `null`。
 
 
-#### ODBC ：句柄、数据类型与一致性
+##### ODBC ：句柄、数据类型与一致性
 
 **1. 句柄（handle）是 ODBC 的核心组织方式**
 
@@ -482,7 +484,7 @@ ODBC 的一致性级别（conformance levels）：
 > 只要用了 ODBC，一切数据库差异都会自动消失。
 
 
-#### ODBC 的结果读取：`SQLBindCol` vs `SQLGetData`
+##### ODBC 的结果读取：`SQLBindCol` vs `SQLGetData`
 
 ODBC 查询结果通常会配合 `SQLFetch()` 使用，两种常见读取方式：
 
@@ -519,7 +521,7 @@ while (SQLFetch(hSTMT) == SQL_SUCCESS) {
 - `SQLGetData` 更像每次对当前行再调用 `getXXX()`
 
 
-#### ODBC 的结束阶段
+##### ODBC 的结束阶段
 
 ODBC 的资源释放顺序也很重要，通常是：
 
@@ -544,7 +546,7 @@ SQLFreeHandle(SQL_HANDLE_ENV, hEnv);
 - 最后释放整个 ODBC 环境
 
 
-#### ODBC 的 **Prepared Statement**
+##### ODBC 的 **Prepared Statement**
 
 ODBC 也支持 **prepared statement**：
 
@@ -566,7 +568,7 @@ slides 也专门用 ODBC 再次强调了 SQL injection 的风险，所以要记�
 - 它是数据库编程里的通用安全原则
 
 
-### Embedded SQL
+#### Embedded SQL
 
 Embedded SQL 是另一条非常经典的路线： **不是在程序里手工调用一堆 API，而是把 SQL 直接嵌入Host Language源码中。**
 
@@ -581,7 +583,7 @@ Embedded SQL 是另一条非常经典的路线： **不是在程序里手工调�
 所以需要 **Host Language** + SQL 联合工作。
 
 
-### **Host Language** 与 **Host Variable（宿主变量）**
+#### **Host Language** 与 **Host Variable（宿主变量）**
 
 嵌入式 SQL 的核心是：
 
@@ -632,7 +634,7 @@ where tot_cred > :credit_amount
 3. **SQL 类型系统与Host Language类型系统如何对接**
 
 
-### SQLCA 与 SQLDA：程序和数据库怎么交换状态
+#### SQLCA 与 SQLDA：程序和数据库怎么交换状态
 
 两个经典结构：
 
@@ -686,11 +688,11 @@ else printf("Success!\n");
 - `SQLDA` 更像 描述区 
 
 
-### Embedded SQL 的基本例子：单条记录的增删改查
+#### Example: 用 Embedded SQL 对单条记录做增删改查
 
 无游标 的基本操作：
 
-#### `insert`
+##### `insert`
 
 ```c
 EXEC SQL BEGIN DECLARE SECTION;
@@ -710,7 +712,7 @@ EXEC SQL insert into account
 - 连到数据库
 - 把 **Host Variable** 里的值插入到表里
 
-#### `delete`
+##### `delete`
 
 ```c
 EXEC SQL delete from account
@@ -719,7 +721,7 @@ where account_number = :account_no;
 
 就是用 **Host Variable** 给删除条件赋值。
 
-#### `update`
+##### `update`
 
 ```c
 EXEC SQL update account
@@ -729,7 +731,7 @@ where account_number = :account_no;
 
 这里的 `:balance` 还是 **Host Variable**，不是列名。
 
-#### `select ... into`
+##### `select ... into`
 
 ```c
 EXEC SQL select balance into :balance
@@ -745,7 +747,7 @@ where account_number = :account_no;
 不过这类写法通常要求查询结果是单行或至少逻辑上应当只有一行。
 
 
-### **Indicator Variable**
+#### **Indicator Variable**
 
 **null 怎么传到Host Language里？**
 
@@ -770,7 +772,7 @@ where account_number = :account_no;
 > 补上 **Host Language** 原生类型无法直接表达 SQL null / 截断状态 的那部分语义。
 
 
-### 为什么需要 cursor
+#### 为什么需要 cursor
 
 如果查询结果可能有多行，就不能只靠简单的 `select ... into` 一次装完。
 
@@ -792,7 +794,7 @@ where tot_cred > :credit_amount;
 
 这个语句只是 定义查询 ，还没真正执行。
 
-### `open` / `fetch` / `close`
+#### `open` / `fetch` / `close`
 
 游标的生命周期通常是：
 
@@ -854,7 +856,7 @@ EXEC SQL close account_cursor;
 因此游标和 JDBC 的 `ResultSet` 很像，只是写法更 嵌入式 SQL 风格。
 
 
-### `for update` 与 `where current of`
+#### `for update` 与 `where current of`
 
 embedded SQL 还支持 边扫描边更新 。
 
@@ -904,7 +906,7 @@ else
 对于逐行扫描 + 条件更新，这种写法非常自然。
 
 
-### Dynamic SQL：运行时再构造 SQL
+#### Dynamic SQL：运行时再构造 SQL
 
 静态嵌入式 SQL 的特点是：
 
@@ -923,7 +925,7 @@ else
 
 常见有两种执行方式。
 
-#### `EXECUTE IMMEDIATE`
+##### `EXECUTE IMMEDIATE`
 
 适合一次性执行临时拼出来的 SQL：
 
@@ -934,7 +936,7 @@ EXEC SQL EXECUTE IMMEDIATE :statement;
 
 这个模式简单直接，但也要特别警惕注入风险。
 
-#### `PREPARE / EXECUTE`
+##### `PREPARE / EXECUTE`
 
 适合带参数占位符、且会多次执行的语句：
 
@@ -965,9 +967,9 @@ EXEC SQL execute dynprog using :account;
 
 
 
-## Functions and Procedures
+### Functions and Procedures
 
-### 为什么要把逻辑放进数据库
+#### 为什么要把逻辑放进数据库
 
 到这里，Chapter 5 开始把重点从 程序如何访问数据库 转向 数据库内部自己执行逻辑 。
 
@@ -982,7 +984,7 @@ EXEC SQL execute dynprog using :account;
 > 某些逻辑，是不是应该 挪到数据库内部 来做？
 
 
-### 函数 `function`
+#### 函数 `function`
 
 最简单的例子是一个 **标量函数** ：给定院系名，返回该院系教师人数。
 
@@ -1013,7 +1015,7 @@ where dept_count(dept_name) > 1;
 - SQL 变得更像 用已有组件拼装业务语义 
 
 
-### **Table-Valued Function（表值函数）** `returns table`
+#### **Table-Valued Function（表值函数）** `returns table`
 
 SQL:2003 还支持返回一张关系表的函数。
 
@@ -1051,7 +1053,7 @@ from table(instructors_of('Music'));
 普通 `view` 没参数，而 **Table-Valued Function** 可以吃参数，所以更灵活。
 
 
-### **Stored Procedure** `procedure`
+#### **Stored Procedure** `procedure`
 
 前面的 `dept_count` 也可以写成过程：
 
@@ -1082,7 +1084,7 @@ call dept_count_proc('Physics', d_count);
 当然不同 DBMS 的具体限制不完全一样，但这个直觉通常成立。
 
 
-### 过程化控制结构
+#### 过程化控制结构
 
 slides 这里讲的是 SQL 的 **procedural extension** 。
 
@@ -1108,7 +1110,7 @@ slides 这里讲的是 SQL 的 **procedural extension** 。
 也就是说，前面我们在 Functions and Procedures 里讲的很多想法，在 Oracle 里往往会具体落成 **PL/SQL block** 的形式。
 
 
-#### PL/SQL block 的结构
+##### PL/SQL block 的结构
 
 ```sql
 DECLARE      -- 可选：声明变量、类型、游标
@@ -1137,7 +1139,7 @@ END;         -- 必选
 - 命名块更像 可复用的数据库程序单元 
 
 
-#### 变量声明：不仅有 SQL 类型，还有 `%TYPE`
+##### 变量声明：不仅有 SQL 类型，还有 `%TYPE`
 
 在过程化 SQL 里，最先出现的通常就是变量声明。
 
@@ -1186,7 +1188,7 @@ end;
 > 当表字段类型以后发生变化时，过程里的变量类型也能自动跟着同步，不容易失配。
 
 
-#### `%ROWTYPE` 与 record：把 一整行 当对象用
+##### `%ROWTYPE` 与 record：把 一整行 当对象用
 
 如果 `%TYPE` 是 拿一个列的类型 ，那么 `%ROWTYPE` 就是 拿一整行的结构 。
 
@@ -1233,7 +1235,7 @@ end;
 - `record`：自己定义一个复合结构
 
 
-#### 复合语句 `begin ... end`
+##### 复合语句 `begin ... end`
 
 ```sql
 begin
@@ -1249,7 +1251,7 @@ end
 - 可以在块内声明局部变量
 
 
-#### `while` / `repeat`
+##### `while` / `repeat`
 
 ```sql
 declare n integer default 0;
@@ -1269,7 +1271,7 @@ end repeat;
 - `repeat`：先执行，再判条件，直到满足 `until`
 
 
-#### `for`
+##### `for`
 
 SQL 的 `for` 很常见的一种用法是： **遍历查询结果** 。
 
@@ -1286,7 +1288,7 @@ end for;
 这和很多语言里的 for each row in query result 一个意思。
 
 
-#### `if-then-else`
+##### `if-then-else`
 
 ```sql
 if boolean_expression then
@@ -1324,7 +1326,7 @@ end if;
 这些都说明数据库过程语言已经不只是 写 SQL ，而是在数据库内部写程序。
 
 
-#### `select ... into`：把单行查询直接装进变量
+##### `select ... into`：把单行查询直接装进变量
 
 PL/SQL 里还有一个很常见的形式：
 
@@ -1360,7 +1362,7 @@ end;
 这和 Embedded SQL 里的 `select ... into :host_var` 在思想上是一致的，只是这里变量已经在数据库过程语言内部。
 
 
-#### **Explicit Cursor（显式游标）** 与游标属性
+##### **Explicit Cursor（显式游标）** 与游标属性
 
 除了 单行查出放进变量 ，PL/SQL 也大量使用 cursor 处理多行结果。
 
@@ -1390,7 +1392,7 @@ end;
 例如你可以写出更清晰的循环逻辑，而不是完全依赖外部状态码。
 
 
-#### 隐式 SQL 游标属性：看最近一条 SQL 影响了几行
+##### 隐式 SQL 游标属性：看最近一条 SQL 影响了几行
 
 除了显式 cursor，PL/SQL 还有一个经常出现在工程代码里的东西： **隐式 SQL cursor 属性** 。
 
@@ -1431,7 +1433,7 @@ end;
 这比 先查再改 更紧凑。
 
 
-### Example：`registerStudent`
+#### Example: `registerStudent`
 
 - 输入学生、课程、班级、学期、年份等信息
 - 先查当前已选人数 `currEnrol`
@@ -1496,7 +1498,7 @@ end;
 也就是说， **Stored Procedure** /函数的真正价值，不只是 省几行代码 ，而是把业务规则封装成数据库服务接口。
 
 
-### 外部语言函数 / 过程
+#### 外部语言函数 / 过程
 
 SQL:1999 允许函数和过程用其他语言写，比如 C/C++。
 
@@ -1521,7 +1523,7 @@ external name '/usr/avi/bin/dept_count_proc';
 但问题也随之而来。
 
 
-### 安全问题与 sandbox
+#### 安全问题与 sandbox
 
 把外部代码直接丢进数据库系统运行，风险很大：
 
@@ -1554,9 +1556,11 @@ external name '/usr/avi/bin/dept_count_proc';
 通常不能同时取到极致。
 
 
-## Triggers
+## Triggers and Recursive Queries
 
-### 什么是 trigger
+### Triggers
+
+#### 什么是 trigger
 
 trigger 是：
 
@@ -1574,7 +1578,7 @@ trigger 是：
 - 自动修正输入
 
 
-### ECA 规则
+#### ECA 规则
 
 trigger 常被概括成 **ECA** ：
 
@@ -1589,7 +1593,7 @@ trigger 常被概括成 **ECA** ：
 3. 真正执行什么动作
 
 
-### Example1：大额余额变动记日志
+#### Example: 大额余额变动记日志
 
 ```sql
 create trigger account_trigger after update of balance on account
@@ -1621,7 +1625,7 @@ end;
 所以 trigger 天然很适合做 比较新旧状态 的工作。
 
 
-### Example2：用 trigger 补足 **Foreign Key（外键）** 约束表达不了的完整性
+#### Example: 用 trigger 补足 **Foreign Key（外键）** 约束表达不了的完整性
 
 一个很有代表性的例子。
 
@@ -1676,7 +1680,7 @@ end;
 > 但业务上又必须保证的数据一致性。
 
 
-### Example3：`before update` 纠正数据
+#### Example: `before update` 纠正数据
 
 trigger 不一定只在事后记日志，也可以在事前修正输入。
 
@@ -1701,7 +1705,7 @@ end;
 这是一个典型的数据清洗/标准化用法。
 
 
-### Example4：成绩更新后自动累计学分
+#### Example: 成绩更新后自动累计学分
 
 ```sql
 create trigger credits_earned after update of grade on takes
@@ -1735,7 +1739,7 @@ end;
 也就是： **把派生数据维护自动化** 。
 
 
-### `for each row` vs `for each statement`
+#### `for each row` vs `for each statement`
 
 trigger 有两种重要粒度：
 
@@ -1779,7 +1783,7 @@ end;
 这种 整体检查 如果按 `for each row` 做，反而不自然。
 
 
-### trigger 的风险与替代方案
+#### trigger 的风险与替代方案
 
 trigger 很强，但有明显风险。
 
@@ -1814,9 +1818,9 @@ trigger 里只要有 bug，就可能让本来重要的更新失败。
 - 不适合堆太复杂、太隐蔽的业务流程
 
 
-## Recursive Queries
+### Recursive Queries
 
-### 为什么需要递归查询
+#### 为什么需要递归查询
 
 有一类问题，天然带 传递性 或 层级性 ：
 
@@ -1832,7 +1836,7 @@ trigger 里只要有 bug，就可能让本来重要的更新失败。
 这时就需要递归查询。
 
 
-### 先修课的 **Transitive Closure（传递闭包）**
+#### 先修课的 **Transitive Closure（传递闭包）**
 
 
 ```sql
@@ -1882,7 +1886,7 @@ where rec_prereq.prereq_id = prereq.course_id
 这个结果就叫 **Transitive Closure** 。
 
 
-### 为什么非递归 SQL 做不好这类问题
+#### 为什么非递归 SQL 做不好这类问题
 
 如果你不用递归，只靠普通 SQL，那么你最多只能写出：
 
@@ -1906,7 +1910,7 @@ where rec_prereq.prereq_id = prereq.course_id
 > 而是一直推到固定点为止。
 
 
-### 递归的迭代版思路
+#### 递归的迭代版思路
 
 一个 非递归 SQL + 过程化控制 的版本，即 `findAllPrereqs` 思想。
 
@@ -1923,7 +1927,7 @@ where rec_prereq.prereq_id = prereq.course_id
 - 过程化写法更接近算法实现
 
 
-### 层级关系：员工-经理传递关系
+#### 层级关系：员工-经理传递关系
 
 ```sql
 with recursive empl(employee_name, manager_name) as (
@@ -1955,11 +1959,13 @@ from empl;
 - 递归查询就是在算图上的可达关系
 
 
-## Advanced Aggregation Features
+## Aggregation and Conditional Updates
 
-### Ranking
+### Advanced Aggregation Features
 
-### `rank()` 与 `dense_rank()`
+#### Ranking
+
+#### `rank()` 与 `dense_rank()`
 
 如果有关系：
 
@@ -1997,7 +2003,7 @@ order by s_rank;
 `dense_rank()` 则不跳号，下一名是第二。
 
 
-### 低效但直观的 基础 SQL 排名写法 
+#### 低效但直观的 基础 SQL 排名写法
 
 不用窗口函数的排名写法：
 
@@ -2023,7 +2029,7 @@ order by s_rank;
 - **执行通常更高效**
 
 
-### 分组内排名 `partition by`
+#### 分组内排名 `partition by`
 
 排名还可以在分组内部做。
 
@@ -2049,7 +2055,7 @@ order by dept_name, dept_rank;
 - `partition + rank` 可以取 每组前 n 
 
 
-### 其他排名函数
+#### 其他排名函数
 
 - `percent_rank()`：百分位排名
 - `cume_dist()`：累计分布
@@ -2076,9 +2082,9 @@ from student_grades;
 这能避免空值在排序中的位置含糊不清。
 
 
-### Windowing
+#### Windowing
 
-### **Sliding Window（移动窗口）**
+#### **Sliding Window（移动窗口）**
 
 窗口函数不只做排名，也能做 滑动聚合 。
 
@@ -2110,7 +2116,7 @@ from sales;
 所以它天然适合时间序列平滑。
 
 
-### 常见窗口边界
+#### 常见窗口边界
 
 几类常见窗口框架：
 
@@ -2130,7 +2136,7 @@ from sales;
 - `range 10 preceding` 是所有排序值在当前值减 10 到当前值之间的行
 
 
-### 分区内 **Running Total（累计和）**
+#### 分区内 **Running Total（累计和）**
 
 另一个特别实用的例子是 账户余额流水 。
 
@@ -2167,9 +2173,9 @@ order by account_number, date_time;
 这就是 **Running Total** 。
 
 
-### OLAP
+#### OLAP
 
-### 什么是 OLAP
+#### 什么是 OLAP
 
 OLAP = **Online Analytical Processing** 。
 
@@ -2185,7 +2191,7 @@ OLAP = **Online Analytical Processing** 。
 > 而是 从海量数据里快速看规律 。
 
 
-### **Dimension Attribute（维度属性）** 与 **Measure Attribute（度量属性）**
+#### **Dimension Attribute（维度属性）** 与 **Measure Attribute（度量属性）**
 
 分析型数据分成两类：
 
@@ -2205,7 +2211,7 @@ OLAP = **Online Analytical Processing** 。
 - `item_name/color/size` 回答 按什么分类看 
 
 
-### **Cross-Tab（交叉表）** `cross-tab` / `pivot-table`
+#### **Cross-Tab（交叉表）** `cross-tab` / `pivot-table`
 
 销售关系：
 
@@ -2223,7 +2229,7 @@ sales(item_name, color, clothes_size, quantity)
 例如 按商品和颜色看销量汇总 的表，就是一个典型 `cross-tab` / `pivot-table`。
 
 
-### Data Cube
+#### Data Cube
 
 **Cross-Tab** 其实只是多维数据立方体的一个二维视图。
 
@@ -2235,7 +2241,7 @@ sales(item_name, color, clothes_size, quantity)
 2D 的 **Cross-Tab** 只是 cube 的一个切面。
 
 
-### Hierarchy、roll up、drill down、slice、dice、pivot
+#### Hierarchy、roll up、drill down、slice、dice、pivot
 
 分析型查询里常见的几个词
 
@@ -2277,7 +2283,7 @@ sales(item_name, color, clothes_size, quantity)
 - 例如原来按 商品 × 颜色 ，改成 商品 × 尺码 
 
 
-### 把 **Cross-Tab** 表示成关系
+#### 把 **Cross-Tab** 表示成关系
 
 **Cross-Tab可以重新表示成普通关系。**
 
@@ -2303,7 +2309,7 @@ sales(item_name, color, clothes_size, quantity)
 这也是后面 `grouping()` 函数存在的原因。
 
 
-### `cube`
+#### `cube`
 
 `cube` 会对指定属性的 **每个子集** 都做分组聚合。
 
@@ -2334,7 +2340,7 @@ group by cube(item_name, color, clothes_size);
 - 但结果规模也会迅速膨胀
 
 
-### `grouping()` 与把 `null` 还原成 `all`
+#### `grouping()` 与把 `null` 还原成 `all`
 
 由于 `cube/rollup` 会用 `null` 表示 这一维被汇总掉 ，所以要区分：
 
@@ -2370,7 +2376,7 @@ group by rollup(item_name, color);
 这里不能简单用 `coalesce(item_name, 'all')`，因为那会把原始数据里真正的空值也误改成 `all`。
 
 
-### `rollup`
+#### `rollup`
 
 `rollup` 和 `cube` 类似，但只对 **前缀分组** 做聚合。
 
@@ -2412,7 +2418,7 @@ group by rollup(category, item_name);
 - 总计
 
 
-### 多个 `rollup/cube` 组合
+#### 多个 `rollup/cube` 组合
 
 还可以在一个 `group by` 中组合多个 `rollup/cube`。
 
@@ -2438,7 +2444,7 @@ group by rollup(item_name), rollup(color, clothes_size);
 > 多个 rollup/cube 组合时，本质上就是这些分组集合的组合。
 
 
-### `grouping sets`：更精细地指定分组集合
+#### `grouping sets`：更精细地指定分组集合
 
 它的作用是：
 
@@ -2465,7 +2471,7 @@ group by grouping sets (
 这比 `cube` 更可控。
 
 
-### MOLAP / ROLAP / HOLAP
+#### MOLAP / ROLAP / HOLAP
 
 OLAP 系统实现上也分路线：
 
@@ -2487,7 +2493,7 @@ OLAP 系统实现上也分路线：
 - 明细数据和其他汇总放关系数据库
 
 
-### 预计算与优化
+#### 预计算与优化
 
 早期 OLAP 系统常常尝试 把所有可能汇总都预先算好 。
 
@@ -2513,7 +2519,7 @@ OLAP 系统实现上也分路线：
 而像 `median` 这种 非可分解聚合 ，就没这么方便。
 
 
-## `merge`
+### `merge`
 
 它适合做 **批量更新合并** 。
 

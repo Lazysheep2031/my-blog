@@ -7,7 +7,9 @@ category: 笔记
 draft: false
 ---
 
-## Database Systems
+## Data Abstraction and Database Models
+
+### Database Systems
 
 数据库系统用于管理具有以下特征的数据集合：
 
@@ -15,7 +17,7 @@ draft: false
 - **规模较大（Relatively large）**
 - **多用户并发访问（Accessed by multiple users and applications, often at the same time）**
 
-### Files vs. Databases
+#### Files vs. Databases
 
 |          | 文件系统                     | 数据库系统            |
 | -------- | ---------------------------- | --------------------- |
@@ -49,7 +51,7 @@ Characteristics of Databases:
 6. Security control（安全控制）
 
 
-### Database & DBMS
+#### Database & DBMS
 
 **Database：** 一个企业中相互关联的数据集合（A collection of interrelated data about an enterprise）
 
@@ -60,24 +62,24 @@ Characteristics of Databases:
 DBMS 负责：存储与检索、权限控制、并发处理、崩溃恢复
 
 
-### 数据库的两种使用模式
+#### 数据库的两种使用模式
 
-#### Online Transaction Processing
+##### Online Transaction Processing
 
 - 大量用户同时使用
 - 每次操作数据量小（查询 + 小更新）
 - 典型场景：银行转账、电商下单
 
-#### Data Analytics
+##### Data Analytics
 
 - 处理数据以得出结论、推断规则
 - 结果用于驱动业务决策
 - 典型场景：用户行为分析、销售预测
 
 
-### 数据管理两方面
+#### 数据管理两方面
 
-#### Defining Structures
+##### Defining Structures
 
 定义数据的组织方式：表结构、字段类型、 **Primary Key（主键）** / **Foreign Key（外键）**、约束等。
 
@@ -89,26 +91,26 @@ create table student (
 );
 ```
 
-#### Manipulation
+##### Manipulation
 
 增删改查（INSERT / DELETE / UPDATE / SELECT）
 
 
-### 数据库系统核心要求
+#### 数据库系统核心要求
 
-#### Safety
+##### Safety
 
 - 防止数据丢失与未授权访问
 - 崩溃后可恢复（日志机制 + 备份）
 
-#### Concurrency Control
+##### Concurrency Control
 
 多用户同时操作时必须保证数据正确性。
 
 > 例：余额 100，T1 和 T2 各存 50，无并发控制结果可能为 150，正确结果应为 200。
 
 
-## View of Data
+### View of Data
 
 数据库系统的一个重要目标：
 
@@ -118,7 +120,7 @@ create table student (
 为此，数据库采用 **Three-level abstraction（三层抽象结构）** 。
 
 
-### Three-Level Abstraction of Databases
+#### Three-Level Abstraction of Databases
 
 ![image.png](https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202603031456629.png)
 
@@ -133,7 +135,7 @@ Physical Level
 ```
 
 
-### Physical Level（物理层）
+#### Physical Level（物理层）
 
 - 描述数据如何真正存储
 - 文件组织方式
@@ -149,7 +151,7 @@ Physical Level
 - 数据在磁盘页中如何排列？
 
 
-### Logical Level（逻辑层）
+#### Logical Level（逻辑层）
 
 - 描述数据库存储了什么数据
 - 描述数据之间的关系
@@ -167,7 +169,7 @@ Department(dept_name, building, budget)
 _程序员和 DBA 主要工作在这一层。_
 
 
-### View Level（视图层）
+#### View Level（视图层）
 
 - 只显示数据库的一部分
 - 不同用户看到不同视图
@@ -186,13 +188,13 @@ _程序员和 DBA 主要工作在这一层。_
 👉 View = 数据库的子集表示
 
 
-### 三层抽象的作用
+#### 三层抽象的作用
 
 1. **Hide the complexities（隐藏复杂性）**
 2. **Enhance the adaptation to changes（增强对变化的适应能力）**
 
 
-## Schema and Instance
+### Schema and Instance
 
 类似于编程语言中的：
 
@@ -200,7 +202,7 @@ _程序员和 DBA 主要工作在这一层。_
 - variable（变量）
 
 
-### Schema
+#### Schema
 
 > 数据库的逻辑结构
 
@@ -217,7 +219,7 @@ _程序员和 DBA 主要工作在这一层。_
 Schema 是设计，不是数据本身。
 
 
-### 分类
+#### 分类
 
 - **Physical Schema（物理模式）**
   - 数据库在物理层的设计
@@ -230,7 +232,7 @@ Schema 是设计，不是数据本身。
   - 不同用户看到的子模式
 
 
-### Instance
+#### Instance
 
 > 数据库在某一时刻的实际内容
 
@@ -240,13 +242,13 @@ Schema 是“结构”，
 Instance 是“数据”。
 
 
-## Data Independence
+### Data Independence
 
 数据独立性 =
 某一层改变，不影响上一层。
 
 
-### Physical Data Independence（物理数据独立性）
+#### Physical Data Independence（物理数据独立性）
 
 > 可以修改 physical schema 而不改变 logical schema
 
@@ -260,7 +262,7 @@ Instance 是“数据”。
 👉 Applications depend on logical schema, not physical schema.
 
 
-### **Logical Data Independence（逻辑数据独立性）**
+#### **Logical Data Independence（逻辑数据独立性）**
 
 > 可以修改 logical schema 而不改变 user view schema
 
@@ -272,7 +274,7 @@ Instance 是“数据”。
 用户视图不需要改变。
 
 
-## Data Models
+### Data Models
 
 数据模型是：
 
@@ -284,7 +286,7 @@ Instance 是“数据”。
 - Data constraints（约束）
 
 
-### 常见数据模型
+#### 常见数据模型
 
 1. **Relational Model（关系模型）**
 2. **Entity-Relationship Model（实体-联系模型）**
@@ -297,7 +299,9 @@ Instance 是“数据”。
    - Hierarchical Model（层次模型）
 
 
-## **Relational Model**
+## Relational Databases and Their Languages
+
+### **Relational Model**
 
 由 **Ted Codd** 提出（Turing Award 1981）
 
@@ -321,9 +325,9 @@ Instance 是“数据”。
 👉 Chapter 2 将详细讨论。
 
 
-## Database Languages
+### Database Languages
 
-### Data Definition Language (DDL)
+#### Data Definition Language (DDL)
 
 DDL 用于定义数据库的 schema（结构规范），例如：
 
@@ -341,7 +345,7 @@ create table instructor (
 
 DDL 编译器会生成一组表模板，存储在 **Data Dictionary（数据字典）** 中。
 
-#### **Data Dictionary**
+##### **Data Dictionary**
 
 **Data Dictionary** 保存 **Metadata（元数据，即关于数据的数据）** ，包括：
 
@@ -356,7 +360,7 @@ DDL 编译器会生成一组表模板，存储在 **Data Dictionary（数据字�
 - **Authorization（权限）** ：哪些用户可以访问哪些数据
 
 
-### Data Manipulation Language (DML)
+#### Data Manipulation Language (DML)
 
 数据控制语言用于查询和修改数据库中的数据，例如：
 
@@ -366,7 +370,7 @@ DDL 编译器会生成一组表模板，存储在 **Data Dictionary（数据字�
 2. **Nonprocedural DML（非过程式 DML）** ：用户只指定想要什么结果，数据库系统负责如何获取，例如：SQL 查询语言。
     - 非过程式语言是类似SQL语言只要写出想要什么结果，数据库系统会自己决定怎么查找。数据库系统会自行优化。
 
-#### SQL Query Language
+##### SQL Query Language
 
 SQL 是最流行的非过程式 DML，具有以下特点：
 - **Declarative（声明式）** ：用户只描述想要的结果，不关心实现细节。
@@ -377,7 +381,7 @@ SQL 是最流行的非过程式 DML，具有以下特点：
 select name from instructor where dept_name = 'Comp. Sci.';
 ```
 
-### Application Program Interface（API）
+#### Application Program Interface（API）
 
 SQL 不是完整编程语言，
 
@@ -385,7 +389,7 @@ SQL 不是完整编程语言，
 
 数据处理与业务逻辑分离。
 
-#### Web 应用访问数据库完整流程
+##### Web 应用访问数据库完整流程
 
 ```
 ┌──────────────────────┐
@@ -424,7 +428,7 @@ SQL 不是完整编程语言，
 ```
 
 
-#### 数据返回流程
+##### 数据返回流程
 
 ```
 数据库文件
@@ -499,11 +503,13 @@ cursor.execute("SELECT * FROM instructor")
 * 日志文件
 
 
-## Database Design
+## Database Design, Implementation, and Users
+
+### Database Design
 
 数据库设计主要有两种方法：
 
-### Entity-Relationship Model（实体-联系模型）
+#### Entity-Relationship Model（实体-联系模型）
 
 - 将企业建模为一组数据 **实体（entities）** 和 **联系（relationships）**
 - 用 **E-R 图（entity-relationship diagram）** 直观表示
@@ -525,7 +531,7 @@ cursor.execute("SELECT * FROM instructor")
 👉 E-R 模型将在 **Part Two（Chapter 6, 7）** 详细介绍。
 
 
-### **Normalization Theory（规范化理论）**
+#### **Normalization Theory（规范化理论）**
 
 **Normalization Theory** 用于 **形式化地判断哪些数据库设计是"坏"的** ，并提供检验方法。
 
@@ -555,7 +561,7 @@ cursor.execute("SELECT * FROM instructor")
 
 👉 **Normalization Theory** 将在 **Part Two（Chapter 6, 7）** 详细讨论。
 
-## Database Engine
+### Database Engine
 
 数据库系统（ **database engine** ）被划分为若干模块，每个模块负责整体系统的一部分功能。
 
@@ -566,7 +572,7 @@ cursor.execute("SELECT * FROM instructor")
 - **Transaction Management** （事务管理组件）
 
 
-### Storage Manager
+#### Storage Manager
 
 Storage Manager 是一个 **程序模块** ，提供底层数据库数据与应用程序/查询之间的接口。
 
@@ -593,7 +599,7 @@ Storage Manager 是一个 **程序模块** ，提供底层数据库数据与应�
 👉 将在 **Part Five（Chapters 12, 13, 14）** 详细介绍。
 
 
-### Query Processor
+#### Query Processor
 
 **Query Processor 的组成组件：**
 
@@ -629,7 +635,7 @@ query output
 👉 将在 **Part Six（Chapters 15, 16）** 详细介绍。
 
 
-### Transaction Management
+#### Transaction Management
 
 **Transaction** 是执行单一逻辑功能的一组操作集合。
 
@@ -640,9 +646,9 @@ query output
 
 👉 将在 **Part Seven（Chapters 17, 18, 19）** 详细介绍。
 
-## Database Users and Administrators
+### Database Users and Administrators
 
-### 系统整体架构
+#### 系统整体架构
 
 数据库系统的用户与组件层次如下：
 
@@ -666,7 +672,7 @@ query output
 ```
 
 
-### 四类数据库用户
+#### 四类数据库用户
 
 用户根据与系统交互方式的不同进行区分：
 
@@ -678,7 +684,7 @@ query output
 | **Database administrators** （数据库管理员） | 协调数据库系统的所有活动，深入了解企业信息资源与需求 | Administration tools（管理工具） |
 
 
-### Database Administrator（DBA）
+#### Database Administrator（DBA）
 
 DBA 负责协调数据库系统的所有活动，对企业的信息资源和需求有深刻理解。
 

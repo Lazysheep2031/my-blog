@@ -7,9 +7,11 @@ category: 笔记
 draft: false
 ---
 
-## Review: Dependences and Hazards
+## Instruction Dependences and Dynamic Scheduling
 
-### dependence 和 hazard 的区别
+### Review: Dependences and Hazards
+
+#### dependence 和 hazard 的区别
 
 **Dependence（相关性 / 依赖关系）** 是程序自身的属性。只要程序写出来，指令之间是否有数据传递、是否复用同一个寄存器名称、是否受分支控制，这些关系就已经存在。
 
@@ -23,9 +25,9 @@ draft: false
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202605111935213.png" alt="dependence vs hazard" style="width: 320px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### 三类主要 dependence
+#### 三类主要 dependence
 
-#### **Data Dependence（数据相关性）**
+##### **Data Dependence（数据相关性）**
 
 **Data Dependence** 指后面的指令真正需要前面指令产生的数据。
 
@@ -50,7 +52,7 @@ RAW 是真实 **Data Dependence**，不能靠简单改寄存器名字消除。�
 - stall / bubble；
 - **Dynamic Scheduling（动态调度）** 中等待操作数 ready。
 
-#### **Name Dependence（名相关）**
+##### **Name Dependence（名相关）**
 
 **Name Dependence** 指两条指令复用了同一个寄存器名字，但它们之间没有真实数据传递。
 
@@ -81,7 +83,7 @@ RAW 代表真实的数据流动，不能随便改名消掉。
 WAR / WAW 多数来自寄存器名字复用，可以通过重命名解决。
 :::
 
-#### **Control Dependence（控制相关）**
+##### **Control Dependence（控制相关）**
 
 **Control Dependence** 来自分支指令。
 
@@ -99,7 +101,7 @@ if (p2) {
 
 某些语句是否执行，取决于前面的分支条件。流水线中对应的问题是 **branch hazard / control hazard** 。
 
-### 三类主要 hazard
+#### 三类主要 hazard
 
 流水线中常见 hazard 包括：
 
@@ -115,7 +117,7 @@ if (p2) {
    - 下一条取什么指令取决于分支结果；
    - 需要 **Branch Prediction（分支预测）**、延迟槽或 stall 等机制处理。
 
-### Example
+#### Example: Identifying Hazards in an Instruction Sequence
 
 slides 给出的复习例子是：
 
@@ -155,9 +157,9 @@ FSUB.D  R6, R4, R5
 :::
 
 
-## **Dynamic Scheduling**
+### **Dynamic Scheduling**
 
-### 顺序流水线的限制
+#### 顺序流水线的限制
 
 简单流水线通常采用：
 
@@ -183,7 +185,7 @@ FADD.D  F12, F6, F14
 
 这就造成了功能部件浪费。后面的短指令本来可以先执行，却因为程序顺序被迫等待。
 
-### **Dynamic Scheduling** 的基本思想
+#### **Dynamic Scheduling** 的基本思想
 
 **Dynamic Scheduling** 的核心思想是：
 
@@ -199,7 +201,7 @@ FADD.D  F12, F6, F14
 
 这样可以提升功能部件利用率，减少无谓等待。
 
-### **Out-of-Order Execution** 带来的新问题
+#### **Out-of-Order Execution** 带来的新问题
 
 在五级整数流水线中，WAR / WAW 通常不会真正形成问题，因为读寄存器和写寄存器的位置固定，且指令顺序推进。
 
@@ -229,9 +231,9 @@ FADD.D  F6,  F8, F14
 **Scoreboard（记分牌）** 和 Tomasulo 都是在解决这个问题。
 
 
-### **Scoreboard Algorithm（记分牌算法）**
+#### **Scoreboard Algorithm（记分牌算法）**
 
-#### Example
+##### Example: Tracing Floating-Point Instructions through a Scoreboard
 
 ```
 FLD F6, 34（R2）
@@ -242,7 +244,7 @@ FDIV.D F10, F0, F6
 FADD.D F6, F8, F2
 ```
 
-#### 基本思想
+##### 基本思想
 
 **Scoreboard Algorithm** 是早期用于 **Dynamic Scheduling** 和 **Out-of-Order Execution** 的经典方法。
 
@@ -258,7 +260,7 @@ FADD.D F6, F8, F2
 
 **Scoreboard** 的目标是： **允许部分指令Out-of-Order Execution，同时由硬件检测 hazard，保证结果正确** 。
 
-#### 从 ID 拆成 IS 和 RO
+##### 从 ID 拆成 IS 和 RO
 
 在简单五级流水线中，ID 阶段通常同时完成：
 
@@ -289,7 +291,7 @@ FADD.D F6, F8, F2
 真正允许乱序的是 RO / EX 之后的推进过程。
 :::
 
-#### **Scoreboard** 的四个阶段
+##### **Scoreboard** 的四个阶段
 
 **Scoreboard** 中每条指令大致经过四个阶段：
 
@@ -300,13 +302,13 @@ FADD.D F6, F8, F2
 | EX | Execute | 按功能部件延迟执行 |
 | WB | Write Back | 是否存在 WAR；能否安全写回结果 |
 
-##### IS：检查结构冲突
+###### IS：检查结构冲突
 
 IS 阶段主要看目标功能部件是否可用。
 
 若两个 `FLD` 都需要使用 Integer / Load 部件，而该结构里只有一个 Integer 部件。因此第一条 load 占用该部件时，第二条 load 不能在第 2 拍 issue，只能等第一条 load 完成释放后再进入。
 
-##### RO：等待操作数 ready
+###### RO：等待操作数 ready
 
 RO 阶段主要看源操作数是否已经可用。
 
@@ -318,7 +320,7 @@ FMUL.D  F0, F2, F4
 
 它要读 `F2`。如果 `F2` 由前面的 `FLD F2, 45(R3)` 产生，那么它必须等 `F2` 写回后才能 RO。
 
-##### EX：执行
+###### EX：执行
 
 EX 阶段按照功能部件所需周期执行。
 
@@ -331,7 +333,7 @@ EX 阶段按照功能部件所需周期执行。
 
 不同功能部件可以并行工作，因此短指令可能先于长指令执行完。
 
-##### WB：写回并检查 WAR
+###### WB：写回并检查 WAR
 
 WB 阶段不能只看自己是否执行完，还要检查是否会破坏前面指令尚未读取的源寄存器。
 
@@ -344,11 +346,11 @@ FADD.D  F6,  F8, F2
 
 `FDIV.D` 需要读取 `F6`，`FADD.D` 要写 `F6`。如果 `FADD.D` 在 `FDIV.D` 读取 `F6` 前写回，就会形成 WAR。 **Scoreboard** 没有做 **Register Renaming**，只能让 `FADD.D` 等到 `FDIV.D` 完成 RO 后再 WB。
 
-#### 三张状态表
+##### 三张状态表
 
 **Scoreboard** 需要维护三类信息。
 
-##### Instruction Status
+###### Instruction Status
 
 记录每条指令到了哪个阶段。
 
@@ -363,7 +365,7 @@ FADD.D  F6,  F8, F2
 
 这张表主要帮助我们理解当前每条指令的进度。
 
-##### Function Component Status
+###### Function Component Status
 
 记录每个功能部件当前是否忙、正在执行什么操作、目标寄存器和源寄存器是谁、操作数是否可读。
 
@@ -393,7 +395,7 @@ FADD.D  F6,  F8, F2
 - `no` 且 `Qj/Qk != null`：operand 还没有 ready，正在等待某个功能部件产生。
 
 
-##### Register Status
+###### Register Status
 
 记录每个寄存器当前是否有尚未写回的生产者。
 
@@ -411,7 +413,7 @@ FADD.D  F6,  F8, F2
 
 上面的三张表对应第 1 个时刻（第二条 `FLD` 还没写回）。下面补上另外两个关键时刻，便于对照指令推进。
 
-##### 关键时刻 2：`FMUL.D` 准备写回
+###### 关键时刻 2：`FMUL.D` 准备写回
 
 此时 `FMUL.D` 已完成 EX 但尚未 WB，`FDIV.D` 仍在等待 `F0`，`FADD.D` 因 WAR 暂停写回。
 
@@ -436,7 +438,7 @@ FADD.D  F6,  F8, F2
 | -------- | -- | -- | -- | -- | -- | --- | --- | --- |
 | Qi | Mult1 |  |  | Add |  | Divide |  |  |
 
-##### 关键时刻 3：`FDIV.D` 准备写回
+###### 关键时刻 3：`FDIV.D` 准备写回
 
 此时除法部件仍忙，其他功能部件已空闲，寄存器状态只剩 `F10` 由 Divide 产生。
 
@@ -461,7 +463,7 @@ FADD.D  F6,  F8, F2
 | -------- | -- | -- | -- | -- | -- | --- | --- | --- |
 | Qi |  |  |  |  |  | Divide |  |  |
 
-#### **Scoreboard** 的局限
+##### **Scoreboard** 的局限
 
 **Scoreboard** 可以实现 **Out-of-Order Execution**，但它的处理方式偏保守。
 
@@ -482,9 +484,9 @@ FADD.D  F6,  F8, F2
 
 后续 Tomasulo 算法会引入 **reservation station（保留站）**、 **Common Data Bus（公共数据总线，CDB）**、硬件 **Register Renaming**，用更主动的方式减少这些等待。
 
-#### **Scoreboard** 时序填写
+##### **Scoreboard** 时序填写
 
-##### 条件
+###### 条件
 
 指令序列为：
 
@@ -513,7 +515,7 @@ FADD.D  F6, F8, F2
 - EX；
 - WB。
 
-##### 答案
+###### 答案
 
 | Instruction          |  IS |  RO |    EX |  WB |
 | -------------------- | --: | --: | ----: | --: |
@@ -526,7 +528,7 @@ FADD.D  F6, F8, F2
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202605111943951.png" alt="Scoreboard Timing" style="width: 520px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-##### `FLD F6, 34(R2)`
+###### `FLD F6, 34(R2)`
 
 第一条指令直接进入：
 
@@ -537,7 +539,7 @@ FADD.D  F6, F8, F2
 
 它占用 Integer / Load 功能部件，直到第 4 拍写回后释放。
 
-##### `FLD F2, 45(R3)`
+###### `FLD F2, 45(R3)`
 
 第二条也是 load，也要使用同一个 Integer / Load 功能部件。
 
@@ -555,7 +557,7 @@ FADD.D  F6, F8, F2
 原因在于 Integer / Load 功能部件仍被第一条 `FLD` 占用，和数据 ready 无关。
 :::
 
-##### `FMUL.D F0, F2, F4`
+###### `FMUL.D F0, F2, F4`
 
 这条指令使用乘法部件。
 
@@ -570,7 +572,7 @@ FADD.D  F6, F8, F2
 ```text
 IS = 6, RO = 9, EX = 10–19, WB = 20
 ```
-##### `FSUB.D F8, F2, F6`
+###### `FSUB.D F8, F2, F6`
 
 这条指令使用加法 / 减法部件。
 
@@ -590,7 +592,7 @@ IS = 7, RO = 9, EX = 10–11, WB = 12
 
 注意：它和 `FMUL.D` 可以同在第 9 拍 RO，因为它们进入了不同功能部件，且操作数都已经 ready。
 
-##### `FDIV.D F10, F0, F6`
+###### `FDIV.D F10, F0, F6`
 
 这条指令使用除法部件。
 
@@ -608,7 +610,7 @@ IS = 7, RO = 9, EX = 10–11, WB = 12
 IS = 8, RO = 21, EX = 22–61, WB = 62
 ```
 
-##### `FADD.D F6, F8, F2`
+###### `FADD.D F6, F8, F2`
 
 这条指令使用 Add 部件。
 
@@ -635,7 +637,7 @@ IS = 13, RO = 14, EX = 15–16, WB = 22
 
 **Scoreboard 遇到 WAR 时只能等待** 。
 
-### Tomasulo's Approach
+#### Tomasulo's Approach
 
 **Scoreboard** 可以检测 RAW / WAR / WAW，并让一部分指令 **Out-of-Order Execution**。它的问题是：
 
@@ -647,7 +649,7 @@ IS = 13, RO = 14, EX = 15–16, WB = 22
 
 也就是说，当程序中的两个指令只是碰巧用了同一个寄存器名字，但实际上没有真实数据传递时，硬件自动给它们换一个内部名字。这样就可以保留真正的数据依赖，同时消除 WAR / WAW。
 
-#### 从 **Scoreboard** 到 Tomasulo
+##### 从 **Scoreboard** 到 Tomasulo
 
 回顾一个 **name dependence** 的例子：
 
@@ -685,7 +687,7 @@ Tomasulo 要解决的问题就是：这件“看代码后手工改名”的事�
 :::
 
 
-#### 硬件结构： **Reservation Station** 与 **CDB**
+##### 硬件结构： **Reservation Station** 与 **CDB**
 
 Tomasulo 在 **Scoreboard** 的基础上改变了硬件组织方式。它减少对单一集中式控制表的依赖，在功能部件前面加入多个 **Reservation Station** 。
 
@@ -725,11 +727,11 @@ Tomasulo 在 **Scoreboard** 的基础上改变了硬件组织方式。它减少�
 - 进入 **Reservation Station** 之后，谁的操作数 ready、谁的功能部件空闲，谁就可以先执行；
 - 因此执行和写回可以乱序。
 
-#### Tomasulo 的三个阶段
+##### Tomasulo 的三个阶段
 
 Tomasulo 把指令执行分成三个主要阶段。
 
-##### Issue
+###### Issue
 
 从 instruction queue 的队首取出下一条指令。
 
@@ -746,7 +748,7 @@ Tomasulo 的 Issue 不再检查“功能部件是否忙”。
 它先检查 **Reservation Station** 是否有空位，让指令先进来；进入之后再等操作数和功能部件。
 :::
 
-##### Execute
+###### Execute
 
 当一条指令的所有源操作数都 ready，并且对应功能部件可用时，就可以执行。
 
@@ -755,7 +757,7 @@ load / store 指令有两个动作：
 1. 先计算 effective address；
 2. 再把地址放到 load buffer 或 store buffer 中，等待访存。
 
-##### Write Result
+###### Write Result
 
 当结果产生后，通过 **CDB** 广播。
 
@@ -769,7 +771,7 @@ load / store 指令有两个动作：
 
 store 指令需要特殊处理：只有当 store 的地址和要写入的数据都 ready，并且 memory unit 空闲时，才真正写内存。
 
-#### Example：硬件如何自动重命名
+##### Example: 硬件如何自动重命名
 
 老师用两条指令说明 Tomasulo 怎样自动消除 WAR，同时保留 RAW。
 
@@ -866,11 +868,11 @@ F2 = e + c
 - RAW 通过 `Qj/Qk` 保留下来；
 - WAR / WAW 通过 **Reservation Station** 名和 `Qi` 表被消除。
 
-#### Tomasulo 的三张状态表
+##### Tomasulo 的三张状态表
 
 Tomasulo 需要记录三类状态。
 
-##### Instruction Status Table
+###### Instruction Status Table
 
 记录每条指令到了哪个阶段：
 
@@ -880,7 +882,7 @@ Tomasulo 需要记录三类状态。
 
 这张表主要用于帮助理解算法，通常不是硬件中的真实结构。
 
-##### **Reservation Station** Table
+###### **Reservation Station** Table
 
 **Reservation Station** 表记录每个 **Reservation Station** 当前是否被占用，以及源操作数是否 ready。
 
@@ -899,7 +901,7 @@ Tomasulo 需要记录三类状态。
 - 如果 `Qj/Qk` 为空，说明对应操作数已经在 `Vj/Vk` 中；
 - 如果 `Qj/Qk` 不为空，说明还在等某个 **Reservation Station** 通过 **CDB** 广播结果。
 
-##### Register Status Table
+###### Register Status Table
 
 Register status table 的核心字段是 `Qi`。
 
@@ -919,7 +921,7 @@ Qi[F0] = MULT1
 
 如果 `Qi[F0]` 为空，则说明 `F0` 当前值已经在寄存器堆中，是 ready 的。
 
-#### Example：状态表变化
+##### Example: 跟踪六条浮点指令的 Tomasulo 状态表
 
 沿用六条指令：
 
@@ -933,7 +935,7 @@ FADD.D  F6, F8, F2
 ```
 
 
-##### 关键时刻 1：只有第一条 load 已经写回
+###### 关键时刻 1：只有第一条 load 已经写回
 
 此时第一条指令已经完成：
 
@@ -978,7 +980,7 @@ Register Status Table 为：
 
 这说明 Tomasulo 已经把“旧 `F6`”和“新 `F6`”区分开了。 **Scoreboard** 中 `FADD.D` 因 WAR 不能过早写 `F6`，但 Tomasulo 不需要这样等待。
 
-##### 关键时刻 2：`FMUL.D` 准备写回
+###### 关键时刻 2：`FMUL.D` 准备写回
 
 等第二条 load 写回后，`FMUL.D` 和 `FSUB.D` 都拿到了 `F2`。其中：
 
@@ -1013,7 +1015,7 @@ Register Status Table 为：
 
 此时 `FSUB.D` 和 `FADD.D` 虽然在程序顺序上排在 `FMUL.D` 和 `FDIV.D` 后面，但已经写回。这就是 Tomasulo 的 **Out-of-Order Execution** / 乱序写回。
 
-#### Tomasulo 的贡献与局限
+##### Tomasulo 的贡献与局限
 
 Tomasulo 的主要贡献：
 
@@ -1045,7 +1047,7 @@ Tomasulo 的局限也很明显：
    Tomasulo 允许 **Out-of-Order Execution** 和乱序写回。这样可能出现：后面的指令已经修改了机器状态，前面的指令却发生异常。此时程序员看到的状态可能不像按顺序执行那样干净。
 
 
-#### Tomasulo 时序填写
+##### Tomasulo 时序填写
 
 假设：
 
@@ -1114,7 +1116,9 @@ FADD.D  F6, F8, F2
 这体现了 **Out-of-Order Execution** 和乱序写回。
 
 
-## Hardware-Based Speculation
+## Speculation and Multiple Issue
+
+### Hardware-Based Speculation
 
 Tomasulo 能提高功能部件利用率，但它带来一个问题：
 
@@ -1129,7 +1133,7 @@ Tomasulo 能提高功能部件利用率，但它带来一个问题：
 
 这就需要在 Tomasulo 后面再加一个 buffer： **Reorder Buffer（重排序缓冲区，ROB）** 。
 
-### 为什么需要 **ROB**
+#### 为什么需要 **ROB**
 
 - 同学按学号 1、2、3、4、5 的顺序进入教室；
 - 教室里有多个功能部件，可以让同学乱序完成不同任务；
@@ -1148,7 +1152,7 @@ Tomasulo 能提高功能部件利用率，但它带来一个问题：
 **ROB** 的本质作用是：允许指令 **Out-of-Order Execution**，但强制指令按程序顺序 commit。
 :::
 
-### 基于硬件推测的基本结构
+#### 基于硬件推测的基本结构
 
 Hardware-Based Speculation 在 Tomasulo 基础上加入 **ROB**。
 
@@ -1167,11 +1171,11 @@ Hardware-Based Speculation 在 Tomasulo 基础上加入 **ROB**。
 
 加入 **ROB** 后， **CDB** 不再直接把结果写入最终的架构寄存器。结果先进入 **ROB**，等到该指令成为 **ROB** 队首并且前面所有指令都已经完成后，才真正 commit。
 
-### 四个阶段：IS / EX / WB / Commit
+#### 四个阶段：IS / EX / WB / Commit
 
 Hardware-Based Speculation 的指令流程变成四个阶段。
 
-##### Issue
+#### Issue
 
 从 instruction queue 中按顺序取指令。
 
@@ -1184,7 +1188,7 @@ Issue 时会同时分配：
 
 register status table 记录的内容从 **reservation station** 名改为 **ROB** entry 编号。
 
-##### Execute
+#### Execute
 
 和 Tomasulo 一样：
 
@@ -1192,13 +1196,13 @@ register status table 记录的内容从 **reservation station** 名改为 **ROB
 - 等功能部件可用；
 - ready 的指令可以 **Out-of-Order Execution**。
 
-##### Writeback
+#### Writeback
 
 执行完成后，通过 **CDB** 把结果写到 **ROB** 对应 entry 中，也会广播给等待该结果的 **Reservation Station**。
 
 区别是：此时还没有真正修改架构寄存器。
 
-##### Commit
+#### Commit
 
 **ROB** 按程序顺序检查队首指令。
 
@@ -1215,7 +1219,7 @@ Commit 是“这个结果正式成为程序可见状态”。
 这两个阶段不能混在一起。
 :::
 
-### **ROB** 记录什么
+#### **ROB** 记录什么
 
 **ROB** 需要记录每条已经 issue 但尚未 commit 的指令。
 
@@ -1251,7 +1255,7 @@ ROB[F0] = #3
 表示 `F0` 的最新值将由 **ROB** 第 3 项产生。
 
 
-### Example
+#### Example: Reorder Buffer State at FMUL.D Commit
 
 `FMUL.D` 准备 commit 时的状态
 
@@ -1305,7 +1309,7 @@ register status table ：
 
 所以 **ROB** 把“乱序写回”重新整理成“顺序提交”。
 
-### Hardware-Based Speculation 时序填写
+#### Hardware-Based Speculation 时序填写
 
 同一组执行延迟下，加入 **ROB** 后，前面的 Issue / Execute / Writeback 和 Tomasulo 基本相同。区别在于多了 Commit 阶段。
 
@@ -1352,7 +1356,7 @@ Out-of-Order Execution / Writeback.
 
 这就是 precise exception 的关键。
 
-### 三种方法对比
+#### 三种方法对比
 
 | 方法 | Issue | Execute | Writeback | Commit / 完成 | WAR / WAW | 精确异常 |
 |---|---|---|---|---|---|---|
@@ -1361,7 +1365,7 @@ Out-of-Order Execution / Writeback.
 | Tomasulo + **ROB** | 顺序 | 乱序 | 乱序 | 顺序 commit | 通过重命名消除 | 可以保证 |
 
 
-## Exploiting ILP Using **Multiple Issue（多发射／多流出）** and Static Scheduling
+### Exploiting ILP Using **Multiple Issue（多发射／多流出）** and Static Scheduling
 
 前面讨论的 **Dynamic Scheduling**、 **Register Renaming** 和 **ROB**，重点在于 **减少依赖造成的等待** ：只要一条指令的操作数已准备好，就允许它越过阻塞指令先执行。  
 接下来进一步提高性能的方法是 **Multiple Issue** ：让处理器在一个 clock cycle 内发射多条指令，从而直接降低理想 CPI、提高 IPC。
@@ -1379,7 +1383,7 @@ $$
 - 功能部件、寄存器端口、旁路网络和写回通路是否足够；
 - 分支判断、Load Delay、 **Cache Miss（缓存未命中）** 等长延迟事件是否阻塞执行。
 
-### 从 Single-Issue 到 **Multiple-Issue**
+#### 从 Single-Issue 到 **Multiple-Issue**
 
 在普通单发射流水线中，每个 cycle 最多只有一条新指令进入流水线。 **Multiple Issue** 处理器希望在同一 cycle 发射两条甚至更多指令，例如：
 
@@ -1401,9 +1405,9 @@ cycle 3: issue I5, I6
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260526112851.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### 两类 **Multiple-Issue** Processor
+#### 两类 **Multiple-Issue** Processor
 
-#### **Superscalar（超标量）**
+##### **Superscalar（超标量）**
 
 **Superscalar** 处理器每周期可发射的指令数目是不固定的：处理器设定一个发射上限，实际能发射几条取决于当前指令是否独立、资源是否可用。
 
@@ -1418,7 +1422,7 @@ cycle 3: issue I5, I6
 
 **Superscalar** 是通用处理器中最成功的 **Multiple Issue** 实现方式。
 
-#### **Very Long Instruction Word（超长指令字，VLIW）**： **Very Long Instruction Word**
+##### **Very Long Instruction Word（超长指令字，VLIW）**： **Very Long Instruction Word**
 
 **VLIW** 把若干个能够并行执行的操作在编译阶段打包成一条很长的指令，通常也称为一个 **instruction packet** 。
 
@@ -1435,7 +1439,7 @@ cycle 3: issue I5, I6
 **VLIW** 的核心是： **编译器在编译时把并行性写进指令包** 。
 :::
 
-### **Multiple Issue** 实现方式对比
+#### **Multiple Issue** 实现方式对比
 
 常见 **Multiple Issue** 处理器归纳为以下几类：
 
@@ -1449,7 +1453,7 @@ cycle 3: issue I5, I6
 
 **Multiple Issue** 越宽，理想 IPC 越高；同时，依赖检测、寄存器端口、功能部件数量、写回通路和功耗都会迅速增加。
 
-### Static-Scheduled **Superscalar**
+#### Static-Scheduled **Superscalar**
 
 静态调度的 **Superscalar** 仍然由处理器在发射时检查冲突，但指令重排主要依赖编译器完成。
 
@@ -1460,7 +1464,7 @@ cycle 3: issue I5, I6
 - 再检查这些候选指令与流水线中尚未完成指令之间的冲突；
 - 最终可能发射整个 packet，也可能只发射其中一部分。
 
-#### MIPS 式双发射
+##### MIPS 式双发射
 
 用一个较简单的静态双发射方案说明硬件需求：
 
@@ -1484,11 +1488,11 @@ cycle 3: issue I5, I6
 - 浮点寄存器文件需要增加读写端口；
 - 流水线中同时存在的指令增多， **forwarding** / bypass 通路必须扩展。
 
-### Dynamic-Scheduled **Multiple Issue**
+#### Dynamic-Scheduled **Multiple Issue**
 
 静态调度很难覆盖运行时才能确定的等待，例如 **Cache Miss**、分支结果和动态依赖。因此， **Multiple Issue** 通常还会与 **Dynamic Scheduling** 结合。
 
-#### Extended Tomasulo：双发射
+##### Extended Tomasulo：双发射
 
 将 Tomasulo 扩展到双发射处理器时，采用了一个简化模型：
 
@@ -1510,7 +1514,7 @@ Multiple Issue：每个 cycle 放入更多候选指令
 Dynamic Scheduling：从候选指令中动态挑选可执行者
 ```
 
-#### Example：向量元素加标量
+##### Example: 向量元素加标量
 
 给出如下循环：把常数 1（标量）加到向量的每个元素上。
 
@@ -1534,7 +1538,7 @@ Loop:
 
 本例只涉及 integer / load / store，因此浮点槽位处于空闲状态。
 
-#### 不带 **ROB**：分支之后的指令不能提前执行
+##### 不带 **ROB**：分支之后的指令不能提前执行
 
 首先考虑使用 Tomasulo，但 **不加入 ROB，也不进行推测执行** 。  
 此时下一轮循环的 `LD` 虽然可以被取出和 issue，但必须等待上一轮 `BNE` 的执行结果确认之后才能真正开始执行。
@@ -1565,7 +1569,7 @@ Loop:
 - 主要瓶颈是 **Data Dependence分支** 与 **整数 ALU 争用** ：地址计算与整数运算挤在同一部件上。
 - 改进思路是增加一个 adder，把地址计算功能从 ALU 中分离。
 
-#### 带 **ROB** 与推测执行：跨过分支继续执行
+##### 带 **ROB** 与推测执行：跨过分支继续执行
 
 若在双发射 Tomasulo 上进一步加入 **ROB** 与 **branch prediction**，则处理器可以在分支尚未最终提交前，对后续循环迭代进行 **推测执行** ：
 
@@ -1614,7 +1618,7 @@ $$
 同时用 ROB 保证最终仍按顺序提交。
 ```
 
-### **VLIW** 的静态调度
+#### **VLIW** 的静态调度
 
 **VLIW** 通过编译器把可以并行执行的操作打包成一条长指令。每个 operation slot 对应一种功能部件，因此一个 **VLIW** instruction 可以在同一 cycle 内驱动多个部件同时工作。
 
@@ -1628,7 +1632,7 @@ $$
 | `FP Instruction 2` | 第二个浮点操作 |
 | `Integer / Branch Instruction` | 整数运算或分支 |
 
-#### Example： **Loop Unrolling（循环展开）** 后的 **VLIW** 打包
+##### Example: **Loop Unrolling（循环展开）** 后的 **VLIW** 打包
 
 以 **Loop Unrolling** 后的向量加标量程序为例：一次处理 7 个元素。  
 
@@ -1710,7 +1714,7 @@ $$
 $$
 
 
-#### **VLIW** 的局限
+##### **VLIW** 的局限
 
 **VLIW** 将调度压力转移给编译器，硬件可以较简单，但也带来明显限制：
 
@@ -1726,7 +1730,7 @@ $$
 2. 实现 **Multiple Issue**、冲突检测和并行通路的硬件复杂度；
 3. **Superscalar** 或 **VLIW** 各自技术路线的固有限制。
 
-### **Superpipelining（超流水）** Processor
+#### **Superpipelining（超流水）** Processor
 
 **Superpipelining** 采用另一种提高吞吐率的方法：把原有 pipeline stage 进一步细分，使处理器可以在小于一个原始 clock cycle 的时间间隔内流入下一条指令。
 
@@ -1748,7 +1752,7 @@ $$
   <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260526160248.png" style="width: 420px; max-width: 48%; height: auto;" />
 </div>
 
-#### MIPS R4000：八段 Superpipeline
+##### MIPS R4000：八段 Superpipeline
 
 **SGI MIPS R4000** 作为典型 **Superpipelining** 处理器。其整数核心采用 8 段流水：
 
@@ -1779,7 +1783,7 @@ R4000 中与该结构相关的硬件包括：
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260526160503.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260526160523.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### 深流水仍然存在 Load Delay
+##### 深流水仍然存在 Load Delay
 
 Superpipeline 可以提高流水吞吐率，但不能消除数据依赖。
 
@@ -1796,7 +1800,7 @@ EX → DF → DS → TC → WB
 因此 **Superpipelining**、 **Multiple Issue** 与 **Dynamic Scheduling** 常常需要协同使用。
 :::
 
-### <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260526160535.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />方法对比
+#### <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260526160535.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />方法对比
 
 | 方法 | 每周期进入流水线的指令数 | 并行性由谁发现 | 是否支持 **Out-of-Order Execution** | 主要优势 | 主要限制 |
 |---|---:|---|---|---|---|

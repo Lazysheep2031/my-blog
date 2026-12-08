@@ -7,7 +7,9 @@ category: 笔记
 draft: false
 ---
 
-## SQL Overview
+## Defining Tables and Writing Queries
+
+### SQL Overview
 
 SQL 是 **Structured Query Language** ，也就是结构化查询语言。
 
@@ -23,9 +25,9 @@ SQL 是 **Structured Query Language** ，也就是结构化查询语言。
 > 关系数据库的通用工作语言。
 
 
-### DDL 与 DML
+#### DDL 与 DML
 
-#### 1. DDL
+##### 1. DDL
 
 DDL 是 **Data Definition Language** ，数据定义语言。
 
@@ -49,7 +51,7 @@ DDL 不只是定义列名和类型，理论上还可以描述：
 - `alter table`
 - `drop table`
 
-#### 2. DML
+##### 2. DML
 
 DML 是 **Data Manipulation Language** ，数据操作语言。
 
@@ -72,11 +74,11 @@ DML 是 **Data Manipulation Language** ，数据操作语言。
 > DDL 决定表的规则，DML 决定表里的数据怎么动。
 
 
-## Data Definition
+### Data Definition
 
 这一部分回答的是： **关系在 SQL 里到底怎么定义出来。**
 
-### 数据类型
+#### 数据类型
 
 **字符串类型**
 
@@ -157,7 +159,7 @@ interval '1' day
 
 > 在 **Relational Model（关系模型）** 里说属性属于某个域，到了 SQL 里就具体落成这一列是什么数据类型。
 
-### `create table` 与常见约束
+#### `create table` 与常见约束
 
 **`create table`**
 
@@ -383,7 +385,7 @@ values ('10211', null, 'Biology', 66000);
 如果某列声明了 `not null`，那这种插入就会出问题。
 
 
-### 表结构修改语句
+#### 表结构修改语句
 
 这三个命令非常容易混。
 
@@ -434,9 +436,9 @@ alter table r drop A;
 也就是说，理论上能写，实际数据库支持程度可能不同。
 
 
-## Basic Query Structure
+### Basic Query Structure
 
-### 查询骨架
+#### 查询骨架
 
 典型形式是：
 
@@ -572,7 +574,7 @@ where dept_name = 'Comp. Sci.' and salary > 80000;
 - 只保留满足条件的那些
 
 
-### 条件、去重与范围判断
+#### 条件、去重与范围判断
 
 **`and / or / not`**
 
@@ -669,7 +671,7 @@ where instructor.ID = teaches.ID
 
 
 
-### 多表查询的基本直觉
+#### 多表查询的基本直觉
 
 比如查询所有授过课的教师姓名和所授课程号：
 
@@ -689,9 +691,11 @@ where instructor.ID = teaches.ID;
 > 多表查询是先组合，再按关联条件筛掉无关组合。
 
 
-## Additional Basic Operations
+## Operations on SQL Results
 
-### 连接操作
+### Additional Basic Operations
+
+#### 连接操作
 
 **为什么会出现 `join`**
 
@@ -863,7 +867,7 @@ where student.dept_name <> course.dept_name;
 - 最后比较学生所在系和课程所属系
 
 
-### 重命名、模式匹配与排序
+#### 重命名、模式匹配与排序
 
 **`as`：重命名**
 
@@ -1043,9 +1047,9 @@ limit 0, 3
 这类写法在实际系统里很常见，不过不同数据库的细节语法可能略有差异。
 
 
-## Set Operations And Duplicate Semantics
+### Set Operations And Duplicate Semantics
 
-### 集合运算
+#### 集合运算
 
 **SQL 默认为什么允许重复**
 
@@ -1063,7 +1067,7 @@ limit 0, 3
 - `intersect`
 - `except`
 
-#### union
+##### union
 
 例如找 2009 Fall 或 2010 Spring 开过的课程：
 
@@ -1079,7 +1083,7 @@ union
 
 表示并集。
 
-#### intersect
+##### intersect
 
 例如找两个学期都开过的课程：
 
@@ -1095,7 +1099,7 @@ intersect
 
 表示交集。
 
-#### except
+##### except
 
 例如找 2009 Fall 开过但 2010 Spring 没开过的课程：
 
@@ -1136,9 +1140,9 @@ except
 > SQL 对重复是有精确定义的，不是随便处理。
 
 
-## Null Values
+### Null Values
 
-### `null` 的含义与影响
+#### `null` 的含义与影响
 
 **`null` 是什么**
 
@@ -1213,24 +1217,24 @@ salary is null
 ```
 
 
-### **Three-Valued Logic（三值逻辑）**
+#### **Three-Valued Logic（三值逻辑）**
 
 因为有 `null`，SQL 不是普通二值逻辑，而是 **Three-Valued Logic**。
 
 
-#### OR
+##### OR
 
 - `unknown or true = true`
 - `unknown or false = unknown`
 - `unknown or unknown = unknown`
 
-#### AND
+##### AND
 
 - `true and unknown = unknown`
 - `false and unknown = false`
 - `unknown and unknown = unknown`
 
-#### NOT
+##### NOT
 
 - `not unknown = unknown`
 
@@ -1248,11 +1252,13 @@ salary is null
 所以很多为什么这条记录没查出来的问题，本质上都是 `null` 导致条件变成了 `unknown`。
 
 
-## **Aggregate Functions（聚合函数）**
+## Aggregation, Subqueries, and Updates
+
+### **Aggregate Functions（聚合函数）**
 
 > 如果我不只是想看单条记录，而是想做统计，该怎么办？
 
-### 常见 **Aggregate Function**
+#### 常见 **Aggregate Function**
 
 5 个最基本的 **Aggregate Function**：
 
@@ -1269,7 +1275,7 @@ salary is null
 
 **基本例子**
 
-#### 求平均工资
+##### 求平均工资
 
 ```sql
 select avg(salary)
@@ -1283,7 +1289,7 @@ where dept_name = 'Comp. Sci.';
 - 再看这些人的 `salary`
 - 对这一列求平均
 
-#### 统计开课教师人数
+##### 统计开课教师人数
 
 ```sql
 select count(distinct ID)
@@ -1296,7 +1302,7 @@ where semester = 'Spring' and year = 2010;
 - 先去重
 - 再计数
 
-#### 统计 course 表的元组数
+##### 统计 course 表的元组数
 
 ```sql
 select count(*)
@@ -1306,7 +1312,7 @@ from course;
 `count(*)` 表示统计行数。
 
 
-### `group by / having`
+#### `group by / having`
 
 **`group by`：先分组，再统计**
 
@@ -1371,12 +1377,12 @@ having avg(salary) > 42000;
 
 **`where` 和 `having` 的区别**
 
-#### where
+##### where
 
 - 在分组前过滤行
 - 作用对象是单条记录
 
-#### having
+##### having
 
 - 在分组后过滤组
 - 作用对象是一个分组的统计结果
@@ -1402,9 +1408,9 @@ order by cnt;
 - `having count(*) > 10`：只保留人数超过 10 的组
 
 
-### **Aggregate Function** 与 `null`
+#### **Aggregate Function** 与 `null`
 
-#### 1. `sum(salary)` 会忽略 `null`
+##### 1. `sum(salary)` 会忽略 `null`
 
 ```sql
 select sum(salary)
@@ -1413,7 +1419,7 @@ from instructor;
 
 如果某些工资是 `null`，它们不会参与求和。
 
-#### 2. 除 `count(*)` 外，其他 **Aggregate Function** 都忽略聚合列中的 `null`
+##### 2. 除 `count(*)` 外，其他 **Aggregate Function** 都忽略聚合列中的 `null`
 
 也就是说：
 
@@ -1424,7 +1430,7 @@ from instructor;
 
 都不会把 `null` 当普通值参与计算。
 
-#### 3. 如果一整组全是 null
+##### 3. 如果一整组全是 null
 
 - `count` 返回 `0`
 - 其他聚合返回 `null`
@@ -1451,9 +1457,9 @@ having count(distinct name) = count(ID);
 - 那么不同姓名个数就等于学生总人数
 
 
-## Nested **Subqueries**
+### Nested **Subqueries**
 
-### **Subquery** 的作用
+#### **Subquery** 的作用
 
 > **Subquery** 是嵌套在另一个查询中的 `select-from-where` 表达式。
 
@@ -1468,7 +1474,7 @@ having count(distinct name) = count(ID);
 > 先用一个查询算出一个中间结果，再让外层查询拿这个结果继续判断。
 
 
-### 集合成员测试与集合比较
+#### 集合成员测试与集合比较
 
 **`in`：属于某个集合**
 
@@ -1596,7 +1602,7 @@ where salary > all (
 - 集合比较用 `some / all`
 
 
-### **Scalar Subquery（标量子查询）** 与存在性测试
+#### **Scalar Subquery（标量子查询）** 与存在性测试
 
 **Scalar Subquery**
 
@@ -1718,7 +1724,7 @@ where unique (
 如果再加上 `exists`，就能把至多一次改成恰好一次。
 
 
-### `from` **Subquery**、`lateral` 与 `with`
+#### `from` **Subquery**、`lateral` 与 `with`
 
 **`from` Subquery**
 
@@ -1837,11 +1843,11 @@ where dept_total.value >= dept_total_avg.value;
 > 给中间结果起名字，像搭积木一样组织复杂查询。
 
 
-## Modification Of The Database
+### Modification Of The Database
 
 前面主要是查，这一部分开始讲改。
 
-### delete
+#### delete
 
 **删除整张表中的所有元组**
 
@@ -1897,7 +1903,7 @@ SQL 采用的语义是：
 这说明 SQL 在修改语句中也很强调语义稳定。
 
 
-### `insert`
+#### `insert`
 
 **`insert ... values`**
 
@@ -1967,7 +1973,7 @@ from table1;
 > 先把源结果确定好，再统一插入。
 
 
-### `update`
+#### `update`
 
 `update` 用来修改已有元组的值。
 

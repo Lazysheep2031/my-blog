@@ -82,7 +82,7 @@ FLAG | Header | Payload | Trailer | FLAG
 
 问题是： **数据本身也可能包含 FLAG。** 为使任意数据都能传输，需要使用 **Byte Stuffing** ：数据中的 FLAG 前加一个转义字节 `ESC`；数据中的 ESC 前也加一个 ESC。接收端遇到 ESC 时，去掉转义用的 ESC，把紧随其后的字节作为普通数据处理。
 
-##### Examples
+##### Example: Escaping Flag and Escape Bytes
 
 ```text
 原始数据           填充后
@@ -128,7 +128,7 @@ $$
 
 真正的边界 FLAG 保持原样。这样，帧内部就不会未经处理地出现与边界完全相同的 `01111110`。
 
-##### Examples
+##### Example: Stuffing Bits in a Flag Pattern
 
 **数据中恰好出现 FLAG 的位型：**
 
@@ -264,7 +264,7 @@ $$
 
 </details>
 
-##### Example
+##### Example: Four Valid Codewords
 
 **Four Valid Codewords**
 
@@ -356,7 +356,7 @@ $$
 
 **快速编码方法** ：将所有取值为 1 的 **数据位的位置号** 转成二进制，再逐位异或；所得结果按高位到低位写入 $p_8,p_4,p_2,p_1$ 等相应校验位置。
 
-##### Example
+##### Example: Encoding an 8-Bit Message
 
 **Encoding an 8-Bit Message**
 
@@ -551,7 +551,7 @@ NASA 二进制 **Convolutional Code** 的应用图，每输入 1 位产生 2 位
 
 该码的 $d_{\min}=2$，保证检出 1 位错误，不能保证纠正任何一位错误。
 
-##### Example
+##### Example: Error Correction versus Detection and Retransmission
 
 **Error Correction versus Detection and Retransmission**
 
@@ -649,7 +649,7 @@ $$
 
 **接收端** ：把数据与收到的 **Checksum** 一起累加并回卷；结果为 `FFFF`，等价于再取反得到 `0000`，表示校验通过。
 
-##### Example
+##### Example: Computing and Checking the Checksum
 
 **Computing and Checking the Checksum**
 
@@ -741,7 +741,7 @@ $$
 
 接收端用同一个 $P$ 去除收到的完整码字。余数非零表示检测到错误；余数为零表示通过本次 **CRC** 检查。
 
-###### Example
+###### Example: CRC Long Division
 
 **CRC Long Division**
 
@@ -1084,7 +1084,7 @@ $$
 
 发送窗口与接收窗口的大小、上下边界不必相同。例如，接收方已经收到一帧并推进窗口时，ACK 可能仍在途中，发送方尚未推进。
 
-###### Example
+###### Example: A Window of Size One
 
 **A Window of Size One**
 
@@ -1170,7 +1170,7 @@ s.seq  = next_frame_to_send
 s.ack  = 1 - frame_expected
 ```
 
-##### Example
+##### Example: Normal and Simultaneous Starts
 
 **Normal and Simultaneous Starts**
 
@@ -1216,7 +1216,7 @@ A → B：(0, 1, A2)
 
 **Stop-and-Wait的主要效率问题是：Propagation Delay（传播时延）较长时，链路的大量时间花在等待 ACK。** 窗口扩大后，可以在等待前面帧的确认期间继续发送后面的帧，形成 **流水线（Pipelining）** 。
 
-##### Example
+##### Example: A Satellite Channel
 
 **A Satellite Channel**
 
@@ -1414,7 +1414,7 @@ while between(ack_expected, r.ack, next_frame_to_send):
 
 每次事件处理后，根据发送缓冲是否已满，启用或暂停网络层继续向下交付分组。
 
-##### Example
+##### Example: Go-Back-N Frame and ACK Sequences
 
 1. **Normal Case**
 
@@ -1525,7 +1525,7 @@ $$
 
 **协议 6 仍使用累计 ACK，并加入 NAK 与独立 ACK 定时器。** “ **SR** ”主要体现在保留乱序帧、只重传具体需要恢复的帧；不能把它直接等同于“每个乱序帧都独立确认”。图中的 ACK5，要等帧 2 的缺口补齐后才发出。
 
-##### Example
+##### Example: Buffering Out-of-Order Frames
 
 **Buffering Out-of-Order Frames**
 
@@ -1728,7 +1728,7 @@ $$
 
 </details>
 
-## Examples of Data Link Protocols
+## Data Link Protocols in Practice
 
 两种点对点场景是： **Synchronous Optical Network（同步光网络，SONET） 光纤链路连接运营商不同位置的路由器；Asymmetric Digital Subscriber Line（非对称数字用户线，ADSL） 利用电话网Local Loop（本地环路）连接用户与运营商。**
 

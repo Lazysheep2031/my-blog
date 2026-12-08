@@ -7,9 +7,11 @@ category: 笔记
 draft: false
 ---
 
-## Background
+## Memory Management and Contiguous Allocation
 
-### Main Memory and Memory Hierarchy
+### Background
+
+#### Main Memory and Memory Hierarchy
 
 **主存管理** 要解决三个问题：内存如何分配，程序地址如何转换，以及不同进程之间如何隔离。
 
@@ -26,7 +28,7 @@ CPU 寄存器 → Cache → 主存 → 磁盘
 
 内存计算统一按字节编址，使用二进制容量：$1\text{ KiB}=2^{10}\text{ B}$，$1\text{ MiB}=2^{20}\text{ B}$，$1\text{ GiB}=2^{30}\text{ B}$。
 
-### Memory Hardware
+#### Memory Hardware
 
 存储器需要用可以区分的物理状态表示信息，例如磁化状态、电路状态、电荷或材料相态。
 
@@ -41,7 +43,7 @@ $$
 **相变存储器（Phase-Change Memory）与 3D XPoint** 是探索速度、容量和非易失性之间取舍的例子。
 
 
-### Base and Limit Registers
+#### Base and Limit Registers
 
 在最简单的连续分配模型中，一个进程占据一整块连续物理内存。
 
@@ -57,7 +59,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261106211611.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### Example
+##### Example: Computing the Address Range from Base and Limit
 
 **Base = 300040，Limit = 120900，进程可以访问哪些Physical Address？**
 
@@ -74,7 +76,7 @@ $$
 
 如果进程通过 `new` 申请更多空间，而相邻区域已被其他进程占用，就很难直接扩大原来的连续区域。这也是后面引入分页的原因。
 
-### **Address Binding（地址绑定）**
+#### **Address Binding（地址绑定）**
 
 **Address Binding** 将一种地址表示映射为另一种地址表示。
 
@@ -88,7 +90,7 @@ $$
 
 **执行时绑定（Execution Time）**：运行期间仍允许改变物理位置，每次访问时由硬件完成地址映射，需要 **Memory-Management Unit（内存管理单元，MMU）** 等硬件支持。
 
-### Multistep Processing of a User Program
+#### Multistep Processing of a User Program
 
 ```text
 源程序
@@ -107,7 +109,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261106211648.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Logical vs. **Physical Address** Space
+#### Logical vs. **Physical Address** Space
 
 **Logical Address（逻辑地址，也称虚拟地址）**：CPU 执行程序时产生的地址。
 
@@ -117,7 +119,7 @@ $$
 
 在编译时或装入时完成 **Physical Address** 绑定的简单模型中，两者相同；执行时绑定则允许 **Logical Address** 与 **Physical Address** 不同。程序使用 **Logical Address**，硬件负责完成映射。
 
-### **Memory-Management Unit**
+#### **Memory-Management Unit**
 
 **MMU** 完成运行时地址转换。
 
@@ -143,7 +145,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261106211728.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### Example
+##### Example: Translating a Logical Address with a Relocation Register
 
 **重定位寄存器为 14000，CPU 访问Logical Address 346。**
 
@@ -160,13 +162,13 @@ $$
 
 </details>
 
-### **Dynamic Loading（动态装载）**
+#### **Dynamic Loading（动态装载）**
 
 **Dynamic Loading**：子程序被调用时才装入内存，未使用的子程序不占用主存。
 
 适合包含大量低频功能的程序，例如异常处理代码。
 
-### **Dynamic Linking**
+#### **Dynamic Linking**
 
 **Dynamic Linking**：将链接工作推迟到运行时，常用于共享库。
 
@@ -178,9 +180,9 @@ $$
 
 多个进程可以共享同一份库代码，减少可执行文件和内存中的重复副本。兼容的库更新也可以避免重新链接所有应用。
 
-## Swapping
+### Swapping
 
-### Swap Out and Swap In
+#### Swap Out and Swap In
 
 **交换（Swapping）** 将进程暂时移到后备存储，需要继续执行时再调回主存。
 
@@ -195,7 +197,7 @@ $$
 
 **Priority Scheduling（优先级调度）** 可以使用 **Roll Out / Roll In**：先换出低优先级进程，让高优先级进程进入内存运行。
 
-### Cost and Relocation
+#### Cost and Relocation
 
 交换的主要开销来自数据传输。忽略定位等固定开销时：
 
@@ -216,15 +218,15 @@ $$
 
 </details>
 
-### Swapping with Paging
+#### Swapping with Paging
 
 整进程交换搬运的是整个内存映像。分页交换可以只换出某些页面，需要访问时再换入，减少每次搬运的数据量。
 
 交换空间利用磁盘缓解主存压力，但磁盘访问仍明显慢于主存。**交换是在容量和性能之间作取舍，不能把交换空间看成等速增加的 RAM。**
 
-## Contiguous Memory Allocation
+### Contiguous Memory Allocation
 
-### Memory Layout and Protection
+#### Memory Layout and Protection
 
 **Contiguous Allocation（连续内存分配）** 要求每个进程占据一整块连续的 **Physical Address** 区域。
 
@@ -244,13 +246,13 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261106212007.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Multiple-Partition Allocation
+#### Multiple-Partition Allocation
 
 **空洞（Hole）** 是尚未分配的连续内存区域。进程到达时，从足够大的空洞中划出一部分；进程退出后归还空间，相邻空洞可以合并。
 
 操作系统需要记录已分配区域和空闲区域。
 
-#### Example
+##### Example: Free Space after Process 8 Exits
 
 **进程 8 退出后，空闲空间如何变化？**
 
@@ -269,7 +271,7 @@ $$
 
 </details>
 
-### Dynamic Storage-Allocation Problem
+#### Dynamic Storage-Allocation Problem
 
 面对大小为 $n$ 的请求，从空闲块列表中选哪一块？
 
@@ -290,7 +292,7 @@ $$
 
 </details>
 
-#### Example
+##### Example: Comparing First Fit, Best Fit, and Worst Fit
 
 **连续申请多个内存块。**
 
@@ -323,7 +325,7 @@ $$
 
 </details>
 
-### Fragmentation
+#### Fragmentation
 
 **External Fragmentation（外部碎片）**：空闲空间分散在已分配区域之间，空闲总量足够，但缺少满足请求的连续区域。
 
@@ -331,7 +333,7 @@ $$
 
 **尚未分配的零散空洞属于External Fragmentation；已分配块内部的空余属于Internal Fragmentation。**
 
-### **Compaction（紧缩）**
+#### **Compaction（紧缩）**
 
 **Compaction** 通过移动内存中的内容，将分散空洞合并成一块大的连续空间。
 
@@ -346,9 +348,11 @@ I/O 是另一个限制：如果设备正在向某个物理位置写入，不能�
 
 **Compaction** 主要处理 **External Fragmentation**。另一条思路是允许进程使用 **不连续的物理内存**，即后面的分页。
 
-## Paging
+## Paging and Page Tables
 
-### Pages and Frames
+### Paging
+
+#### Pages and Frames
 
 **分页（Paging）** 将 **Logical Address** 空间划分为固定大小的页（Page），将物理内存划分为相同大小的页框（Frame）。
 
@@ -356,7 +360,7 @@ I/O 是另一个限制：如果设备正在向某个物理位置写入，不能�
 
 基本分页模型中，运行一个 $n$ 页的程序，需要找到 $n$ 个空闲页框，并建立对应的页表。页大小通常取 2 的幂，便于按位拆分地址。
 
-### Address Translation Scheme
+#### Address Translation Scheme
 
 设 **Logical Address** 共 $m$ 位，页大小为 $S=2^n$ 字节：
 
@@ -388,7 +392,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261106212214.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Example
+##### Example: Translating Four Logical Pages with a Page Table
 
 1. **四个逻辑页分散到不同物理页框。**
 
@@ -432,11 +436,11 @@ $S=4$，页内偏移占 2 位。逻辑页数为 4， **Logical Address** 共 4 �
 
 </details>
 
-### Free Frames
+#### Free Frames
 
 操作系统维护空闲页框列表，分配后把对应页框号写入进程页表。
 
-#### Example
+##### Example: Allocating Four Pages from a Free-Frame List
 
 **空闲列表为 `[14, 13, 18, 20, 15]`，新进程需要四页。**
 
@@ -458,7 +462,7 @@ page 3 → frame 20
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261106212316.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### **Internal Fragmentation** and Page Size
+#### **Internal Fragmentation** and Page Size
 
 设进程需要 $N$ 字节、页大小为 $S$：
 
@@ -471,7 +475,7 @@ $$
 
 **页小**： **Internal Fragmentation** 较少，页表项较多。**页大**：页表较小、批量传输有利，但 **Internal Fragmentation** 可能增多。
 
-#### Example
+##### Example: Computing Internal Fragmentation with 2 KiB Pages
 
 **页面大小为 2048 字节，进程大小为 72766 字节。**
 
@@ -490,7 +494,7 @@ $$
 
 </details>
 
-### Hardware Implementation of Page Table
+#### Hardware Implementation of Page Table
 
 页表较小时可以用高速寄存器实现；页表较大时，通常放在主存中。
 
@@ -515,7 +519,7 @@ $$
 
 这就是两次访存问题。此处只考虑单级页表，不计其他缓存。
 
-### **Translation Lookaside Buffer（快表，TLB）**
+#### **Translation Lookaside Buffer（快表，TLB）**
 
 **TLB** 缓存近期使用的地址映射。其基本表项包含页号和页框号，使用关联查找，可以并行比较候选项。
 
@@ -536,13 +540,13 @@ $$
 
 </details>
 
-### Address-Space Identifiers
+#### Address-Space Identifiers
 
 不同进程可能使用相同的虚拟页号， **TLB** 需要区分映射属于哪个地址空间。
 
 **Address Space Identifier（地址空间标识，ASID）** 与页号共同标识一条映射。带 **ASID** 的表项可以在进程切换后继续保留；没有相应区分机制时，切换地址空间通常需要清除旧映射。
 
-### **Effective Access Time（有效访问时间，EAT）**
+#### **Effective Access Time（有效访问时间，EAT）**
 
 设 **TLB** 查询时间为 $t$，一次主存访问为 $m$，命中率为 $\alpha$。采用串行查询、单级页表、无缺页的模型：
 
@@ -567,7 +571,7 @@ $$
 =2+\epsilon-\alpha\quad(\mu s)}.
 $$
 
-#### Example
+##### Example: Computing Effective Access Time at a 95% TLB Hit Rate
 
 **$m=200\text{ ns}$，$t=20\text{ ns}$，命中率为 95%。**
 
@@ -601,7 +605,7 @@ $$
 
 </details>
 
-### Memory Protection
+#### Memory Protection
 
 页表项除了页框号，还可以保存访问权限和有效信息。
 
@@ -609,7 +613,7 @@ $$
 
 **Valid–Invalid Bit（有效—无效位）** 在这里表示页面是否属于进程的合法 **Logical Address** 空间：`v` 为合法页，`i` 为非法页。后续按需分页还涉及页面是否驻留，两种判断需要区分。
 
-#### Example
+##### Example: Testing Page Validity in a 14-Bit Address Space
 
 **程序只使用Logical Address 0～10468，页大小为 2 KiB，逻辑空间共 14 位。**
 
@@ -632,13 +636,13 @@ $$
 
 </details>
 
-### Shared Pages
+#### Shared Pages
 
 多个进程的页表项可以指向同一物理页框，实现共享。
 
 只读的可重入代码在执行中不修改自身，可以共享一份副本；每个进程仍保留自己的数据和运行状态。
 
-#### Example
+##### Example: Sharing Editor Code across Three Processes
 
 **三个编辑器进程共享代码，保留独立数据。**
 
@@ -662,9 +666,9 @@ P3 页表：     3    4    6    2
 
 </details>
 
-## Structure of the Page Table
+### Structure of the Page Table
 
-### Hierarchical Page Tables
+#### Hierarchical Page Tables
 
 **Virtual Address Space（虚拟地址空间）** 很大时，完整线性页表本身也很大，而且很多表项根本没有对应的已使用页面。
 
@@ -710,7 +714,7 @@ $$
 
 如果表项保存的是下级页表的页框号，需先乘页大小，才能得到它的基址。
 
-#### Example
+##### Example: Splitting a 32-Bit Address across Two Page-Table Levels
 
 1. **32-bit Logical Address，页大小为 1 KiB，采用 $12:10:10$ 的二级地址划分。**
 
@@ -804,7 +808,7 @@ $$
 
 </details>
 
-### Three-Level Paging Scheme
+#### Three-Level Paging Scheme
 
 对于 64-bit 虚拟地址和 4 KiB 页面，偏移为 12 位，虚拟页号共有 52 位。
 
@@ -830,7 +834,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261106212646.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Access Cost of Multilevel Paging
+#### Access Cost of Multilevel Paging
 
 在所有页表均驻留、每级查表一次访存、无其他缓存的模型中，$L$ 级页表访问一次数据需要：
 
@@ -852,7 +856,7 @@ $$
 
 **TLB 命中可以跳过整个页表遍历。** 多级页表节省稀疏映射的空间，也增加了未命中时的转换成本。
 
-### Hashed Page Tables
+#### Hashed Page Tables
 
 **Hashed Page Table（哈希页表）** 用虚拟页号计算哈希值，再在对应桶中寻找映射，适合较大的 **Sparse Address Space（稀疏地址空间）**。
 
@@ -874,7 +878,7 @@ $$
 
 图中先遇到虚拟页 $q$，与目标 $p$ 不同，继续沿链查找；找到 $(p,r)$ 后，用页框号 $r$ 与偏移 $d$ 形成 **Physical Address**。
 
-#### Example
+##### Example: Hashing a String for Table Lookup
 
 **字符串哈希示意。**
 
@@ -901,7 +905,7 @@ $$
 
 </details>
 
-### Inverted Page Tables
+#### Inverted Page Tables
 
 普通页表以虚拟页号为索引，记录该页位于哪个物理页框。
 
@@ -920,7 +924,7 @@ $$
 
 查询时仍然从虚拟地址出发。硬件要找到与 $(PID,p)$ 匹配的表项，**该表项的下标就是页框号**。
 
-#### Example
+##### Example: Comparing Conventional and Inverted Page Table Sizes
 
 **64-bit 地址、4 KiB 页面，与 256 KiB 物理内存的对比。**
 
@@ -943,7 +947,7 @@ $$
 
 </details>
 
-### Inverted Index
+#### Inverted Index
 
 倒排索引可以帮助理解“改变索引方向”。文档可以列出自己包含的词，倒排索引则让一个词指向包含它的文档。
 
@@ -951,7 +955,7 @@ $$
 
 这里借用的是组织数据的思路，倒排索引与 **IPT** 各自保存的内容不同。
 
-### Hashing an **Inverted Page Table**
+#### Hashing an **Inverted Page Table**
 
 **IPT** 按物理页框组织，CPU 却只知道进程标识和虚拟页号。直接遍历整张表可能很慢，因此再用哈希表缩小搜索范围，并用 **TLB** 缓存成功的转换结果。
 
@@ -967,7 +971,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261106212822.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### Example
+##### Example: Looking Up a PID and Virtual Page in an Inverted Table
 
 **PID 为 0，VPN 为 `0x1`，偏移为 `0x123`。**
 
@@ -990,7 +994,7 @@ $$
 
 共享页是 **IPT** 的一个难点：一个物理页框可能同时对应多个进程的虚拟地址，单个 $(PID,p)$ 记录无法表示所有别名，需要额外管理。
 
-### **Inverted Page Table** Exercises
+#### **Inverted Page Table** Exercises
 
 考虑简单的按需分页环境，无分段。进程 $P_1,P_2$ 的 **Logical Address** 范围均为 0～99，页面大小为 5。哈希函数为：
 
@@ -1020,7 +1024,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261106212856.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### Example
+##### Example: Hashing Process Addresses into an Inverted Page Table
 
 1. **分别计算请求 `P1:30`、`P2:22` 的哈希值。冒号后表示Logical Address。**
 
@@ -1090,9 +1094,9 @@ $$
 
 </details>
 
-### **Hierarchical Page Table** Exercises
+#### **Hierarchical Page Table** Exercises
 
-#### Example
+##### Example: Sizing Page Tables for a Contiguous Virtual Region
 
 1. **32-bit 虚拟地址，4 KiB 页面，每个 PTE 为 4 字节。进程只使用 1024 个虚拟页，完整单级页表占多少空间？**
 
@@ -1199,7 +1203,7 @@ $$
 
 </details>
 
-### Page-Table Calculation Rules
+#### Page-Table Calculation Rules
 
 设虚拟地址为 $m$ 位，页大小 $S=2^n$，每项 $E$ 字节，每张下级页表放满一页，则：
 
@@ -1219,9 +1223,11 @@ $$
 \boxed{M=AE_1+kBE_2}.
 $$
 
-## Segmentation
+## Segmentation and Hardware Support
 
-### User's View of a Program
+### Segmentation
+
+#### User's View of a Program
 
 **分段（Segmentation）** 按程序的逻辑结构组织内存。一个程序可以由主程序、函数、对象、局部与全局变量、栈、符号表、数组等段组成。
 
@@ -1242,7 +1248,7 @@ $$
   <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261106213016.png" style="width: calc((100% - 16px) / 2); min-width: 0; height: auto; display: block; margin: 0;" />
 </div>
 
-### Segmentation Architecture
+#### Segmentation Architecture
 
 **Logical Address** 是二元组：
 
@@ -1285,13 +1291,13 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261106213144.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Protection and Sharing
+#### Protection and Sharing
 
 段表项可以关联有效位，以及读、写、执行权限。无效段或不允许的访问会触发异常。
 
 代码可以按段共享，私有数据分别保留。因为各段长度不同，为段寻找连续物理区域仍需要处理 **First-Fit** 等动态分配问题。
 
-### Example
+##### Example: Translating Addresses with a Five-Entry Segment Table
 
 **给定五个逻辑段及段表。**
 
@@ -1337,7 +1343,7 @@ $$
 
 </details>
 
-### Segmentation vs. Paging
+#### Segmentation vs. Paging
 
 | 比较 | 分页 | 纯分段 |
 | --- | --- | --- |
@@ -1350,9 +1356,9 @@ $$
 
 **段适合表达逻辑结构、共享和保护；页适合固定粒度的物理内存管理。** 两者可以结合。
 
-## Segmentation with Paging
+### Segmentation with Paging
 
-### Segmentation on Paging
+#### Segmentation on Paging
 
 逻辑内存由段组成，每个段再划分成页。
 
@@ -1368,7 +1374,7 @@ $$
 
 共享段可以让相应段表项指向共享页表。一个段的不同页可以分散在物理内存中，不再要求整个段连续。
 
-### Example
+##### Example: Translating a Segmented and Paged 32-Bit Address
 
 **32-bit Logical Address采用 $10:12:10$ 的“段号、页号、偏移”划分。**
 
@@ -1403,9 +1409,9 @@ $$
 
 </details>
 
-## The Intel Pentium
+### The Intel Pentium
 
-### Logical, Linear, and Physical Addresses
+#### Logical, Linear, and Physical Addresses
 
 Pentium 支持纯分段，也支持分段后继续分页。
 
@@ -1419,7 +1425,7 @@ Pentium 支持纯分段，也支持分段后继续分页。
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261106213252.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Segment Selector and Descriptor Tables
+#### Segment Selector and Descriptor Tables
 
 **Logical Address** 为：
 
@@ -1449,7 +1455,7 @@ selector → 选择 GDT／LDT → 找到段描述符
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261106213305.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Pentium Paging Architecture
+#### Pentium Paging Architecture
 
 分页单元使用线性地址查页表。**CR3 寄存器指向当前进程的页目录**。
 
@@ -1476,7 +1482,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261106213324.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Linear Address in Linux
+#### Linear Address in Linux
 
 这里采用早期 Linux 的三级分页抽象：
 
@@ -1494,7 +1500,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261106213334.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Segments in Linux
+#### Segments in Linux
 
 32-bit x86 的 Linux 示例使用以下段相关定义：
 

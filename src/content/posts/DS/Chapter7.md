@@ -7,7 +7,9 @@ category: 笔记
 draft: false
 ---
 
-## Features of Good Relational Design
+## Relational Design and Dependencies
+
+### Features of Good Relational Design
 
 一个 **Relation Schema（关系模式）** 设计得好，通常至少要满足：
 
@@ -22,7 +24,7 @@ draft: false
 2. **Insertion anomalies（插入异常）** ：想录入一个事实，却被迫顺带录入别的事实。  
 3. **Update difficulty / update anomalies（更新异常）** ：修改一个事实时，要改很多地方，一旦漏改就不一致。
 
-### 坏设计的核心
+#### 坏设计的核心
 
 大学数据库的 E-R 图：
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202604072313708.png" alt="E-R Model" style="width: 520px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
@@ -48,7 +50,7 @@ draft: false
 - 能不能把 `instructor` 和 `teaches` 合并？
 - 能不能把 `student` 拆成两个表？
 
-#### 坏设计的典型症状
+##### 坏设计的典型症状
 
 **例 1：把 instructor 和 department 合并成 inst_dept**
 
@@ -154,7 +156,7 @@ employee2(name, street, city, salary)
 > 分解之后 join 回来，比原表多了额外元组。  
 > 这类分解叫 **lossy decomposition** 。
 
-### **Lossless Join（无损连接）** Decomposition
+#### **Lossless Join（无损连接）** Decomposition
 
 如果 **Relation Schema** $R$ 被分解成 $R_1, R_2$，并且对任意合法实例 $r$ 都有：
 
@@ -176,7 +178,7 @@ $$
 
 > join 回来“元组变多”，代表信息反而变少了。  因为数据库不知道哪些组合是真的，只能把所有可能组合都算进去，不确定性增加了。
 
-#### 二元分解的无损判定条件
+##### 二元分解的无损判定条件
 
 如果 $R$ 被分解成 $R_1, R_2$，那么只要满足下面两条中的任意一条，就能保证无损：
 
@@ -210,9 +212,9 @@ $$
 那么公共属性 $B$ 能决定 $R_2(B,C)$，分解无损。
 
 
-## Atomic Domains and **First Normal Form（第一范式，1NF）**
+### Atomic Domains and **First Normal Form（第一范式，1NF）**
 
-### Atomic domain
+#### Atomic domain
 
 一个域是 **atomic** ，意思是：
 
@@ -220,7 +222,7 @@ $$
 
 即：语义上不应该靠拆字符串来编码额外信息。
 
-#### 非原子域的典型例子
+##### Example: 识别非原子域
 
 - 一组名字组成的集合
 - 复合属性
@@ -240,7 +242,7 @@ Example：
 
 这通常是坏设计。
 
-### **1NF**
+#### **1NF**
 
 一个 **Relation Schema** 在 **1NF** 中，当且仅当：
 
@@ -273,9 +275,9 @@ $$
 也就是说，后面的范式更严格。
 
 
-## **Functional Dependencies（函数依赖）**
+### **Functional Dependencies（函数依赖）**
 
-### Legal instance
+#### Legal instance
 
 **Functional Dependency** 讨论是：在所有符合业务规则的 **legal instances** 上，什么约束一定成立。
 
@@ -288,7 +290,7 @@ $$
 
 这些业务规则，就是 **Functional Dependency** 背后的来源。
 
-### **Functional Dependency** 的定义
+#### **Functional Dependency** 的定义
 
 设 **Relation Schema** 为 $R$，且 $\alpha \subseteq R, \beta \subseteq R$。  
 如果对任意合法关系实例 $r(R)$，只要任意两个元组在 $\alpha$ 上相等，就一定在 $\beta$ 上也相等，那么称：
@@ -317,9 +319,9 @@ $$
 
 - 一个系名确定后，它所在 building 唯一确定
 
-### **Superkey** 与 **Candidate Key** 的关系
+#### **Superkey** 与 **Candidate Key** 的关系
 
-#### **Superkey**
+##### **Superkey**
 
 如果：
 
@@ -333,7 +335,7 @@ $$
 
 - $K$ 能唯一标识整个元组
 
-#### **Candidate Key**
+##### **Candidate Key**
 
 如果 $K$ 是 **superkey**，并且任何真子集都不是 **superkey**，那么 $K$ 是 **candidate key** 。
 
@@ -371,7 +373,7 @@ $$
 dept\_name \to salary
 $$
 
-### Trivial **functional dependency**
+#### Trivial **functional dependency**
 
 如果：
 
@@ -412,9 +414,11 @@ $$
 这就是为什么 **Normalization Theory（规范化理论）** 以 **Functional Dependency** 为核心。
 
 
-## Functional-Dependency Theory
+## Dependency Inference and Canonical Covers
 
-### Closure of F
+### Functional-Dependency Theory
+
+#### Closure of F
 
 给定 **Functional Dependency** 集 $F$，从 $F$ 可以逻辑推出的所有 **Functional Dependency** 构成 **closure of F** ，记为：
 
@@ -436,7 +440,7 @@ $$
 
 所以 $A \to C \in F^+$。
 
-### **Armstrong’s Axioms（Armstrong 公理）**
+#### **Armstrong’s Axioms（Armstrong 公理）**
 
 **Armstrong’s Axioms** 是 **Functional Dependency** 推理的基础规则。
 
@@ -487,7 +491,7 @@ $$
 - **sound** ：不会推出假的 FD
 - **complete** ：能推出所有真的 FD
 
-#### Example
+##### Example: Deriving Dependencies with Armstrong’s Axioms
 
 对于：
 
@@ -501,7 +505,7 @@ $$
 - $AG \to I$：先由 $A \to C$ 增补得到 $AG \to CG$，再结合 $CG \to I$
 - $CG \to HI$：$CG \to CGI$，$CGI \to HI$，再传递得到 $CG \to HI$。
 
-### Additional Rules
+#### Additional Rules
 
 这几条常用规则都能由 **Armstrong’s Axioms** 推出。
 
@@ -618,7 +622,7 @@ $$
 
 
 
-### **Attribute Closure（属性闭包）**
+#### **Attribute Closure（属性闭包）**
 
 给定属性集 $\alpha$，在 $F$ 下由它能决定的所有属性集合，记为：$\alpha^+$
 
@@ -632,7 +636,7 @@ while result 还在变化:
             result := result ∪ γ
 ```
 
-#### Example
+##### Example: Computing Attribute Closures
 
 **Example 1**
 
@@ -676,7 +680,7 @@ $$
 如果这已经包含了 $R$ 的全部属性，那么 `AG` 就是 **superkey**。  
 再进一步检查其真子集是否还是 **superkey**，就能判断是不是 **candidate key**。
 
-#### **Attribute Closure** 的用途
+##### **Attribute Closure** 的用途
 
 **1. 测试 superkey**
 
@@ -714,7 +718,7 @@ $$
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202604141431751.png" alt="Attribute Closure" style="width: 520px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
 
-## Canonical Cover
+### Canonical Cover
 
 - **依赖本身冗余** ：某条 FD 能由其他 FD 推出。  
   例如在 $\{A \to B,\; B \to C,\; A \to C\}$ 中，`A \to C` 是冗余依赖，因为它可由 `A \to B` 与 `B \to C` 传递推出。
@@ -728,7 +732,7 @@ $$
 
 **canonical cover** ：与原 FD 集等价的“最简集合”，既没有冗余依赖，也没有依赖内部的冗余属性。
 
-### Extraneous Attribute
+#### Extraneous Attribute
 
 如果一个 **Functional Dependency** 中的某个属性删掉以后，整个依赖系统表达的约束不变，那么这个属性就是 **extraneous** 。
 
@@ -770,7 +774,7 @@ $$
 
 这里 `AB → CD` 里的 `C` 是多余的，因为 `AB → C` 可从 `A → C` 推出。
 
-### Canonical Cover 的定义
+#### Canonical Cover 的定义
 
 **Functional Dependency** 集 $F$ 的 **canonical cover** ，记作 $F_c$，满足：
 
@@ -787,7 +791,7 @@ $$
 3. 删除冗余依赖。  
 4. 循环直到不再变化。
 
-### Example
+#### Example: Reducing Dependencies to a Canonical Cover
 
 **Example 1**
 
@@ -846,9 +850,11 @@ AD
 $$
 
 
-## BCNF
+## Normal Forms and Decomposition
 
-### BCNF 定义
+### BCNF
+
+#### BCNF 定义
 
 **Relation Schema** $R$ 关于 **Functional Dependency** 集 $F$ 属于 **Boyce–Codd Normal Form (BCNF)** ，如果对所有属于 $F^+$ 的 **Functional Dependency**：
 
@@ -877,7 +883,7 @@ $$
 
 而 `dept_name` 不是 **superkey**，所以它不在 BCNF。
 
-### BCNF 分解思路
+#### BCNF 分解思路
 
 如果某个非平凡 FD：
 
@@ -902,7 +908,7 @@ $$
 
 这正对应 department 与 instructor。
 
-### BCNF 分解算法
+#### BCNF 分解算法
 
 ```text
 result := {R}
@@ -920,7 +926,7 @@ while not done:
 - 每一步分解都保证 **lossless join**
 - 但 **不保证 dependency preserving**
 
-### Example
+#### Example: Decomposing a Relation into BCNF
 
 给定：
 
@@ -963,7 +969,7 @@ $$
 
 也就是 `B` 是 `R1` 的 **Candidate Key**。
 
-### Dependency Preserving
+#### Dependency Preserving
 
 如果一个分解 $R \to R_1, R_2, ..., R_n$，令 $F_i$ 表示 $F^+$ 在 $R_i$ 上的限制，那么若：
 
@@ -982,7 +988,7 @@ $$
 
 > 跨表 join 去检查更新是否合法，代价通常比较高。
 
-### BCNF 与 **Dependency Preservation（依赖保持）** 的冲突
+#### BCNF 与 **Dependency Preservation（依赖保持）** 的冲突
 
 **Example 1：同一个关系的两种 BCNF 分解**
 
@@ -1149,7 +1155,7 @@ $$
 这正是 3NF 出场的动机。
 
 
-## Third Normal Form (3NF)
+### Third Normal Form (3NF)
 
 BCNF 很干净，但有时太严格。
 
@@ -1164,7 +1170,7 @@ BCNF 很干净，但有时太严格。
 
 - 一定能构造出 **lossless + dependency-preserving** 的分解
 
-### 3NF 定义
+#### 3NF 定义
 
 **Relation Schema** $R$ 在 3NF 中，如果对所有属于 $F^+$ 的依赖：
 
@@ -1185,7 +1191,7 @@ $$
 - BCNF 一定属于 3NF
 - 3NF 不一定属于 BCNF
 
-### Example
+#### Example: Testing Third Normal Form in dept_advisor
 **Example 1:** `dept_advisor`
 
 关系：
@@ -1228,7 +1234,7 @@ $$
 所以：
 
 > 3NF 是折中，不是彻底消除冗余。
-### 3NF Synthesis Algorithm
+#### 3NF Synthesis Algorithm
 
 3NF 的构造法依赖 **canonical cover** 。直接根据 **Functional Dependency** 去“合成”一组 **Relation Schema**。
 
@@ -1304,9 +1310,9 @@ return (R1, R2, ..., Ri)
 - 分解是 **dependency preserving**
 - 各关系都在 **3NF**
 
-### BCNF vs 3NF
+#### BCNF vs 3NF
 
-#### BCNF
+##### BCNF
 
 优点：
 
@@ -1317,7 +1323,7 @@ return (R1, R2, ..., Ri)
 
 - 可能不 dependency preserving
 
-#### 3NF
+##### 3NF
 
 优点：
 
@@ -1333,9 +1339,9 @@ return (R1, R2, ..., Ri)
 - 如果 BCNF 破坏 **Dependency Preservation** 且代价太高，就退回 3NF
 
 
-## **Multivalued Dependencies** and 4NF
+### **Multivalued Dependencies** and 4NF
 
-### 为什么 BCNF 还不够
+#### 为什么 BCNF 还不够
 
 看这个关系：
 
@@ -1374,7 +1380,7 @@ inst_info(ID, child_name, phone)
 > 仅靠 FD 还抓不住“多个独立多值事实被乘起来”的冗余。
 
 于是需要 **multivalued dependency (MVD)** 。
-### MVD
+#### MVD
 
 如果给定某个 `ID`：
 
@@ -1395,7 +1401,7 @@ $$
 
 > ID 决定的是一整组 child_name 值；并且这组值与其他属性独立组合。
 
-#### MVD 的形式定义
+##### MVD 的形式定义
 
 设 **Relation Schema** $R$，且 $\alpha \subseteq R, \beta \subseteq R$。  
 若在任意合法实例中，只要两个元组在 $\alpha$ 上相同，就可以交换它们的 $\beta$ 与其余部分并仍得到合法元组，则称：
@@ -1426,7 +1432,7 @@ $$
 
 这就是“独立组合”的数学表达。
 
-#### MVD 与 FD 的关系
+##### MVD 与 FD 的关系
 
 一个重要结论：
 
@@ -1442,8 +1448,8 @@ $$
 
 所以 MVD 比 FD 更一般。
 
-### 4NF
-#### 4NF的定义
+#### 4NF
+##### 4NF的定义
 
 **Relation Schema** $R$ 关于依赖集 $D$（其中既可有 FD 也可有 MVD）属于 **Fourth Normal Form (4NF)** ，如果对所有属于 $D^+$ 的 **Multivalued Dependency**：
 
@@ -1461,7 +1467,7 @@ $$
 - 若关系在 4NF，则一定在 BCNF
 - 4NF 是为了消除由独立多值属性引起的冗余
 
-#### 4NF 分解算法
+##### 4NF 分解算法
 
 思路与 BCNF 类似：
 
@@ -1491,7 +1497,7 @@ Note: each Ri is in 4NF, and decomposition is lossless-join
 - 每一步分解都是 **lossless join**
 - 最终每个子关系都在 4NF
 
-#### Example
+##### Example: Decomposing inst_info into Fourth Normal Form
 
 **Example 1：inst_info**
 
@@ -1603,7 +1609,7 @@ $$
 这和我们在 E-R 模型里“多值属性最好单独拆表”的直觉完全一致。
 
 
-## More Normal Forms
+### More Normal Forms
 
 4NF 也不是终点。
 
@@ -1619,9 +1625,11 @@ $$
 - 实务收益往往不如复杂度增幅明显
 
 
-## Database-Design Process Revisited
+## Design Practice and Temporal Data
 
-### R 从哪里来
+### Database-Design Process Revisited
+
+#### R 从哪里来
 
 规范化总是假设“先有一个 **Relation Schema** $R$”。
 
@@ -1636,7 +1644,7 @@ $$
 - 检验这个 $R$ 是否在好范式中
 - 如果不是，则分解
 
-### 为什么 E-R 设计好时往往不需要再规范化
+#### 为什么 E-R 设计好时往往不需要再规范化
 
 > 如果 E-R 图设计得足够仔细、实体识别正确、该独立的实体都独立出来，那么规约出的表通常已经比较合理，不需要再做太多规范化。
 
@@ -1657,7 +1665,7 @@ $$
 
 也就是说，很多规范化问题，追根到底是 **E-R 建模阶段没有把对象边界识别对** 。
 
-### 什么时候会故意不规范化
+#### 什么时候会故意不规范化
 
 有时为了性能，会故意采用非规范化设计。
 
@@ -1694,7 +1702,7 @@ $$
 > 规范化和性能优化不是对立关系。  
 > 规范化负责把“逻辑结构”设计对；反规范化负责在确定语义正确的前提下做工程折中。
 
-### Normalization 抓不住的设计问题
+#### Normalization 抓不住的设计问题
 
 > 即使一个模式在 BCNF，仍可能不是“最适合业务”的表示方式。
 
@@ -1741,9 +1749,9 @@ company_year(company_id, earnings_2012, earnings_2013, earnings_2014)
 > 它不自动替你解决“数据建模方式是否顺着业务查询习惯、是否便于长期演进”这类问题。
 
 
-## Modeling Temporal Data
+### Modeling Temporal Data
 
-### 为什么需要 temporal data
+#### 为什么需要 temporal data
 
 普通数据库默认表达的是：
 
@@ -1762,7 +1770,7 @@ company_year(company_id, earnings_2012, earnings_2013, earnings_2014)
 - 不仅记录事实是什么
 - 还记录事实在什么时间段内成立
 
-### Snapshot 与 Temporal FD
+#### Snapshot 与 Temporal FD
 
 某一时刻的数据状态叫 **snapshot** 。
 
@@ -1782,7 +1790,7 @@ company_year(company_id, earnings_2012, earnings_2013, earnings_2014)
 - 普通 FD 在整个历史表上未必成立
 - temporal FD 在每个 snapshot 上成立
 
-### Temporal **Primary Key**
+#### Temporal **Primary Key**
 
 在 temporal relation 中，原 **Primary Key** 通常不再足够。
 
@@ -1795,7 +1803,7 @@ company_year(company_id, earnings_2012, earnings_2013, earnings_2014)
 
 这就是 **temporal primary key** 的核心。
 
-### Temporal **Foreign Key（外键）**
+#### Temporal **Foreign Key（外键）**
 
 普通 **Foreign Key** 只要求：
 
@@ -1830,7 +1838,7 @@ temporal **foreign key** 还要额外关心：
 
 这正是 temporal FK 的必要性。
 
-### Temporal Join
+#### Temporal Join
 
 普通 join 只看键值匹配。  
 temporal join 还要看时间区间是否相交。
@@ -1843,7 +1851,7 @@ temporal join 还要看时间区间是否相交。
 
 这和普通 join 非常不同。
 
-### SQL:2011 的 temporal 支持
+#### SQL:2011 的 temporal 支持
 
 
 1. 声明有效时间区间
@@ -1879,7 +1887,7 @@ SQL:2011 也支持这类语义声明。
 - IBM DB2、Teradata 有部分支持
 - PostgreSQL 不原生支持 temporal **primary key**，但可以曲线实现
 
-#### PostgreSQL workaround
+##### PostgreSQL workaround
 
 PostgreSQL 可以借助：
 

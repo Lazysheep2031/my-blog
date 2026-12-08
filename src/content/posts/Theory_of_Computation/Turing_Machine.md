@@ -7,9 +7,11 @@ category: 笔记
 draft: false
 ---
 
-## **Turing Machines**
+## Machine Model and Notation
 
-### From Finite Memory to an Unbounded Tape
+### **Turing Machines**
+
+#### From Finite Memory to an Unbounded Tape
 
 **Turing Machine** 由有限控制器、读写头和向右无限延伸的纸带组成。读写头可以左右移动，也可以改写当前格的符号。
 
@@ -26,7 +28,7 @@ draft: false
 - 判断两个 **DFA** 是否等价、判断串是否属于给定的 **Regular Language（正则语言）**，都有算法。
 - 判断任意两份 **Context-free Grammar（上下文无关文法，CFG）** 是否等价，以及判断任意 **Context-free Language（上下文无关语言，CFL）** 的补集是否为空，都不存在通用的判定算法。后一个问题等价于问该 **CFL** 是否等于整个 $\Sigma^*$；判断 **CFL** 自身是否为空则有算法。
 
-### Formal Definition
+#### Formal Definition
 
 **TM** 是五元组
 
@@ -67,7 +69,7 @@ $$
 
 $\delta$ 对每个非 **Halting State** 和每个纸带符号都有定义；进入 $H$ 后停止，$H$ 上没有后续转移。
 
-### Example
+#### Transitions and Halting in Simple Machines
 
 1. **Erasing a Block of a's**
 
@@ -133,7 +135,7 @@ $$
 
 </details>
 
-### **Configurations（格局）**
+#### **Configurations（格局）**
 
 **Configuration** 记录三个信息：当前状态、纸带内容、读写头位置。
 
@@ -168,7 +170,7 @@ $$
 
 用下划线标出读写头。若 $q\in H$，称为 **Halted Configuration（停机格局）**。
 
-### Example
+##### Example: Reading Configurations
 
 **Reading Configurations**
 
@@ -203,7 +205,7 @@ $$
 
 </details>
 
-### One-Step Computation
+#### One-Step Computation
 
 用
 
@@ -251,9 +253,9 @@ $$
 
 有 $n$ 步，也记为 $C_0\vdash_M^n C_n$。**$n$ 步计算包含 $n+1$ 个 Configuration。**
 
-## A Notation for **Turing Machines**
+### A Notation for **Turing Machines**
 
-### Basic Machines
+#### Basic Machines
 
 把常用的简单 **TM** 当作模块，可以直接用模块名描述复杂机器。
 
@@ -276,7 +278,7 @@ $$
 
 因此，模块若恰好从 $\triangleright$ 开始，会先向右离开左端，再执行指定动作。
 
-### Combining Machines
+#### Combining Machines
 
 图中的节点可以表示一整台 **TM**。对于
 
@@ -302,7 +304,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261123190201362.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Scanning Machines
+#### Scanning Machines
 
 四个常用扫描模块为
 
@@ -317,7 +319,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261123190206788.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Example
+#### Combining Machines to Scan, Copy, Shift, and Erase
 
 1. **Two Moves to the Right**
 
@@ -437,9 +439,11 @@ $$
 
 </details>
 
-## Computing with **Turing Machines**
+## Computation and Machine Extensions
 
-### Input Convention
+### Computing with **Turing Machines**
+
+#### Input Convention
 
 设 **Input Alphabet（输入字母表）** 为
 
@@ -457,7 +461,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261123190223895.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Deciding Languages
+#### Deciding Languages
 
 取 $H=\{y,n\}$，分别表示 **Accept（接受）** 和 **Reject（拒绝）**：
 
@@ -475,7 +479,7 @@ $$
 
 **Decide 要求所有输入都停机，并给出正确答案。** 这样的 **TM** 称为 **Decider（判定器）**。能被 **TM** **Decide** 的语言称为 **Recursive Language（递归语言）**。
 
-### Example
+##### Example: Deciding Equal Numbers of a's, b's, and c's
 
 **Deciding Equal Numbers of a's, b's, and c's**
 
@@ -519,7 +523,7 @@ $$
 
 </details>
 
-### Computing String Functions
+#### Computing String Functions
 
 **TM** 也可以把一串转换成另一串。设 $H=\{h\}$，若
 
@@ -543,7 +547,7 @@ $$
 
 这里 $f$ 的定义域是整个 $\Sigma_0^*$，因此 **TM** 必须对每个输入停机。
 
-### Example
+##### Example: Duplicating a String
 
 **Duplicating a String**
 
@@ -576,7 +580,7 @@ $$
 
 </details>
 
-### Computing Numerical Functions
+#### Computing Numerical Functions
 
 用二进制串表示自然数。若 $w=a_1\cdots a_m\in\{0,1\}^+$，定义
 
@@ -598,7 +602,7 @@ $$
 =f\bigl(\operatorname{num}(w_1),\ldots,\operatorname{num}(w_k)\bigr).
 $$
 
-### Example
+##### Example: The Successor Function（后继函数）
 
 **The Successor Function（后继函数）**
 
@@ -633,7 +637,7 @@ $$
 
 </details>
 
-### Semideciding Languages
+#### Semideciding Languages
 
 **TM** **Semidecide（半判定）** $L\subseteq\Sigma_0^*$，定义为
 
@@ -659,7 +663,7 @@ $$
 
 运行很久仍未停机时，无法据此判断输入不属于 $L$：它可能在更晚的时候停机。
 
-### Example
+##### Example: Strings Containing an a
 
 **Strings Containing an a**
 
@@ -687,7 +691,7 @@ $$
 
 </details>
 
-### Closure Properties
+#### Closure Properties
 
 **每个 Recursive Language 都是 r.e.。**
 
@@ -725,19 +729,19 @@ $$
 
 </details>
 
-### Counting **Recursive Languages**
+#### Counting **Recursive Languages**
 
 固定一个非空的有限 **Input Alphabet**，**Recursive Languages 有可数无穷多个。** 每台 **TM** 都有有限描述，因此 **TM** 及其能 **Decide** 的语言至多可数；另一方面，$\{a^n\}$（$n=0,1,2,\ldots$）给出了无穷多个不同的 **Recursive Languages**。
 
-## Extensions of **Turing Machines**
+### Extensions of **Turing Machines**
 
-### Equivalent Models
+#### Equivalent Models
 
 **TM** 可以增加多带、**Two-way Infinite Tape（双向无限带）**、**Multiple Heads（多读写头）**、**Multidimensional Tape（多维纸带）** 或 **Nondeterminism（非确定性）**。这些扩展方便构造算法，计算能力仍与标准 **TM** 等价。
 
 这里的等价指：能够 **Compute** 相同的函数、**Decide** 相同的语言、**Semidecide** 相同的语言。运行时间可能不同。
 
-### Multiple Tapes
+#### Multiple Tapes
 
 **Multi-tape Turing Machine（多带图灵机）** 有固定的 $k$ 条纸带，每条带各有一个读写头，共用一个有限控制器。
 
@@ -767,7 +771,7 @@ $$
 
 上标表示操作的纸带编号：$a^2$ 在第二条带写 $a$，$L_{\sqcup}^2$ 在第二条带向左找空白，$R^{1,2}$ 同时右移两个头。多带图中的上标用于编号。
 
-### Example
+#### Multitape Machines for Copying and Binary Addition
 
 1. **Copying with Two Tapes**
 
@@ -843,7 +847,7 @@ $$
 
 </details>
 
-### Simulating Multiple Tapes with One Tape
+#### Simulating Multiple Tapes with One Tape
 
 **对任意固定的 $k$，每台 $k$ 带 TM 都能由标准单带 TM 模拟。** 若原机器在输入 $x$ 上运行 $t$ 步，模拟所需时间为
 
@@ -925,7 +929,7 @@ $$
 
 </details>
 
-### Other Extensions
+#### Other Extensions
 
 **Two-way Infinite Tape：** 用两条单向带分别保存原点两侧的内容，左半部分按相反顺序保存；再用单带模拟这两条带。
 
@@ -935,9 +939,11 @@ $$
 
 **Nondeterminism：** 同一个状态和读入符号可以有多个后继。确定性 **TM** 按层次枚举计算分支，能够找到任何有限的停机分支；这一方法会用于下面 Grammar 与 **TM** 的等价性证明。
 
-## Grammars
+## Grammars and Recursive Functions
 
-### Unrestricted Rules
+### Grammars
+
+#### Unrestricted Rules
 
 **Unrestricted Grammar（无限制文法）** 允许规则左侧出现多个符号，只要求其中至少包含一个 **Nonterminal（非终结符）**。后面简称 **Grammar**。
 
@@ -949,7 +955,7 @@ $$
 
 其中 $A,X,Y$ 都是 **Nonterminal**，表示：当 $XY$ 的左边紧接着 $A$ 时，可以交换 $X,Y$，并保留 $A$。一次替换作用于整个左侧串，因此可以利用周围符号限制规则何时适用。
 
-### Formal Definition
+#### Formal Definition
 
 **Grammar** 是四元组
 
@@ -987,7 +993,7 @@ $$
 
 **Context-free Grammar** 的每条规则左侧只有一个 **Nonterminal**，因此每个 **Context-free Grammar** 都是 **Grammar**。
 
-### Example
+##### Example: Generating Equal Blocks
 
 **Generating Equal Blocks**
 
@@ -1044,7 +1050,7 @@ $$
 
 </details>
 
-### Grammars and **Turing Machines**
+#### Grammars and **Turing Machines**
 
 **一个语言能由 Grammar 生成，当且仅当它是 r.e.。**
 
@@ -1184,7 +1190,7 @@ $$
 
 </details>
 
-### **Grammatically Computable Functions**
+#### **Grammatically Computable Functions**
 
 **Grammar** 也可以描述函数计算。给定 $G=(V,\Sigma,R,S)$ 与函数 $f:\Sigma^*\to\Sigma^*$，若对任意 $w,v\in\Sigma^*$ 都有
 
@@ -1208,7 +1214,7 @@ $$
 
 </details>
 
-## Numerical Functions
+### Numerical Functions
 
 数值函数把自然数作为输入和输出：
 
@@ -1218,7 +1224,7 @@ $$
 
 从几个简单函数出发，逐步加入 **Composition（复合）**、递归和搜索，可以得到与 **TM** 相同的计算能力。
 
-### **Basic Functions`**
+#### **Basic Functions`**
 
 **Basic Functions** 包括三类：
 
@@ -1237,7 +1243,7 @@ $$
 
 当 $k=0$ 时，函数没有输入，表示一个常量。
 
-### **Composition** and **Primitive Recursion**
+#### **Composition** and **Primitive Recursion**
 
 **Composition**：设 $g$ 是 $k$ 元函数，$h_1,\ldots,h_k$ 都是 $\ell$ 元函数，则
 
@@ -1263,7 +1269,7 @@ $g$ 给出初值；$h$ 根据原参数、当前递推次数和上一步结果计
 
 **Primitive Recursive Function（原始递归函数）** 是从 **Basic Functions** 出发，经过有限次 **Composition** 和 **Primitive Recursion** 得到的函数。
 
-### Example: Arithmetic Functions
+##### Example: Arithmetic Functions
 
 1. **证明 $\operatorname{plus2}(n)=n+2$ 是 Primitive Recursive。**
 
@@ -1376,13 +1382,13 @@ $$
 
 </details>
 
-### **Primitive Recursive Predicates**
+#### **Primitive Recursive Predicates**
 
 **Primitive Recursive Predicate** 是只取 $0,1$ 的 **Primitive Recursive Function**：$1$ 表示真，$0$ 表示假。
 
 也用 $[P]$ 表示命题 $P$ 的真值。这样，比较、逻辑运算和分段定义都能转化成数值函数。
 
-### Example: Predicates and Cases
+##### Example: Predicates and Cases
 
 1. **构造零、正数、大小比较和相等谓词。**
 
@@ -1464,7 +1470,7 @@ $$
 
 </details>
 
-### Example: Division and Digits
+##### Example: Division and Digits
 
 1. **构造整数商 $\operatorname{div}(m,n)$ 与余数 $\operatorname{rem}(m,n)$。**
 
@@ -1535,7 +1541,7 @@ $$
 
 </details>
 
-### Bounded Operations
+#### Bounded Operations
 
 **Primitive Recursive Functions** 对 **有限求和、有限乘积** 封闭。若 $f(\mathbf n,t)$ 是 **Primitive Recursive**，定义
 
@@ -1582,7 +1588,7 @@ $$
 
 存在量词只需至少一项为 1；全称量词要求每一项都为 1。
 
-### Example: Divisibility and Primality
+##### Example: Divisibility and Primality
 
 1. **证明整除谓词 $y\mid x$ 是 Primitive Recursive。**
 
@@ -1614,7 +1620,7 @@ $$
 
 </details>
 
-### Beyond **Primitive Recursion**
+#### Beyond **Primitive Recursion**
 
 **每个 Primitive Recursive Function 都可计算，但可计算函数中还有超出这一类的函数。**
 
@@ -1657,7 +1663,7 @@ $$
 
 </details>
 
-### **Minimalization**
+#### **Minimalization**
 
 **Minimalization** 为函数加入逐个搜索自然数的能力。对 $(k+1)$ 元函数 $g$，定义
 
@@ -1694,7 +1700,7 @@ $$
 
 前面的 **Diagonalization** 不能直接套用于 **$\mu$-Recursive Functions**：检查一个表达式的语法，无法同时确认其中每次 **Minimalization** 都满足 $\forall\mathbf n\exists m$ 的要求，因此不能照搬筛选合法定义的枚举过程。
 
-### Example: An Integer Logarithm
+##### Example: An Integer Logarithm
 
 **用 Minimalization 定义整数对数。**
 
@@ -1727,7 +1733,7 @@ $$
 
 </details>
 
-### Equivalence with **Turing Machines**
+#### Equivalence with **Turing Machines**
 
 **Theorem：$f:\mathbb N^k\to\mathbb N$ 是 $\mu$-Recursive，当且仅当 $f$ 可以由 TM 计算。**
 

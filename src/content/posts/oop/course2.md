@@ -7,7 +7,9 @@ category: 笔记
 draft: false
 ---
 
-## **Selection Sort（选择排序）**：从具体到抽象
+## 从排序到函数模板
+
+### **Selection Sort（选择排序）**：从具体到抽象
 
 先看最直接版本（只支持 `int`）：
 
@@ -39,7 +41,7 @@ void selectionSort(int arr[], int n) {
 - 上层只关心“做什么”（找最小、交换）
 - 下层负责“怎么做”（循环与细节）
 
-## **Function Template（函数模板）**
+### **Function Template（函数模板）**
 
 当你希望同样的算法支持 `int` / `double` / `std::string` 时， **Function Overloading（函数重载）** 能做，但会重复很多代码。
 
@@ -64,7 +66,7 @@ void print_array(T arr[], int n) { ... }
 - 你只写一份算法代码
 - 编译器按实参推导 `T`，实例化出具体版本
 
-### 模板通常写在头文件里
+#### 模板通常写在头文件里
 
 模板代码放在了 `xchen_algorithm.h`，这是很常见的写法。
 
@@ -118,7 +120,9 @@ struct SelectionSortToolkit {
 - **Class Template** 版模板头只写一次，但调用更长：`SelectionSortToolkit<int>::selectionSort(arr, n)`
 
 
-## `&` 引用
+## 引用、自定义类型与比较器
+
+### `&` 引用
 
 ```cpp
 void swap(T& a, T& b)
@@ -134,7 +138,7 @@ std::ostream& operator<<(std::ostream& out, const Student& s)
 
 也就是说，引用不是新开一份对象，而是给原来的对象起了一个“另一个名字”。
 
-### `T&`：可修改的引用
+#### `T&`：可修改的引用
 
 ```cpp
 void swap(T& a, T& b)
@@ -152,7 +156,7 @@ void swap(T a, T b)
 
 那只是交换了两个副本，函数结束后外面不会变。
 
-### `const T&`：只读引用
+#### `const T&`：只读引用
 
 ```cpp
 bool operator<(const Student& s1, const Student& s2)
@@ -168,7 +172,7 @@ bool operator<(const Student& s1, const Student& s2)
 - 避免拷贝
 - 不修改实参
 
-### `std::ostream&`：把同一个 **Output Stream（输出流）** 继续传下去
+#### `std::ostream&`：把同一个 **Output Stream（输出流）** 继续传下去
 
 ```cpp
 std::ostream& operator<<(std::ostream& out, const Student& s)
@@ -193,7 +197,7 @@ std::cout << a << b << c;
 - `std::ostream&`：要把同一个 **Output Stream** 继续往后传
 
 
-## Student：自定义类型接入模板
+### Student：自定义类型接入模板
 
 当 `T=Student` 时，模板里会用到两类操作：
 
@@ -202,7 +206,7 @@ std::cout << a << b << c;
 
 所以 `Student` 需要支持 `<` 和 `<<`。
 
-### `<` 的两种常见写法
+#### `<` 的两种常见写法
 
 **Member Function（成员函数）** 写法：
 
@@ -226,7 +230,7 @@ bool operator<(const Student& s1, const Student& s2) {
 }
 ```
 
-### `<<` 的意义
+#### `<<` 的意义
 
 ```cpp
 std::ostream& operator<<(std::ostream& out, const Student& s) {
@@ -244,14 +248,14 @@ std::ostream& operator<<(std::ostream& out, const Student& s) {
 - `const Student& s`：`s` 是学生对象的只读别名
 - 返回 `std::ostream&`：把同一个 **Output Stream** 继续传回去
 
-## 比较器 Compare
+### 比较器 Compare
 
 - 保留默认 `selection_sort(T arr[], int n)`
 - 再提供带比较器版本 `selection_sort(T arr[], int n, Compare comp)`
 
 这样排序规则就不再写死。
 
-### 带比较器的模板形态
+#### 带比较器的模板形态
 
 ```cpp
 template<typename T, typename Compare>
@@ -293,7 +297,7 @@ xchen::selection_sort(
 - `operator<` 适合定义“默认顺序”
 - 比较器参数适合定义“可切换顺序”
 
-### 比较器函数 vs lambda
+#### 比较器函数 vs lambda
 
 先回到模板本体：
 
@@ -411,7 +415,9 @@ comp(arr[i], arr[min_idx])
 - 读代码时能立刻看到排序条件
 
 
-## 泛型设计
+## 泛型与多态设计
+
+### 泛型设计
 
 把算法抽到头文件并放进命名空间：
 
@@ -423,7 +429,7 @@ namespace xchen {
 
 这里体现了几个实用点：
 
-### 头文件与 `#pragma once`
+#### 头文件与 `#pragma once`
 
 `xchen_algorithm.h` 开头是：
 
@@ -439,17 +445,17 @@ namespace xchen {
 
 可以理解成“这个头文件本次编译只展开一次”。
 
-### 命名空间
+#### 命名空间
 
 - 避免与标准库或其他代码同名冲突
 - 调用时语义清晰：`xchen::selection_sort(...)`
 
-### 模板重载（按是否传比较器）
+#### 模板重载（按是否传比较器）
 
 - `selection_sort(arr, n)`：走默认 `<`
 - `selection_sort(arr, n, comp)`：走自定义规则
 
-### `print_array` 的模板重载
+#### `print_array` 的模板重载
 
 除了普通数组：
 
@@ -476,7 +482,7 @@ void print_array(T* arr[], int n) {
 - 打印对象数组时直接 `cout << arr[i]`
 - 打印指针数组时要先解引用：`cout << *arr[i]`
 
-### 静态数组长度的写法
+#### 静态数组长度的写法
 
 `main.cpp` 里多次出现：
 
@@ -493,11 +499,11 @@ int n = sizeof(arr) / sizeof(arr[0]);
 但如果数组传进普通函数，参数会退化成指针，这招就不能用了。
 
 
-## 面向对象与多态：`Shape` 抽象层
+### 面向对象与多态：`Shape` 抽象层
 
 这一段的核心，是用一个 **Abstract Base Class（抽象基类）** 把不同图形统一到同一套接口下，再配合 **Virtual Function（虚函数）** 实现多态。
 
-### `Shape` 这层到底想解决什么问题
+#### `Shape` 这层到底想解决什么问题
 
 代码里有：
 
@@ -527,7 +533,7 @@ Shape* arr[] = {
 
 虽然数组里装的是不同类型的对象，但在这一层都被统一看成 `Shape`，因此可以用同一套代码处理。
 
-### **Abstract Base Class** （接口层）
+#### **Abstract Base Class** （接口层）
 
 ```cpp
 class Shape {
@@ -557,7 +563,7 @@ public:
 
 `Shape` 不是某一个具体图形，它更像图形这一类对象的公共接口。
 
-### `virtual`
+#### `virtual`
 
 这一组函数前面都有 `virtual`：
 
@@ -661,7 +667,7 @@ Shape* p = new Rectangle(2, 3);
 
 这句成立的前提，就是矩形本来就是图形的一种。
 
-### 访问控制：`public / protected / private`
+#### 访问控制：`public / protected / private`
 
 代码里三种访问级别都出现了：
 
@@ -691,7 +697,7 @@ private:
 - `area / perimeter` 放在 `protected`，因为子类算面积周长时要用到
 - `w / h / r / a / b / c` 放在 `private`，因为它们只是具体图形的内部细节
 
-### **Derived Class** + override
+#### **Derived Class** + override
 
 **Derived Class** 真正做的事，是把 **Base Class** 里的“要求”补成各自的“具体实现”。
 
@@ -710,7 +716,7 @@ void calc_area() override {
 - 如果 **Function Signature（函数签名）** 写错，编译器会直接报错
 - 能防止你以为自己重写了，实际上根本没重写成功
 
-### **Constructor（构造函数）** 与 **Initializer List（初始化列表）**
+#### **Constructor（构造函数）** 与 **Initializer List（初始化列表）**
 
 **Derived Class**  **Constructor** 是这种形式：
 
@@ -730,7 +736,7 @@ Triangle(double a, double b, double c) : a(a), b(b), c(c) {}
 
 这是 C++ 里很常见、也很标准的写法。
 
-### 友元输出函数
+#### 友元输出函数
 
 `Shape` 里有这一句：
 
@@ -776,7 +782,7 @@ s.name()
 
 这里 `name()` 是 **Virtual Function**，所以即使 `s` 的静态类型写成 `Shape&`，真正调用的仍然会是各个 **Derived Class** 自己的 `name()`。
 
-### 多态输出与排序
+#### 多态输出与排序
 
 主程序的执行流程大致是：
 
@@ -826,7 +832,7 @@ double get_area() const { return area; }
 - 末尾的 `const` 表示这个 **Member Function** 不会修改对象状态
 - 这种“读取型接口”通常都写成 `const`
 
-### 资源管理提醒
+#### 资源管理提醒
 
 显式 `delete`：
 

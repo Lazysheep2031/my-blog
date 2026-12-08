@@ -7,7 +7,9 @@ category: 笔记
 draft: false
 ---
 
-## Database Storage Architecture
+## Storage Architecture and File Organization
+
+### Database Storage Architecture
 
 数据库里的数据要持久保存，所以最终会放在 **non-volatile storage（非易失存储）** 上，例如：
 
@@ -44,9 +46,9 @@ disk / SSD
 所以重点放在 SQL 查询背后的物理组织。
 
 
-## File Organization
+### File Organization
 
-### 文件、记录、字段、块
+#### 文件、记录、字段、块
 
 数据库可以看成一组文件：
 
@@ -66,7 +68,7 @@ disk / SSD
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202604281457791.png" alt="Fixed-Length Records" style="width: 520px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### **Fixed-Length Records（定长记录）**
+#### **Fixed-Length Records（定长记录）**
 
 **Fixed-Length Record** 指每条 record 占用相同字节数。
 
@@ -106,11 +108,11 @@ record i starts at byte n × (i - 1)
 
 这样会浪费 block 末尾的一点空间，但能避免一次访问需要读两个 block。
 
-### 删除 **Fixed-Length Record**
+#### 删除 **Fixed-Length Record**
 
 删除 record `i` 有三种策略。
 
-#### 移动后续所有记录
+##### 移动后续所有记录
 
 删除 record `i` 后，将：
 
@@ -134,7 +136,7 @@ record i, ..., record n-1
 - 移动成本高
 - 可能产生大量 block 写入
 
-#### 用最后一条记录填空
+##### 用最后一条记录填空
 
 删除 record `i` 后，把最后一条 record `n` 移到 record `i` 的位置。
 
@@ -153,7 +155,7 @@ record i, ..., record n-1
 - 破坏原有顺序
 - 如果外部有指针指向原 record，可能需要更新
 
-#### 使用 Free List
+##### 使用 Free List
 
 删除记录后，可以不移动其他记录，直接把空闲位置串成一个链表。
 
@@ -172,7 +174,7 @@ record i, ..., record n-1
 
 这也是 **Fixed-Length Record** 里最常用、最自然的删除处理方式。
 
-### **Variable-Length Records**
+#### **Variable-Length Records**
 
 **Variable-Length Record** 出现的原因主要有三类：
 
@@ -211,7 +213,7 @@ record i, ..., record n-1
 如果 `salary` 为 NULL，则对应 bit 置为 1，原本 salary 所在字节可以被忽略。
 
 
-### Slotted Page Structure
+#### Slotted Page Structure
 
 **Variable-Length Record** 真正放进 block 时，常用 **slotted page（分槽页）** 。
 
@@ -258,7 +260,7 @@ header 中保存：
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202604281513789.png" alt="Slotted Page Structure" style="width: 520px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### **Large Objects（大对象）**
+#### **Large Objects（大对象）**
 
 有些属性可能远大于一个 block，例如：
 
@@ -288,9 +290,9 @@ SQL 中常见类型：
 所以真实系统要在性能、备份大小、权限控制、一致性之间做权衡。
 
 
-## Organization of Records in Files
+### Organization of Records in Files
 
-### 几种文件组织方式
+#### 几种文件组织方式
 
 record 在 file 里可以有多种组织方式：
 
@@ -302,7 +304,7 @@ record 在 file 里可以有多种组织方式：
 | B+-tree | 用 B+-tree 保持有序并支持高效插删 | 有序访问 + 点查 |
 | Hashing | 对 **search key** 做 hash 决定 block | 等值查找 |
 
-### Heap File Organization
+#### Heap File Organization
 
 **Heap file organization** 中，record 可以放在文件中任何有空闲空间的位置。
 
@@ -318,7 +320,7 @@ record 在 file 里可以有多种组织方式：
 
 解决方法是 **free-space map** 。
 
-### Free-Space Map
+#### Free-Space Map
 
 **Free-space map** 用一个数组记录每个 block 的空闲空间比例。
 
@@ -374,7 +376,7 @@ second level:      4   |     7   |     2   |     6
 
 这种错误可以通过后续扫描和重建 map 修正。
 
-### Sequential File Organization
+#### Sequential File Organization
 
 **Sequential file organization** 按某个 **search key** 的顺序存放 records。
 
@@ -396,11 +398,11 @@ second level:      4   |     7   |     2   |     6
 
 为了维持 search-key order，record 通常会带有 pointer，指向逻辑上的下一条 record。
 
-#### 删除
+##### 删除
 
 删除可以用 pointer chain 处理。
 
-#### 插入
+##### 插入
 
 插入时：
 
@@ -425,7 +427,7 @@ Example：
 - 顺序扫描效率下降
 - 需要定期 reorganize file，恢复物理顺序
 
-### Multitable Clustering File Organization
+#### Multitable Clustering File Organization
 
 普通情况下，每个 relation 分开存：
 
@@ -470,7 +472,7 @@ from department natural join instructor;
 
 > clustering 适合 join workload 明确、访问模式稳定的场景。
 
-### Table Partitioning
+#### Table Partitioning
 
 **Table partitioning** 把一个 relation 的 records 拆成多个更小的 relation 分开存储。
 
@@ -515,7 +517,9 @@ transaction_2019
 - 维护复杂度上升
 
 
-## Data-Dictionary Storage
+## Metadata and Buffer Management
+
+### Data-Dictionary Storage
 
 **Data dictionary（数据字典）** 也叫 **system catalog** ，保存的是 **metadata（元数据）**。
 
@@ -527,7 +531,7 @@ transaction_2019
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202604281523083.png" alt="Relational Representation of System Metadata" style="width: 520px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Relation 信息
+#### Relation 信息
 
 - relation names
 - 每个 relation 的 attributes
@@ -535,26 +539,26 @@ transaction_2019
 - views 的 names 和 definitions
 - **integrity constraints（完整性约束）**
 
-### User 与权限信息
+#### User 与权限信息
 
 - user names
 - encrypted passwords
 - default schemas
 - authorization information
 
-### 统计信息
+#### 统计信息
 
 - 每个 relation 的 tuple 数量
 - 每个 attribute 的 distinct values 数量
 - 这些统计信息会服务于 query optimizer
 
-### 物理组织信息
+#### 物理组织信息
 
 - relation 是 heap / sequential / hash / clustered 组织
 - relation 的物理位置
 - relation 对应的 file names 或 block list
 
-### Index 信息
+#### Index 信息
 
 - index name
 - indexed relation
@@ -585,9 +589,9 @@ User_metadata(user_name, encrypted_password, group)
 所以这部分信息通常写在数据库代码中，或放在数据库文件的固定位置。
 
 
-## Database Buffer
+### Database Buffer
 
-### Buffer 与 Buffer Manager
+#### Buffer 与 Buffer Manager
 
 block 是存储分配和数据传输的单位。
 
@@ -606,11 +610,11 @@ block 是存储分配和数据传输的单位。
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202604281609490.png" alt="Database Buffer" style="width: 520px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Buffer Manager 的工作流程
+#### Buffer Manager 的工作流程
 
 当上层程序需要某个 block 时，会向 buffer manager 请求。
 
-#### 情况一：block 已经在 buffer 中
+##### 情况一：block 已经在 buffer 中
 
 buffer manager 直接返回该 block 在内存中的地址。
 
@@ -620,7 +624,7 @@ B is in buffer
 return memory address of B
 ```
 
-#### 情况二：block 不在 buffer 中
+##### 情况二：block 不在 buffer 中
 
 buffer manager 执行：
 
@@ -640,7 +644,7 @@ buffer manager 执行：
 buffer 中的版本比 disk 上的版本更新
 ```
 
-### Pinned Block
+#### Pinned Block
 
 **Pinned block** 是当前不能被驱逐的 buffer block。
 
@@ -669,7 +673,7 @@ pin_count = 0
 
 该 buffer block 才允许被 evict。
 
-### Shared Lock 与 Exclusive Lock
+#### Shared Lock 与 Exclusive Lock
 
 pin 只能保证 block 不被替换出去。
 
@@ -716,7 +720,7 @@ unpin block
 > 防止一个进程正在重组 page 内容时，另一个进程读到中间状态。
 
 
-### Output 与 Forced Output
+#### Output 与 Forced Output
 
 buffer 中的 dirty block 可以稍后写回 disk。
 
@@ -732,9 +736,9 @@ buffer 中的 dirty block 可以稍后写回 disk。
 
 forced output 通常会和 logging 机制配合使用。具体恢复算法会在 Recovery System 一章展开。
 
-## Buffer Replacement Strategies
+### Buffer Replacement Strategies
 
-### LRU
+#### LRU
 
 **LRU（Least Recently Used）** 策略：
 
@@ -756,7 +760,7 @@ forced output 通常会和 logging 机制配合使用。具体恢复算法会在
 所以数据库里单纯 LRU 经常不够好。
 
 
-#### Example
+##### Example: LRU Replacement with Four Buffer Pages
 
 - 有 4 个 buffer pages
 - 初始为空
@@ -798,7 +802,7 @@ replacement occurred 3 times
 - buffer 满了以后再换出旧 block，才算 replacement
 
 
-#### 数据库里 LRU 的问题
+##### 数据库里 LRU 的问题
 
 考虑 nested-loop join：
 
@@ -819,9 +823,9 @@ for each tuple tr of r do
 数据库知道当前查询计划，所以可以采用更贴合访问模式的策略。
 
 
-### Toss-Immediate 与 MRU
+#### Toss-Immediate 与 MRU
 
-#### Toss-Immediate
+##### Toss-Immediate
 
 **Toss-immediate strategy** ：
 
@@ -834,7 +838,7 @@ for each tuple tr of r do
 
 例如扫描 `instructor` 时，某个 instructor block 处理完后就可以丢掉。
 
-#### MRU
+##### MRU
 
 **MRU（Most Recently Used）** ：
 
@@ -855,7 +859,7 @@ for each tuple tr of r do
 - 它成为 most recently used block
 - 如果需要替换，就可以优先替换它
 
-### Clock Algorithm
+#### Clock Algorithm
 
 **Clock algorithm** 是 LRU 的近似实现，也叫 second-chance algorithm。
 
@@ -899,7 +903,7 @@ Clock 的好处：
 - 能近似表达“最近是否被访问过”
 
 
-### Write Reordering and Recovery
+#### Write Reordering and Recovery
 
 buffer 允许写操作先发生在内存中，稍后再写回 disk。
 
@@ -927,9 +931,11 @@ buffer 允许写操作先发生在内存中，稍后再写回 disk。
 > buffer manager 不能随意写回 dirty block，它必须和 recovery subsystem 协调。
 
 
-## **Column-Oriented Storage（列式存储）**
+## Column Stores and Main-Memory Databases
 
-### **Row Store（行式存储）** 与 **Column Store**
+### **Column-Oriented Storage（列式存储）**
+
+#### **Row Store（行式存储）** 与 **Column Store**
 
 传统数据库通常使用 **row-oriented storage** ：
 
@@ -956,9 +962,9 @@ salary column:    65000, 90000, 40000, ...
 
 如果要重构第 `i` 行 tuple，需要从每个 column 的第 `i` 个位置取值，然后拼回 tuple。
 
-### **Column Store** 的优点
+#### **Column Store** 的优点
 
-#### Reduced I/O
+##### Reduced I/O
 
 很多分析查询只访问少数几列。
 
@@ -973,7 +979,7 @@ from instructor;
 
 **Column Store** 可以显著减少 I/O。
 
-#### Improved CPU Cache Performance
+##### Improved CPU Cache Performance
 
 现代 CPU 会按 cache line 读取连续内存。
 
@@ -983,7 +989,7 @@ from instructor;
 
 **Row Store** 中，相邻字节会混合 ID、name、dept_name、salary，很多字段对当前查询没用，浪费 cache。
 
-#### Improved Compression
+##### Improved Compression
 
 同一列的数据类型相同、分布更相似。
 
@@ -1001,7 +1007,7 @@ from instructor;
 - 减少内存占用
 - 对 **Data Warehouse（数据仓库）** 尤其重要
 
-#### Vector Processing
+##### Vector Processing
 
 现代 CPU 支持 vector processing。
 
@@ -1021,9 +1027,9 @@ where salary > 80000;
 
 可以对 salary column 做连续扫描和向量化比较。
 
-### **Column Store** 的代价
+#### **Column Store** 的代价
 
-#### Tuple Reconstruction Cost
+##### Tuple Reconstruction Cost
 
 如果查询需要完整 tuple：
 
@@ -1037,7 +1043,7 @@ where ID = '10101';
 
 这会带来额外成本。
 
-#### Tuple Deletion and Update Cost
+##### Tuple Deletion and Update Cost
 
 **Column Store** 常配合压缩。
 
@@ -1045,7 +1051,7 @@ where ID = '10101';
 
 所以 **Column Store** 不适合频繁小更新。
 
-#### Decompression Cost
+##### Decompression Cost
 
 查询压缩数据时需要解压。
 
@@ -1059,7 +1065,7 @@ where ID = '10101';
 | **Column-oriented storage** | OLAP，决策支持，数据分析，大量扫描少数列 |
 
 
-### ORC 与 Parquet
+#### ORC 与 Parquet
 
 两个常见列式文件格式：
 
@@ -1099,7 +1105,7 @@ ORC File
 - 查询可以跳过不需要的 group，减少 I/O
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202604281613053.png" alt="ORC File Format" style="width: 520px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Hybrid Row/ **Column Store**
+#### Hybrid Row/ **Column Store**
 
 有些数据库同时支持 **row store** 和 **column store**，称为：
 
@@ -1128,7 +1134,7 @@ ORC File
 这介于纯行式和纯列式之间。
 
 
-## **Main-Memory Databases（主存数据库）**
+### **Main-Memory Databases（主存数据库）**
 
 随着内存容量变大，有些数据库可以整体放入 main memory。
 
@@ -1143,7 +1149,7 @@ ORC File
 
 主要特点：
 
-### 不需要传统 Buffer Manager
+#### 不需要传统 Buffer Manager
 
 如果全部数据都在内存中：
 
@@ -1163,7 +1169,7 @@ block id → check buffer → locate page → locate slot → record
 memory pointer → record
 ```
 
-### Record 不应频繁移动
+#### Record 不应频繁移动
 
 直接 memory pointer 的前提是 record 地址稳定。
 
@@ -1176,7 +1182,7 @@ memory pointer → record
 - variable-size records 反复插入删除会造成 memory fragmentation
 - 系统需要内存管理策略或周期性 compaction
 
-### 内存中的 **Column Store**
+#### 内存中的 **Column Store**
 
 **main-memory database** 也可以使用 **column-oriented storage**。
 

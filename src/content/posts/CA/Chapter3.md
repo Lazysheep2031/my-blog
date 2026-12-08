@@ -7,9 +7,11 @@ category: 笔记
 draft: false
 ---
 
-## Introduction
+## Memory Hierarchy and Cache Design
 
-### 从 Load/Store 到 Memory Hierarchy
+### Introduction
+
+#### 从 Load/Store 到 Memory Hierarchy
 
 处理器真正和 memory 打交道，最直接的入口其实就是两类指令：
 
@@ -58,7 +60,7 @@ draft: false
 - **用少量快存储去吸收大多数高频访问**
 - **把大容量低成本存储留给不那么频繁的访问**
 
-### Locality
+#### Locality
 
 cache 不是凭空有效的，它依赖的是 **principle of locality（局部性原理）** 。
 
@@ -87,7 +89,7 @@ cache 的两个最基本设计动作，正好就对应这两点：
 :::
 
 
-### Cache
+#### Cache
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202604171011939.png" alt="cache overview" style="width: 320px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
@@ -99,7 +101,7 @@ cache 的两个最基本设计动作，正好就对应这两点：
 - L2、L3 继续往下缓存；
 - 从更大的视角看，memory 甚至还可以看成 disk 上数据的 **上层缓存** 。
 
-#### **Cache Hit（缓存命中）** / **Cache Miss（缓存未命中）**
+##### **Cache Hit（缓存命中）** / **Cache Miss（缓存未命中）**
 
 1. **cache hit（命中）**
    - 处理器要的数据已经在 cache 中；
@@ -114,7 +116,7 @@ cache 的两个最基本设计动作，正好就对应这两点：
 - hit 时，控制逻辑很简单；
 - miss 时，不仅要访问下层 memory，还可能要 replacement、write-back，甚至让整个处理器 stall。
 
-#### Block / Line
+##### Block / Line
 
 cache 和 memory 之间传输数据时，基本单位不是单个 word，而是：
 
@@ -138,9 +140,9 @@ cache 和 memory 之间传输数据时，基本单位不是单个 word，而是�
 :::
 
 
-## Technology Trend and Memory Hierarchy
+### Technology Trend and Memory Hierarchy
 
-### Processor-Memory Gap
+#### Processor-Memory Gap
 
 **processor-memory performance gap（处理器与主存的性能鸿沟）**
 
@@ -160,7 +162,7 @@ memory hierarchy 的目标：
 - 高频访问的数据，被上层快存储命中；
 - 低频访问的数据，仍然待在下层大容量存储里。
 
-### SRAM / DRAM / Storage
+#### SRAM / DRAM / Storage
 
 - **SRAM（Static RAM，静态随机存取存储器）**
   - 快，但贵、面积大；
@@ -178,7 +180,7 @@ memory hierarchy 的目标：
 **主存主要靠 DRAM**
 **更往下的层次则是 SSD / Flash / Disk 等存储设备**
 
-### Memory Hierarchy
+#### Memory Hierarchy
 
 从 hierarchy 角度看，一个现代系统常见的层次关系大致是：
 
@@ -204,7 +206,7 @@ memory hierarchy 的目标：
 
 这就引出了后面常见的 split vs unified。
 
-### **Cache Miss**
+#### **Cache Miss**
 
 miss 发生以后，miss 所需时间主要有两部分：
 
@@ -224,7 +226,7 @@ miss 发生以后，miss 所需时间主要有两部分：
 - block 大， **Spatial Locality** 利用得更充分；
 - 但一次 miss 时要搬的数据更多， **miss penalty** 也会变大。
 
-### 3C Misses
+#### 3C Misses
 
 **Compulsory / Capacity / Conflict**
 
@@ -248,7 +250,7 @@ miss 发生以后，miss 所需时间主要有两部分：
 - 增大 cache size 通常主要缓解 **capacity miss**；
 - 提高 **associativity（相联度）** 通常主要缓解 **conflict miss**。
 
-### Split Cache vs Unified Cache
+#### Split Cache vs Unified Cache
 
 **split cache（分离式 cache）** 
 **unified cache（统一 cache）**
@@ -272,7 +274,7 @@ L1 一般是 split
 更低层如 L2/L3 一般是 unified
   - 因为这一级更关注容量共享和整体利用率。
 
-### Three classes of computers with different concerns in memory hierarchy
+#### Three classes of computers with different concerns in memory hierarchy
 
 1. **Desktop computers**
    - 通常以单用户、单应用体验为主；
@@ -291,7 +293,7 @@ L1 一般是 split
 - **同样的 hierarchy，在不同系统目标下会选出不同折中** 。
 
 
-## Four Questions for Cache Designers
+### Four Questions for Cache Designers
 
 对于 cache / memory hierarchy 设计者来说，最基本的就是四个问题。
 
@@ -301,9 +303,9 @@ L1 一般是 split
 4. **What happens on a write?**
 
 
-### Q1：Block Placement
+#### Q1：Block Placement
 
-#### **Direct Mapped（直接映射）**
+##### **Direct Mapped（直接映射）**
 
 **Direct-Mapped** :
 
@@ -328,7 +330,7 @@ $$
 - 灵活性最差；
 - 很容易出现 **conflict miss**。
 
-#### **Fully Associative**
+##### **Fully Associative**
 
 **Fully Associative** :
 一个 memory block 可以放到 cache 中任意位置。
@@ -346,7 +348,7 @@ $$
 - 需要比较所有 tag；
 - 硬件开销大。
 
-#### **Set Associative（组相联）**
+##### **Set Associative（组相联）**
 
 **Set-Associative** 处于两者之间。
 
@@ -390,7 +392,7 @@ $$
 这样连续地址更容易分散到相邻 set，局部性利用会更自然。
 :::
 
-#### Example
+##### Example: Mapping Blocks to Cache Sets
 
 设：
 
@@ -447,7 +449,7 @@ $$
 
 
 
-### Q2：Block Identification
+#### Q2：Block Identification
 
 Q1 解决的是能放哪；Q2 解决的是放进去以后怎么找到它。
 
@@ -495,9 +497,9 @@ Q1 解决的是能放哪；Q2 解决的是放进去以后怎么找到它。
 - **最后才是 offset 取值**
 
 
-#### 查找方式
+##### 查找方式
 
-##### **Direct Mapped**
+###### **Direct Mapped**
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202604171032241.png" alt="direct mapped cache" style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
@@ -513,7 +515,7 @@ Q1 解决的是能放哪；Q2 解决的是放进去以后怎么找到它。
 - 查找路径最短；
 - 但如果别的 block 映射到同一行，就一定会冲突。
 
-##### **Fully Associative**
+###### **Fully Associative**
 
 Assume cache has 4 blocks
 
@@ -529,7 +531,7 @@ Assume cache has 4 blocks
 
 因此它通常只在规模较小、对灵活性要求很高的结构里更适合。
 
-##### **Set Associative**
+###### **Set Associative**
 - Assume cache has 4 blocks and each block is 1 word
 - 2 blocks per set, hence 2 sets per cache
 
@@ -547,7 +549,7 @@ Assume cache has 4 blocks
 - 以及 miss 时还得在组内决定替换谁。
 
 
-#### FSM Control Simple Cache
+##### FSM Control Simple Cache
 
 Cache 的行为是一个 **时序过程** 。  
 一次访存请求到来后，控制器可能需要依次完成：
@@ -562,7 +564,7 @@ Cache 的行为是一个 **时序过程** 。
 
 Cache Controller 适合建模成一个 **有限状态机** 。
 
-##### FSM
+###### FSM
 
 一个有限状态机通常包括三部分：
 
@@ -580,17 +582,17 @@ Cache Controller 适合建模成一个 **有限状态机** 。
 根据：当前状态、有时还包括输入，产生：对数据通路（datapath）的控制信号  
 例如：是否读主存、是否写主存、是否更新 valid/tag/dirty、是否通知 CPU ready 等。
 
-#### State Machine
+##### State Machine
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202604171045463.png" alt="cache controller fsm" style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-##### Idle
+###### Idle
 空闲状态，表示当前没有正在处理的 Cache 请求。
 
 - 如果收到 **valid CPU request**
 - 则进入 **Compare Tag**
 
-##### Compare Tag
+###### Compare Tag
 比较 Tag，判断当前访问是 **cache hit** 还是 **cache miss** 。
 
 - 检查对应块是否 **valid**
@@ -606,7 +608,7 @@ Cache Controller 适合建模成一个 **有限状态机** 。
 - **旧块干净（clean）** → 进入 **Allocate**
 - **旧块是脏块（dirty）** → 进入 **Write-Back**
 
-##### Write-Back
+###### Write-Back
 写回状态，把被替换的旧脏块写回主存。
 
 - 如果 **memory ready**
@@ -616,7 +618,7 @@ Cache Controller 适合建模成一个 **有限状态机** 。
 
 只有在替换脏块时，才需要真正写主存。
 
-##### Allocate
+###### Allocate
 分配状态，从主存中读取新块到 Cache。
 
 - 如果 **memory ready**
@@ -630,7 +632,7 @@ Cache Controller 适合建模成一个 **有限状态机** 。
 - **exception** 处理往往要保存大量架构状态；
 - **cache miss** 更像是 stall / freeze 当前机器状态，等数据回来后再继续。
 - 
-#### Cache 容量计算
+##### Cache 容量计算
 
 - 地址长度：$A$ bits  
   （例如 64 位地址时，$A=64$）
@@ -650,7 +652,7 @@ L = k \times S
 $$
 
 
-##### 地址划分
+###### 地址划分
 
 一个地址通常划分为：
 
@@ -697,7 +699,7 @@ $$
 \text{line size} = 2^m \times 32 + \text{tag bits} + 2
 $$
 
-##### 完整 Cache 容量的一般公式
+###### 完整 Cache 容量的一般公式
 
 完整 Cache 容量 = 行数 × 每行位数
 
@@ -814,9 +816,9 @@ $$
 C_{\text{data}} = L \times 2^m \times 32 \text{ bits}
 $$
 
-#### Example
+##### Cache Capacity and Address Mapping
 
-##### Example 1
+###### Example: Sizing a 16 KiB Direct-Mapped Cache
 
 > 一个 **16 KiB data** 的 **direct-mapped cache**，block size 是 **4 words** ，地址长度 **64 bit** 。问这个 cache 一共需要多少 bit？
 
@@ -880,7 +882,7 @@ $$
 
 **cache 的总实现开销并不只是 data 本身，还要把 tag 和控制位一起算进去** 。
 
-##### Example 2
+###### Example: Mapping Byte Address 1200 to a Cache Block
 
 > 一个 cache 有 `64 blocks`，每个 block 大小是 `16 bytes`。问 byte address `1200` 会映射到哪个 cache block number？
 
@@ -907,7 +909,7 @@ $$
 - **cache 搬运的基本单位是整个 block**
 - **不是某个单独的 byte，也不是某个单独的 bit**
 
-##### Example 3
+###### Example: Tracing Direct-Mapped Cache Accesses
 
 **direct-mapped** 访问过程
 - data cache 大小：`16KB`
@@ -1097,7 +1099,7 @@ $$
 \text{return } d
 $$
 
-### Q3：Block Replacement
+#### Q3：Block Replacement
 
 Q3 解决的是：
 
@@ -1110,11 +1112,11 @@ Q3 解决的是：
 - **set associative**
 - **fully associative**
 
-#### 替换策略
+##### 替换策略
 
 常见的替换策略有：Random / FIFO / LRU / OPT
 
-##### Random
+###### Random
 
 - 随便选一个 block 替换；
 - 实现成本低；
@@ -1129,7 +1131,7 @@ Q3 解决的是：
 
 - 可能刚好把马上又要用的数据替换掉。
 
-##### FIFO
+###### FIFO
 
 **FIFO（First In, First Out）** 
 
@@ -1145,7 +1147,7 @@ Q3 解决的是：
 
 - 可能把虽然进来较早、但其实还在频繁使用的数据赶走。
 
-#### LRU
+##### LRU
 
 **LRU（Least Recently Used，最近最少使用）** 是最经典也最符合 locality 直觉的策略之一：
 
@@ -1164,7 +1166,7 @@ Q3 解决的是：
 - 需要额外记录访问顺序；
 - **associativity** 一大，硬件代价就会上升得很快。
 
-##### OPT
+###### OPT
 
 **OPT（Optimal replacement）** ：
 
@@ -1179,7 +1181,7 @@ OPT 的意义更多是作为理论最优上界；
 
 
 
-#### Example
+##### Example: Comparing Replacement Policies on a Three-Block Cache
 
 `2, 3, 2, 1, 5, 2, 4, 5, 3, 4`
 
@@ -1203,9 +1205,9 @@ hit 次数：
 
 
 
-#### **Thrashing（抖动）** and Belady Anomaly
+##### **Thrashing（抖动）** and Belady Anomaly
 
-#### **Thrashing**
+##### **Thrashing**
 
 如果工作集比 cache 能承受的更大，并且访问序列不断在几组数据之间来回切换，就会出现 **Thrashing** 。
 
@@ -1226,7 +1228,7 @@ hit 次数：
 - **工作集大于有效 cache 容量**
 - **映射冲突太严重**
 
-##### Belady Anomaly
+###### Belady Anomaly
 
 **Belady anomaly（Belady 异常）** ：
 
@@ -1241,7 +1243,7 @@ hit 次数：
 - hit ratio 会随着 block 数增加而单调不减；
 - 这正是它作为 **stack replacement algorithm（栈型替换算法）** 的重要性质。
 
-##### Stack Property
+###### Stack Property
 
 $$
 B_t(n) \subseteq B_t(n+1)
@@ -1260,7 +1262,7 @@ $$
 所以 LRU 在 n 增加时，hit rate 不会下降；而 FIFO 就没有这个保证，可能出现 hit rate 反而下降的情况。
 
 
-#### Comparison Pair
+##### Comparison Pair
 
 如果想精确实现 LRU，可以使用 **comparison pair method（成对比较法）** 。
 
@@ -1288,7 +1290,7 @@ $$
 - **精确 LRU 在 associativity 较高时硬件代价非常大**
 - 这也是为什么实际处理器里经常用 **pseudo-LRU（近似 LRU）** ，而不是严格 LRU
 
-### Q4：Write Strategy
+#### Q4：Write Strategy
 
 Q4 讨论的是：
 
@@ -1311,11 +1313,11 @@ Q4 讨论的是：
   - replacement 时要检查 dirty；
   - miss 时可能要先回写旧块，再装入新块，再更新数据。
 
-#### Write Hit
+##### Write Hit
 
 **Write-Through** vs Write-Back
 
-##### **Write-Through**
+###### **Write-Through**
 
 **Write-Through** 的：
 
@@ -1349,7 +1351,7 @@ Q4 讨论的是：
 
 所以会采用 **write-through**。
 
-##### Write-Back
+###### Write-Back
 
 **write-back（写回）** 的规则是：
 
@@ -1380,7 +1382,7 @@ Q4 讨论的是：
 
 **general-purpose processors（通用处理器）** 、desktop CPU系统通常更看重 average performance，一般会采用 write-back；
 
-#### Write Miss
+##### Write Miss
 
 **Write Allocate（写分配）** vs **No-Write-Allocate（写不分配）**
 
@@ -1388,7 +1390,7 @@ write miss 时，策略分歧主要在：
 
 要不要先把目标 block 装进 cache？
 
-##### **Write Allocate**
+###### **Write Allocate**
 
 **Write Allocate** ：
 
@@ -1406,7 +1408,7 @@ write miss 时，策略分歧主要在：
 - 既然块已经进 cache 了；
 - 后续对这个块的多次写就都能在 cache 中完成。
 
-##### **No-Write-Allocate**
+###### **No-Write-Allocate**
 
 **No-Write-Allocate** ，也常叫 **write around** ：
 
@@ -1425,7 +1427,7 @@ write miss 时，策略分歧主要在：
 - streaming data
 - 很少被重新读取的写操作
 
-#### 常见组合
+##### 常见组合
 
 理论上 write hit 和 write miss 策略可以自由组合，但有两种最常见组合：
 
@@ -1443,7 +1445,7 @@ write miss 时，策略分歧主要在：
 性能优先 -> 更偏 `write-back + write-allocate`
 一致性 / 可预测性优先 -> 更偏 `write-through + no-write-allocate`
 
-#### Write Stall and **Write Buffer（写缓冲）**
+##### Write Stall and **Write Buffer（写缓冲）**
 
 **write-through** 的一个直接问题是：
 
@@ -1472,7 +1474,7 @@ write miss 时，策略分歧主要在：
 - 写满后 CPU 仍然要 stall。
 
 
-#### Example
+##### Example: Comparing Write-Allocate and No-Write-Allocate
 
 **No-Write-Allocate** vs Write-Allocate
 
@@ -1581,7 +1583,9 @@ write miss 时，策略分歧主要在：
 >如果后续确实还要继续访问这个 block；那么 **write allocate** 往往更合适。也就是说， **write allocate** 的效果本质上还是靠 locality 在支撑。
 
 
-## Memory System Performance
+## Measuring and Improving Cache Performance
+
+### Memory System Performance
 
 Cache 的性能：
 
@@ -1593,7 +1597,7 @@ Cache 的性能：
 
 所有后面的优化，几乎都可以看成是在想办法改善这三者中的一个或多个。
 
-### CPU Execution Time and Memory Stall Cycles
+#### CPU Execution Time and Memory Stall Cycles
 
 $$
 \text{CPU Execution time}=(\text{CPU clock cycles} + \text{Memory stall cycles}) \times \text{Clock cycle time}
@@ -1638,7 +1642,7 @@ $$
 - 一个从 **miss rate** 出发；
 - 一个从每条指令平均 miss 次数出发。
 
-### AMAT
+#### AMAT
 
 AMAT:Average Memory Access Time
 
@@ -1672,7 +1676,7 @@ $$
 - `miss penalty` 也不是“从头到尾全部时间”，而是 **相对 hit 多出来的那部分代价** 。
 :::
 
-### Example
+#### Example: Calculating CPI with Memory Stalls
 
 假设：
 
@@ -1740,7 +1744,7 @@ $$
 
 - **哪怕 miss rate 只有 2%，只要 miss penalty 足够大，cache 仍然会深刻影响整体性能**
 
-## Improve Cache Performance
+### Improve Cache Performance
 
 衡量 cache 优化，最核心的还是三件事：
 
@@ -1768,9 +1772,9 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202604231329256.png" alt="Cache Optimization Summary" style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Reducing the **Hit Time**
+#### Reducing the **Hit Time**
 
-#### Small and Simple First-Level Caches
+##### Small and Simple First-Level Caches
 
 L1 cache 几乎每次访存都会经过，所以 **L1 的 hit time 往往比它的 miss rate 更敏感** 。
 
@@ -1796,7 +1800,7 @@ L1 cache 几乎每次访存都会经过，所以 **L1 的 hit time 往往比它�
 - **大而慢的 L2 / L3**
 
 
-#### Way Prediction
+##### Way Prediction
 
 **Set-Associative** cache 的问题在于：  
 为了知道哪一 way 命中，通常要比较多个 tag，再做数据选择，这会拉长 **hit time**。
@@ -1824,11 +1828,11 @@ L1 cache 几乎每次访存都会经过，所以 **L1 的 hit time 往往比它�
 - 数据 cache 上做 way prediction 一般比 I-cache 更麻烦，因为误判更容易影响后续流水线。
 
 
-### Increasing Cache Bandwidth
+#### Increasing Cache Bandwidth
 
 这一类方法的目标，不是直接减少单次访问延迟，而是让 cache **在单位时间内能接更多请求** 。
 
-#### Pipelined Caches
+##### Pipelined Caches
 
 把一次 cache access 拆成多个 pipeline stage，例如：
 
@@ -1854,7 +1858,7 @@ L1 cache 几乎每次访存都会经过，所以 **L1 的 hit time 往往比它�
 
 所以 pipelined cache 更像是在用 **更长的访问流水** ，换 **更高的频率和吞吐** 。
 
-#### Multibanked Caches
+##### Multibanked Caches
 
 把一个 cache 分成多个独立 bank，让不同访问可以并行落到不同 bank：
 
@@ -1876,7 +1880,7 @@ L1 cache 几乎每次访存都会经过，所以 **L1 的 hit time 往往比它�
 
 - **把一个大缓存拆成多个可并行的小通道**
 
-#### Nonblocking Caches
+##### Nonblocking Caches
 
 传统 blocking cache 在 miss 时会卡住后续访问。  
 **nonblocking cache** 则允许：
@@ -1905,9 +1909,9 @@ L1 cache 几乎每次访存都会经过，所以 **L1 的 hit time 往往比它�
 - 需要处理返回乱序、命中/失效碰撞、coherence 等问题。
 
 
-### Reducing the **Miss Penalty**
+#### Reducing the **Miss Penalty**
 
-#### Multilevel Caches
+##### Multilevel Caches
 
 这是最基本也最常见的方法：
 
@@ -1927,7 +1931,7 @@ L1 cache 几乎每次访存都会经过，所以 **L1 的 hit time 往往比它�
 - 多级之间的一致性和替换关系更复杂。
 
 
-#### Critical Word First / Early Restart
+##### Critical Word First / Early Restart
 
 一次 miss 往往是按 block 为单位搬运的。  
 但处理器真正急需的，常常只是其中一个 word。
@@ -1948,7 +1952,7 @@ L1 cache 几乎每次访存都会经过，所以 **L1 的 hit time 往往比它�
 - **miss penalty** 中“首字返回延迟”占比较高。
 
 
-#### Read Miss Priority Over Write Miss
+##### Read Miss Priority Over Write Miss
 
 读 miss 往往直接阻塞程序继续执行；  
 写请求很多时候可以先暂存在 **write buffer** 里。
@@ -1964,7 +1968,7 @@ L1 cache 几乎每次访存都会经过，所以 **L1 的 hit time 往往比它�
 - 避免写流量把读请求拖住。
 
 
-#### Merging Write Buffers
+##### Merging Write Buffers
 
 如果 **write buffer** 中有多次写，目标恰好落在同一 **cache line** 或相邻区域，就可以合并：
 
@@ -1983,7 +1987,7 @@ L1 cache 几乎每次访存都会经过，所以 **L1 的 hit time 往往比它�
 - buffer 管理更复杂。
 
 
-#### Victim Cache
+##### Victim Cache
 
 **victim cache** 是一个很小的、通常是 fully-associative 的缓冲区，  
 专门保存 **刚从主 cache 被替换出去的 block** 。
@@ -2012,9 +2016,9 @@ L1 cache 几乎每次访存都会经过，所以 **L1 的 hit time 往往比它�
 - 它不是一个“正常的额外 cache level”，而是一个 **专门接住 victim line 的小旁路结构** 。
 
 
-### Reducing the **Miss Rate**
+#### Reducing the **Miss Rate**
 
-#### Larger Block Size
+##### Larger Block Size
 
 block 变大以后，一次 miss 会顺带把附近更多数据带上来，因此：
 
@@ -2030,7 +2034,7 @@ block 变大以后，一次 miss 会顺带把附近更多数据带上来，因�
 所以 block size 永远是 locality 和 penalty 的折中。
 
 
-#### Larger Cache Size
+##### Larger Cache Size
 
 cache 更大时，能留下更多 block，因此：
 
@@ -2047,7 +2051,7 @@ cache 更大时，能留下更多 block，因此：
 - L1 通常不会做得很大；
 - 更大的容量往往放到 L2 / L3 / LLC。
 
-#### Higher **Associativity**
+##### Higher **Associativity**
 
 提高 **associativity** 的核心作用是：
 
@@ -2070,13 +2074,13 @@ cache 更大时，能留下更多 block，因此：
 - **direct-mapped：快，但脆弱**
 - **higher associativity：稳，但贵**
 
-#### Compiler Optimizations
+##### Compiler Optimizations
 
 有些 miss 不是硬件“命不好”，而是程序访问顺序本身写得不友好。
 
 编译器常见优化包括：
 
-##### Loop Interchange
+###### Loop Interchange
 
 通过交换嵌套循环次序，让数组访问更接近其内存布局顺序。
 
@@ -2085,7 +2089,7 @@ cache 更大时，能留下更多 block，因此：
 - 提高 **spatial locality**；
 - 让一个 cache block 中的数据尽可能被连续用完。
 
-##### Blocking / Tiling
+###### Blocking / Tiling
 
 把大问题切成能留在 cache 里的小块，再对子块反复运算。
 
@@ -2099,9 +2103,9 @@ cache 更大时，能留下更多 block，因此：
 - **locality 不只是硬件属性，也是程序组织属性**
 
 
-### Reducing **Miss Penalty** or **Miss Rate** via Parallelism
+#### Reducing **Miss Penalty** or **Miss Rate** via Parallelism
 
-#### Hardware **Prefetching（预取）**
+##### Hardware **Prefetching（预取）**
 
 核心思想：
 
@@ -2132,7 +2136,7 @@ cache 更大时，能留下更多 block，因此：
 - **用多做一点“可能没必要的工作”**
 - 去换 **关键时刻少等一点**
 
-#### Compiler-Controlled **Prefetching**
+##### Compiler-Controlled **Prefetching**
 
 这类方法由编译器显式插入 prefetch 指令：
 
@@ -2156,13 +2160,13 @@ cache 更大时，能留下更多 block，因此：
 - 程序行为稍变，效果可能就明显波动。
 
 
-### Extending the Memory Hierarchy
+#### Extending the Memory Hierarchy
 
 这一类方法关注的已经不只是“传统 cache 怎么做更好”，而是：
 
 - **如何把更大容量、更高带宽、更多设备的内存也纳入同一 hierarchy**
 
-#### Using HBM to Extend the Memory Hierarchy
+##### Using HBM to Extend the Memory Hierarchy
 
 **HBM（High Bandwidth Memory）** 是把 DRAM 堆叠起来，放得更靠近处理器/加速器的一种近存储方案。
 
@@ -2184,7 +2188,7 @@ cache 更大时，能留下更多 block，因此：
 - **传统 DDR 容量够，但带宽不够**
 - **HBM 带宽很强，但容量和成本受限**
 
-#### Using CXL to Extend the Memory Hierarchy
+##### Using CXL to Extend the Memory Hierarchy
 
 **CXL（Compute Express Link）** 可以把外部内存设备、加速器和主机以 cache-coherent 的方式连起来。
 
@@ -2213,7 +2217,7 @@ cache 更大时，能留下更多 block，因此：
 - 更适合作为“较远的一层内存”，不适合作为最靠近核心的高速层。
 
 
-#### Using UnifiedBus to Extend the Memory Hierarchy
+##### Using UnifiedBus to Extend the Memory Hierarchy
 
 这里把 **UnifiedBus** 理解为近年来“ **统一互连 / memory-semantic fabric / 资源池化总线** ”这一类方案。
 
@@ -2240,9 +2244,9 @@ cache 更大时，能留下更多 block，因此：
 - 流控、QoS、容错、隔离、安全都更难；
 - 软件栈和资源调度复杂度明显上升。
 
-## Additional Techniques Often Discussed with Cache Optimization
+### Additional Techniques Often Discussed with Cache Optimization
 
-### Skewed-Associative Cache
+#### Skewed-Associative Cache
 
 普通 **Set-Associative** cache 中，同一个 block 先确定 set，再在该 set 里挑 way。  
 **skewed-associative cache** 的特殊点在于：
@@ -2266,7 +2270,7 @@ cache 更大时，能留下更多 block，因此：
 - 查找路径也更难实现得非常规整。
 
 
-### Pseudo-Associative Cache
+#### Pseudo-Associative Cache
 
 它想同时保住两件事：
 
@@ -2290,7 +2294,7 @@ cache 更大时，能留下更多 block，因此：
 - **把部分 associativity 延迟到第二次检查**
 
 
-### Cache Coloring
+#### Cache Coloring
 
 **cache coloring** 更多是 OS / allocator 级别的方法，也常叫 **page coloring** 。
 
@@ -2312,7 +2316,7 @@ cache 更大时，能留下更多 block，因此：
 - **内存分配策略也能改变 cache 冲突模式**
 
 
-### System-Level Cache
+#### System-Level Cache
 
 **system-level cache（系统级缓存）** 常见于 SoC：
 
@@ -2337,7 +2341,9 @@ cache 更大时，能留下更多 block，因此：
 - QoS / priority / partitioning 都更关键。
 
 
-## GPU Memory and Cache-Related Topics
+## Cache Techniques in Context
+
+### GPU Memory and Cache-Related Topics
 
 GPU 的优化重点和 CPU 不完全一样。  
 CPU 通常更依赖 cache 去降低延迟；  
@@ -2348,7 +2354,7 @@ GPU 除了使用 cache，还大量依赖：
 - **shared memory / scratchpad**
 - **高带宽显存**
 
-### GPU Shared Memory
+#### GPU Shared Memory
 
 GPU shared memory 本质上是：
 
@@ -2374,7 +2380,7 @@ GPU shared memory 本质上是：
 - 需要程序员显式管理；
 - 会有 **bank conflict** 问题。
 
-### GPU Memory Hierarchy
+#### GPU Memory Hierarchy
 
 GPU 常见的 memory hierarchy 可以粗略理解为：
 
@@ -2400,7 +2406,7 @@ GPU 常见的 memory hierarchy 可以粗略理解为：
 - 降低线程间资源争用。
 
 
-### Unified Memory Architecture
+#### Unified Memory Architecture
 
 GPU 的 **unified memory** 指的是：
 
@@ -2425,7 +2431,7 @@ GPU 的 **unified memory** 指的是：
 - 换取 **对访问模式更高的要求**
 
 
-## How to Compare These Techniques
+### How to Compare These Techniques
 
 更稳妥的比较维度是：
 
@@ -2452,7 +2458,7 @@ GPU 的 **unified memory** 指的是：
    - programmability
 
 
-## A Compact Takeaway Table
+### A Compact Takeaway Table
 
 | Technique | Main Goal | Best For | Main Cost |
 |---|---|---|---|
@@ -2487,7 +2493,9 @@ Virtual memory 放在 memory hierarchy 的最后一层来理解。它看起来�
 3. **通过 page table 做进程隔离、共享和权限保护** 。
 
 
-### OS、MMU 与 Virtual Memory
+### Virtual Address Spaces and Memory Management
+
+#### OS、MMU 与 Virtual Memory
 
 从系统角度看，CPU 设计的最终目标是支持软件运行。离硬件最近的软件层就是 **OS（operating system）** 。
 
@@ -2519,7 +2527,7 @@ Virtual memory 是 OS memory management 中最重要的机制之一。它让用�
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202605111833668.png" alt="Virtual Memory Mapping" style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Program Thinks vs Program Uses
+#### Program Thinks vs Program Uses
 
 Virtual memory 的核心现象是：
 
@@ -2556,9 +2564,9 @@ Disk / secondary storage:
    - 物理内存不要求连续；
    - OS 只要维护好 page table，就可以把不同虚拟页映射到任意可用物理页。
 
-### Virtual Memory 的三个核心作用
+#### Virtual Memory 的三个核心作用
 
-#### 扩容：Main Memory + Secondary Storage
+##### 扩容：Main Memory + Secondary Storage
 
 ```text
 Virtual Memory = Main Memory + Secondary Storage
@@ -2579,7 +2587,7 @@ Virtual Memory = Main Memory + Secondary Storage
 
 区别是：virtual memory 的下一级可能是 disk / SSD， **miss penalty** 极大，因此设计上会尽量降低 virtual memory miss 的概率。
 
-#### 灵活管理：物理地址可以不连续
+##### 灵活管理：物理地址可以不连续
 
 没有 virtual memory 时，程序如果直接使用 physical address，就必须面对真实物理内存的布局。多个进程运行、换入换出之后，物理内存容易出现碎片。
 
@@ -2591,7 +2599,7 @@ Virtual Memory = Main Memory + Secondary Storage
 
 这让物理内存分配更灵活，也方便 OS 在多进程场景下管理空间。
 
-#### 隔离与保护：每个进程有自己的地址空间
+##### 隔离与保护：每个进程有自己的地址空间
 
 Virtual memory 的另一个关键作用是 **process isolation** 。
 
@@ -2617,7 +2625,7 @@ Virtual memory 提供的是机制上的隔离基础，不代表系统绝对安�
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202605111835739.png" alt="Virtual Memory Isolation" style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Cache vs Virtual Memory
+#### Cache vs Virtual Memory
 
 Cache 和 virtual memory 都属于 memory hierarchy，但它们的管理粒度、代价和目标不同。
 
@@ -2640,14 +2648,16 @@ Cache 和 virtual memory 都属于 memory hierarchy，但它们的管理粒度�
 所以在 cache 里， **direct mapped** 带来的 **conflict miss** 有时可以接受；在 virtual memory 里，页放置通常采用更接近 **fully associative** 的策略，尽量避免因为放置限制导致 miss。
 
 
-### Virtual Memory Allocation
+### Allocation and Paging Policies
+
+#### Virtual Memory Allocation
 
 Virtual memory 的分配主要有两类思想：
 
 1. **Paged virtual memory（分页）**
 2. **Segmented virtual memory（分段）**
 
-#### Paged Virtual Memory
+##### Paged Virtual Memory
 
 分页把虚拟地址空间切成固定大小的 page。
 
@@ -2674,7 +2684,7 @@ page address = page number || page offset
 - 会产生 **internal fragmentation（内部碎片）** ；
 - 如果程序只用了一个 page 的一部分，剩余空间仍然被这个 page 占用。
 
-#### Segmented Virtual Memory
+##### Segmented Virtual Memory
 
 分段按逻辑模块或程序结构划分，每个 segment 可以有不同大小。
 
@@ -2695,7 +2705,7 @@ segment address = segment number + offset
 - 替换、分配、压缩更复杂；
 - 容易产生 **external fragmentation（外部碎片）** 。
 
-#### Paging vs Segmentation
+##### Paging vs Segmentation
 
 | 机制 | 管理单位 | 地址形式 | 主要优点 | 主要问题 |
 |---|---|---|---|---|
@@ -2706,9 +2716,9 @@ segment address = segment number + offset
 
 现代系统通常会组合使用分段与分页的思想
 
-### Four Questions for Virtual Memory
+#### Four Questions for Virtual Memory
 
-#### Q1：Where can a block be placed in main memory?
+##### Q1：Where can a block be placed in main memory?
 
 **fully associative strategy** 。
 
@@ -2725,7 +2735,7 @@ segment address = segment number + offset
 - cache 追求 hit path 简单、速度快；
 - virtual memory 更重视降低 **miss rate**。
 
-#### Q2：How is a block found if it is in main memory?
+##### Q2：How is a block found if it is in main memory?
 
 通过 **page table** 。
 
@@ -2760,7 +2770,7 @@ Page table 记录的是 page-level 的映射，所以它只需要翻译页号部
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202605111838334.png" alt="Address Translation" style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### Q3：Which block should be replaced on a virtual memory miss?
+##### Q3：Which block should be replaced on a virtual memory miss?
 
 通常希望替换 **least recently used page** ，实际 OS 会用近似算法。
 
@@ -2773,7 +2783,7 @@ LRU 在 virtual memory 中通常通过 **use bit / reference bit** 近似实现�
 
 完全精确的 LRU 维护成本很高，因此 OS 通常采用 Clock / Second Chance 等近似策略。
 
-#### Q4：What happens on a write?
+##### Q4：What happens on a write?
 
 采用 **write-back strategy** 。
 
@@ -2788,9 +2798,11 @@ LRU 在 virtual memory 中通常通过 **use bit / reference bit** 近似实现�
 - dirty = 0：page 内容没有被修改，替换时可以直接丢弃；
 - dirty = 1：page 内容已经修改，替换前必须写回 secondary storage。
 
-### **Address Translation**
+### Address Translation and Caching
 
-#### Page Table 的基本作用
+#### **Address Translation**
+
+##### Page Table 的基本作用
 
 Page table 的作用是保存 virtual page 到 physical page 的映射关系。
 
@@ -2813,7 +2825,7 @@ PPN    = page_table[VPN]
 physical_address = PPN || offset
 ```
 
-#### Page Table Size Example
+##### Example: Calculating Page Table Size
 
 假设：
 
@@ -2843,7 +2855,7 @@ page table size 和两个因素直接相关：
 - page size 越大，VPN 数量越少，page table 越小。
 :::
 
-#### 为什么需要 TLB？
+##### 为什么需要 TLB？
 
 Page table 通常存放在 main memory 中。
 
@@ -2862,7 +2874,7 @@ TLB = Translation Lookaside Buffer
 
 TLB 保存最近用过的 virtual page 到 physical page 的翻译关系。
 
-### Translation Lookaside Buffer
+#### Translation Lookaside Buffer
 
 TLB 可以理解成专门服务于 **Address Translation** 的 cache。
 
@@ -2875,7 +2887,7 @@ TLB entry 通常包含：
 - use / reference bit；
 - **dirty bit**。
 
-#### TLB Hit
+##### TLB Hit
 
 TLB hit 时：
 
@@ -2887,7 +2899,7 @@ PA = PPN || offset
 
 此时不需要访问 page table， **Address Translation** 非常快。
 
-#### TLB Miss
+##### TLB Miss
 
 TLB miss 时：
 
@@ -2898,7 +2910,7 @@ TLB miss 时：
 
 如果 page table 中没有有效映射，或者权限不满足，就会触发 **page fault** 。
 
-#### TLB Access Steps
+##### TLB Access Steps
 
 1. **发送虚拟地址到所有 tag**
    - TLB 中的多个 entry 同时比较；
@@ -2920,11 +2932,11 @@ TLB 和 cache 的思想相同：把近期常用信息保存在小而快的结构
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202605111839497.png" alt="Address Translation with Cache" style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Page Size Selection
+#### Page Size Selection
 
 Page size 会影响 page table、TLB、page fault penalty 和空间浪费。
 
-#### Larger Page Size 的优点
+##### Larger Page Size 的优点
 
 更大的 page size 会带来：
 
@@ -2935,7 +2947,7 @@ Page size 会影响 page table、TLB、page fault penalty 和空间浪费。
 
 这类似 cache 中较大 block size 对 **spatial locality** 的利用。
 
-#### Larger Page Size 的代价
+##### Larger Page Size 的代价
 
 更大的 page 也有明显代价：
 
@@ -2943,7 +2955,7 @@ Page size 会影响 page table、TLB、page fault penalty 和空间浪费。
 - page fault 时一次调入更多数据，单次 **miss penalty** 更高；
 - 如果程序局部性不好，会搬入很多用不到的数据。
 
-#### Smaller Page Size 的优点
+##### Smaller Page Size 的优点
 
 更小的 page size 可以：
 
@@ -2951,7 +2963,7 @@ Page size 会影响 page table、TLB、page fault penalty 和空间浪费。
 - 更精细地管理内存；
 - 对小对象和稀疏访问更友好。
 
-#### Multiple Page Sizes
+##### Multiple Page Sizes
 
 现代处理器常支持 multiple page sizes，例如常规页和 huge page。
 
@@ -2963,7 +2975,7 @@ Page size 会影响 page table、TLB、page fault penalty 和空间浪费。
 - 某些程序中，TLB miss 对 CPI 的影响可以接近 **cache miss**。
 
 
-### **Address Translation** with Cache
+#### **Address Translation** with Cache
 
 一个完整的 **Address Translation** 例子：
 
@@ -2978,7 +2990,7 @@ Page size 会影响 page table、TLB、page fault penalty 和空间浪费。
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202605111841040.png" alt="Address Translation with Cache" style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### 基本位宽
+##### 基本位宽
 
 page size = 8KB：
 
@@ -3002,7 +3014,7 @@ Physical Address = PPN || page offset
                  = 41 bits
 ```
 
-#### TLB 位宽
+##### TLB 位宽
 
 TLB 有 256 entries：
 
@@ -3019,7 +3031,7 @@ TLB tag   = VPN - TLB index = 51 - 8 = 43 bits
 
 TLB 命中后输出 `PPN = 28 bits`，再与 13-bit **page offset** 拼接成 41-bit physical address。
 
-#### L1 Cache 位宽
+##### L1 Cache 位宽
 
 L1 cache = 8KB = $2^{13}$ bytes，block size = 64B = $2^6$ bytes。
 
@@ -3055,7 +3067,7 @@ L1 index + block offset = 7 + 6 = 13 bits = page offset
 这样可以把 TLB lookup 和 L1 access 尽量并行化。
 :::
 
-#### L2 Cache 位宽
+##### L2 Cache 位宽
 
 L2 cache = 4MB = $2^{22}$ bytes，block size = 64B = $2^6$ bytes。
 
@@ -3085,7 +3097,7 @@ L2 tag          = 41 - 16 - 6 = 19 bits
 7. L2 miss：访问 main memory
 ```
 
-#### **Address Translation** 伪代码
+##### **Address Translation** 伪代码
 
 ```text
 function access(virtual_address):
@@ -3114,7 +3126,7 @@ function access(virtual_address):
         return data
 ```
 
-### 现代处理器中的访问路径
+#### 现代处理器中的访问路径
 
 两个实际处理器的 memory hierarchy：
 
@@ -3135,9 +3147,11 @@ function access(virtual_address):
 
 这说明 virtual memory 不是 OS 的纯软件概念，它直接影响处理器取指、访存、cache lookup、异常处理的硬件路径。
 
-### Protection and Sharing among Programs
+### Protection, Sharing, and Virtualization
 
-#### Multiprogramming
+#### Protection and Sharing among Programs
+
+##### Multiprogramming
 
 Multiprogramming 允许多个程序并发运行，共享同一台机器。
 
@@ -3146,7 +3160,7 @@ Multiprogramming 允许多个程序并发运行，共享同一台机器。
 - protection：一个程序不能随便破坏另一个程序；
 - sharing：某些资源又需要被多个程序共享。
 
-#### Process
+##### Process
 
 一个 process 可以理解为：
 
@@ -3169,7 +3183,7 @@ Time-sharing 让多个用户或多个程序共享 CPU 和 memory，并给每个�
 - 加载新进程的处理器状态；
 - 切换地址空间相关信息，例如 page table base。
 
-#### Process Protection
+##### Process Protection
 
 进程保护依赖体系结构和操作系统共同完成。
 
@@ -3185,7 +3199,7 @@ OS 设计者需要保证：
 - 用户程序不能修改自己的 page table；
 - 共享页必须由 OS 显式建立。
 
-#### Proprietary Page Tables
+##### Proprietary Page Tables
 
 最基本的隔离方式是每个进程拥有自己的 page table。
 
@@ -3204,7 +3218,7 @@ Process B page table entry ─┘
 
 这样既能隔离私有空间，又能支持共享库、共享内存、copy-on-write 等机制。
 
-#### Rings
+##### Rings
 
 Rings 是一种多级权限保护结构。
 
@@ -3220,7 +3234,7 @@ Rings 是一种多级权限保护结构。
 - S-mode：Supervisor mode，通常运行 OS kernel；
 - U-mode：User mode，运行用户程序。
 
-#### Keys and Locks
+##### Keys and Locks
 
 Keys and locks 是另一类保护思想：
 
@@ -3233,11 +3247,11 @@ Keys and locks 是另一类保护思想：
 - 硬件和 OS 必须能安全地传递 key；
 - 权限本身必须受到保护。
 
-### Virtual Memory and Virtual Machine
+#### Virtual Memory and Virtual Machine
 
 Virtual memory 和 virtual machine 容易混淆，但层次不同。
 
-#### Virtual Memory
+##### Virtual Memory
 
 Virtual memory 主要虚拟的是 memory：
 
@@ -3253,7 +3267,7 @@ virtual address space -> physical memory / secondary storage
 - 进程隔离；
 - 页级保护与共享。
 
-#### Virtual Machine
+##### Virtual Machine
 
 Virtual machine 虚拟的是整台机器。
 

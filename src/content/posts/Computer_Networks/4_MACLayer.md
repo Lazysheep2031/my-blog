@@ -1176,7 +1176,7 @@ A ────── DATA ──────→ B
 
 这里的静默规则针对旁听到控制帧的竞争站点；预定发送方 A 收到发给自己的 CTS 后，应按协议发送数据。
 
-#### The Five-Station Example
+#### Example: MACA with Five Stations
 
 A 要向 B 发送，C 只在 A 的覆盖内，D 只在 B 的覆盖内，E 在两者覆盖交集内。
 
@@ -2239,7 +2239,7 @@ MAC 地址 → 可到达该地址的端口、最近学习时间
 
 “同端口则过滤”有实际意义：如果发送者与接收者本来就在同一共享网段，接收者已经能够在该段收到原帧，再转发到其他网段没有必要。
 
-##### Example
+##### Example: Learning from C to F
 
 **Learning from C to F**
 
@@ -2358,7 +2358,7 @@ $$
 
 确定到根的路径后，将未入树的冗余连接置为不转发状态。算法还会持续运行，通过信息超时和新配置适应故障与拓扑改变。
 
-##### **Spanning Tree** Example
+##### Example: Building a Spanning Tree across Bridges
 
 使用 A、B、C、D、E、F 六台交换机，约定：
 
@@ -2621,7 +2621,7 @@ $$
 
 </details>
 
-##### Example
+##### Example: Reading a Tagged Frame
 
 **Reading a Tagged Frame**
 

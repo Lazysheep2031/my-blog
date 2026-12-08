@@ -347,7 +347,7 @@ $$
 :::
 
 
-#### CPU Time Example
+#### Example: Designing a Faster CPU from Clock Rate and CPU Time
 
 - Computer A: 2GHz clock, 10s CPU time
 - 设计 Computer B
@@ -802,7 +802,7 @@ $$
   - 它把操作数直接放在内存里计算，但现代通用处理器中并不主流
 
 
-### Example 1
+#### Example: Computing C = A + B on Four ISAs
 
 `C = A + B`
 
@@ -888,7 +888,7 @@ store C, R3
 - 是现代 RISC 最典型的风格
 
 
-### Example 2
+#### Example: Evaluating a Compound Expression on Four ISAs
 `D = A * B - (A + C * B)`
 
 $$

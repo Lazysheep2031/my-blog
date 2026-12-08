@@ -9,7 +9,9 @@ draft: false
 
 ## Named casts
 
-### C-style cast 的问题
+### 类型转换的用途与选择
+
+#### C-style cast 的问题
 
 C-style cast 写法如下：
 
@@ -43,7 +45,7 @@ const_cast<T>(expr)
 如果必须做类型转换，优先使用 named cast。它不一定让转换安全，但能让转换的风险更明确。
 :::
 
-### `static_cast`
+#### `static_cast`
 
 `static_cast` 用于相对正常、编译器可检查的类型转换。
 
@@ -73,7 +75,7 @@ a = static_cast<int>(d);  // exact meaning
 - 编译器会检查目标类型和源类型之间是否存在合理关系；
 - 不做运行时类型检查。
 
-### `reinterpret_cast`
+#### `reinterpret_cast`
 
 `reinterpret_cast` 用于低层次的重新解释。
 
@@ -94,7 +96,7 @@ p = reinterpret_cast<double*>(&a);     // ok: I really mean it
 `reinterpret_cast` 通常只改变“如何看待这段地址”，不会改变对象本身。把一段 `int` 内存当作 `double` 读写通常会造成 undefined behavior。它适用于非常底层的场景，例如查看对象的字节表示、和硬件/系统接口交互、序列化等。
 :::
 
-### `const_cast`
+#### `const_cast`
 
 `const_cast` 用于添加或移除 `const` / `volatile` 属性。
 
@@ -131,7 +133,7 @@ int* q = const_cast<int*>(p);
 
 `const_cast` 只能改变表达式的类型限定，不能改变对象本身是否真的可修改。
 
-### `static_cast` 和 `dynamic_cast` 的区别
+#### `static_cast` 和 `dynamic_cast` 的区别
 
 考虑继承体系：
 
@@ -152,7 +154,7 @@ A* pa = new B;
 
 则 `pa` 的静态类型是 `A*`，但它实际指向的动态对象是 `B`。
 
-#### `static_cast`：编译期检查继承关系，不检查真实对象类型
+##### `static_cast`：编译期检查继承关系，不检查真实对象类型
 
 ```cpp
 C* pc = static_cast<C*>(pa);  // compiles, but *pa is B
@@ -162,7 +164,7 @@ C* pc = static_cast<C*>(pa);  // compiles, but *pa is B
 
 但运行时 `pa` 实际指向的是 `B`，不是 `C`。因此得到的 `pc` 不是一个真正指向 `C` 对象的指针，继续解引用会产生严重问题。
 
-#### `dynamic_cast`：运行时检查真实对象类型
+##### `dynamic_cast`：运行时检查真实对象类型
 
 ```cpp
 C* pc = dynamic_cast<C*>(pa);  // returns nullptr
@@ -191,7 +193,9 @@ C* pc = dynamic_cast<C*>(pa);  // Error: A is not polymorphic
 
 原因是 `dynamic_cast` 需要 **Run-Time Type Information（运行时类型信息，RTTI）**，而 **RTTI** 通常依赖 **Polymorphic Type** 的 **Virtual Function** 机制。
 
-### 演示 1：`static_cast` 与对象二进制表示
+### 类型转换的运行结果
+
+#### 演示 1：`static_cast` 与对象二进制表示
 
 `double` 转 `int`，再用 `reinterpret_cast` 查看对象在内存中的字节表示。
 
@@ -259,7 +263,7 @@ Binary data of int (hex): 07 00 00 00
 `static_cast<int>(d)` 是值转换；`reinterpret_cast<byte*>(&d)` 是把对象地址当作字节序列查看。二者语义完全不同。
 :::
 
-### 演示 2：`dynamic_cast` 的运行时检查
+#### 演示 2：`dynamic_cast` 的运行时检查
 
 一个不带 **Virtual Function** 的版本：
 
@@ -374,7 +378,7 @@ int main()
 `dynamic_cast` 只能检查 **Polymorphic Type**。只要类中有至少一个 **Virtual Function**，它就是 **polymorphic type**。实际工程中，如果要通过 **Base Class（基类）** 指针删除 **Derived Class** 对象， **Base Class** 通常还应该提供 `virtual ~A() = default;`。
 :::
 
-### 演示 3：`reinterpret_cast` 的危险性
+#### 演示 3：`reinterpret_cast` 的危险性
 
 老师最后演示了完全无继承关系的类型转换。
 
@@ -431,7 +435,9 @@ int main()
 
 ## **Multiple inheritance（多重继承）**
 
-### 基本形式：mix and match
+### 继承结构与基类布局
+
+#### 基本形式：mix and match
 
 **Multiple Inheritance** 指一个类同时继承多个 **Base Class**。
 
@@ -469,7 +475,7 @@ class Consultant :
 
 这种写法的直观意义是“组合多个身份”：一个 consultant 既可以是技术人员，又可以是临时雇员。
 
-### **Multiple Inheritance** 的数据布局
+#### **Multiple Inheritance** 的数据布局
 
 **Multiple Inheritance** 会让对象内部同时包含多个 **base class** subobject。
 
@@ -498,7 +504,7 @@ basic_istream      basic_ostream
 
 `basic_iostream` 同时具备输入和输出能力，这是一种 **Multiple Inheritance** 的实际应用。
 
-### Vanilla MI： **Repeated Base Class（重复基类）**
+#### Vanilla MI： **Repeated Base Class（重复基类）**
 
 默认情况下， **Multiple Inheritance** 中的 **Base Class** 会被复制。
 
@@ -513,7 +519,7 @@ basic_istream      basic_ostream
 - 一个链表节点可能需要有多套 link，用于同时挂在多个链表中；
 - **Input Stream（输入流）** 和 **Output Stream（输出流）** 可能需要各自持有 stream buffer 相关结构。
 
-### **Repeated Base Class** 带来的二义性
+#### **Repeated Base Class** 带来的二义性
 
 考虑 diamond-shaped inheritance：
 
@@ -567,7 +573,9 @@ m.m_i++;  // ERROR: D1::B1::m_i or D2::B1::m_i?
 **Repeated Base Class** 本身不一定是问题。如果 `D1` 和 `D2` 各自使用自己的 `B1` 只是实现细节，外部不直接访问，就未必会出错。问题出现在重复的数据带来了逻辑二义性。
 :::
 
-### Protocol / Interface classes
+### 接口与虚基类
+
+#### Protocol / Interface classes
 
 **Multiple Inheritance** 相对安全的使用场景是继承多个 **protocol / interface classes** 。
 
@@ -595,7 +603,7 @@ public:
 
 这种接口类主要提供行为约束，不携带对象状态。即使 **Multiple Inheritance** 多个接口，也不容易造成重复数据的二义性。
 
-### Virtual **base classes**
+#### Virtual **base classes**
 
 如果希望 diamond inheritance 中只保留一份共同 **Base Class**，可以使用 **virtual base class** 。
 
@@ -644,7 +652,7 @@ M
 如果 **Base Class** 重复不是问题，就没有必要把 **Base Class** 声明为 `virtual`。对于不含数据的 **abstract base class**，重复一份通常没有实际问题，反而可以避免 virtual base 的复杂性。
 :::
 
-### **Multiple Inheritance** 的复杂性
+#### **Multiple Inheritance** 的复杂性
 
 **Multiple Inheritance** 会引入很多额外问题：
 
@@ -665,7 +673,9 @@ M
 
 ## Namespaces
 
-### 为什么需要 namespace
+### 命名空间的声明与定义
+
+#### 为什么需要 namespace
 
 如果两个头文件都在全局作用域声明同名函数，就会产生冲突。
 
@@ -704,7 +714,7 @@ old1::f();
 old2::f();
 ```
 
-### 定义 namespace
+#### 定义 namespace
 
 namespace 表示一组逻辑上相关的类、函数、变量等。
 
@@ -729,7 +739,7 @@ namespace 本质上也是一个 scope，就像 class scope 一样。
 
 推荐在需要 name encapsulation 时使用 namespace。
 
-### 在头文件中放 namespace 声明
+#### 在头文件中放 namespace 声明
 
 通常把 namespace 中的声明写在头文件中。
 
@@ -747,7 +757,7 @@ namespace MyLib {
 
 用户包含 `MyLib.h` 后，就能看到 `MyLib::foo` 和 `MyLib::Cat` 的声明。
 
-### 实现 namespace 中的函数
+#### 实现 namespace 中的函数
 
 实现 namespace 中的函数时，可以用 **Scope Resolution Operator（作用域解析运算符）** `::`。
 
@@ -789,7 +799,9 @@ namespace MyLib {
 }
 ```
 
-### 使用 namespace 中的名字
+### 名字查找与 using
+
+#### 使用 namespace 中的名字
 
 最直接的写法是使用 **scope resolution operator**：
 
@@ -807,7 +819,7 @@ int main()
 
 优点是来源明确；缺点是如果名字很长，会比较啰嗦。
 
-### `using` declaration
+#### `using` declaration
 
 `using` declaration 引入某一个具体名字，相当于给局部作用域提供一个简写。
 
@@ -830,7 +842,7 @@ int main()
 - 能在一个地方清楚说明名字来自哪里；
 - 比 `using namespace` 更可控。
 
-### `using` directive
+#### `using` directive
 
 `using namespace` 会把一个 namespace 中的所有名字都变得可见。
 
@@ -855,7 +867,7 @@ int main()
 不要在头文件中写 `using namespace std;`。头文件会被很多源文件包含，这会把大量名字污染到包含者的作用域中，容易造成冲突。
 :::
 
-### 命名空间二义性
+#### 命名空间二义性
 
 考虑：
 
@@ -895,7 +907,9 @@ XLib::y();
 YLib::y();
 ```
 
-### Namespace aliases
+### 命名空间的别名与组合
+
+#### Namespace aliases
 
 namespace 名字太短容易冲突，太长又不方便使用。可以用 alias。
 
@@ -921,7 +935,7 @@ namespace mylib = mylib_v1;
 
 以后如果升级为 `mylib_v2`，可以调整 alias 指向。
 
-### Namespace composition
+#### Namespace composition
 
 可以把多个 namespace 组合成新的 namespace。
 
@@ -960,7 +974,7 @@ int main()
 
 这里 `mine` 组合了 `first` 和 `second` 的功能，并显式解决 `y` 的冲突。
 
-### Namespace selection
+#### Namespace selection
 
 也可以只选择某些名字组成新 namespace。
 
@@ -977,7 +991,7 @@ namespace mine {
 
 如果 `orig::Cat` 的声明发生改变，`mine::Cat` 对应的名字也会反映这种变化。
 
-### Namespaces are open
+#### Namespaces are open
 
 namespace 是 open 的。多个 namespace 声明会合并到同一个 namespace。
 

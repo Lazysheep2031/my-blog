@@ -7,9 +7,11 @@ category: 笔记
 draft: false
 ---
 
-## Sets
+## Sets, Relations, and Functions
 
-### Elements, Sets, and Subsets
+### Sets
+
+#### Elements, Sets, and Subsets
 
 **集合（Set）** 是对象的无序汇集。元素的排列顺序与重复次数不影响集合：
 
@@ -55,7 +57,7 @@ $$
 
 </details>
 
-### Set Operations and Identities
+#### Set Operations and Identities
 
 设 $A=\{1,3,9\}$，$B=\{3,5,7\}$。
 
@@ -79,7 +81,7 @@ $$
 | 吸收律 | $(A\cup B)\cap A=A$；$(A\cap B)\cup A=A$ |
 | 德摩根律 | $A-(B\cup C)=(A-B)\cap(A-C)$；$A-(B\cap C)=(A-B)\cup(A-C)$ |
 
-#### Example
+##### Example: 证明第一条德摩根律
 
 **证明第一条德摩根律**
 
@@ -99,7 +101,7 @@ $$
 
 </details>
 
-### Set Families and **Power Sets（幂集）**
+#### Set Families and **Power Sets（幂集）**
 
 集合族 $\mathcal S$ 的元素本身是集合。对集合族做并、交，可以写成：
 
@@ -128,7 +130,7 @@ $$
 
 若 $A$ 有 $n$ 个元素，则 $2^A$ 有 $2^n$ 个元素。
 
-### Partitions
+#### Partitions
 
 非空集合 $A$ 的一个 **划分（Partition）** ，是满足下列条件的集合族 $\Pi\subseteq 2^A$：
 
@@ -142,9 +144,9 @@ $$
 
 例如，$\{\{a,b\},\{c\},\{d\}\}$ 是 $\{a,b,c,d\}$ 的划分；$\{\{b,c\},\{c,d\}\}$ 既重复包含 $c$，又遗漏 $a$，不满足要求。偶自然数集合与奇自然数集合组成 $\mathbb N$ 的一个划分。
 
-## Relations and Functions
+### Relations and Functions
 
-### **Ordered Pairs（有序对）**, **Cartesian Products（笛卡尔积）**, and Relations
+#### **Ordered Pairs（有序对）**, **Cartesian Products（笛卡尔积）**, and Relations
 
 **Ordered Pair** 保留位置：
 
@@ -184,7 +186,7 @@ $$
 有序 $n$ 元组为 $(a_1,\ldots,a_n)$，$n$ 元关系是 $A_1\times\cdots\times A_n$ 的子集。若各集合相同，乘积记作 $A^n$。元组的长度、位置和嵌套结构都需要保留，因此 $(4,4)$、$(4,4,4)$、$((4,4),4)$、$(4,(4,4))$ 彼此不同。
 :::
 
-### Functions
+#### Functions
 
 **函数（Function）** $f:A\to B$ 是一个满足特殊条件的 **Binary Relation**：
 
@@ -207,7 +209,7 @@ $$
 
 若输入是元组，通常省去一层括号。例如 $f:\mathbb N^2\to\mathbb N$，$f(m,n)=m+n$。
 
-### **Injections（单射）**, **Surjections（满射）**, and **Bijections（双射）**
+#### **Injections（单射）**, **Surjections（满射）**, and **Bijections（双射）**
 
 | 类型 | 定义 | 检查方式 |
 | --- | --- | --- |
@@ -217,7 +219,7 @@ $$
 
 证明 **Injection** 时，也可以从 $f(a)=f(a')$ 推出 $a=a'$。
 
-### **Inverse Relations（逆关系）** and Functions
+#### **Inverse Relations（逆关系）** and Functions
 
 对任意 $R\subseteq A\times B$，交换每个 **Ordered Pair** 的两个位置，得到 **Inverse Relation** ：
 
@@ -266,7 +268,7 @@ $$
 
 </details>
 
-### Composition
+#### Composition
 
 若 $f:A\to B$、$g:B\to C$，先用 $f$，再用 $g$，得到 $h:A\to C$：
 
@@ -283,9 +285,9 @@ $$
 >$Q\circ R=\{(a,c):\exists b,\ (a,b)\in Q\land(b,c)\in R\}$，即先 $Q$ 后 $R$；上述 $h$ 写作 $f\circ g$。
 
 
-## Types of **Binary Relations**
+### Types of **Binary Relations**
 
-### Graphs and **Adjacency Matrices（邻接矩阵）**
+#### Graphs and **Adjacency Matrices（邻接矩阵）**
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260915112310.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
@@ -302,7 +304,7 @@ $$
 
 **行对应起点，列对应终点。** 一个对称且不含自环的关系，可以用无向图表示，把相反方向的两条边合为一条无向边。
 
-### Basic Relation Properties
+#### Basic Relation Properties
 
 | 性质 | 定义 | 图上的含义 |
 | --- | --- | --- |
@@ -314,7 +316,7 @@ $$
 > **反对称不等于“不是对称关系”。** 等号关系既对称又反对称；也有关系既不对称，又不反对称。
 > “有相同父亲”具有自反性、对称性；“是父亲”具有反对称性；“是祖先”具有传递性。$\mathbb N$ 上的 $\le$ 同时自反、反对称、传递。
 
-### **Equivalence Relations（等价关系）** and Classes
+#### **Equivalence Relations（等价关系）** and Classes
 
 **Equivalence Relation** 同时满足自反、对称、传递。
 
@@ -324,7 +326,7 @@ $$
 [a]=\{b\in A:(a,b)\in R\}.
 $$
 
-#### Example
+##### Example: 模 7 同余
 
 **模 7 同余**
 
@@ -349,7 +351,7 @@ $$
 
 </details>
 
-#### Theorem: **Equivalence Classes** Form a Partition
+##### Theorem: **Equivalence Classes** Form a Partition
 
 非空集合 $A$ 上的 **Equivalence Relation** $R$，其所有不同 **Equivalence Class** 构成 $A$ 的划分。
 <details>
@@ -373,7 +375,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260915112928.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Orders and Extremal Elements
+#### Orders and Extremal Elements
 
 **Partial Order（偏序）** 同时满足自反、反对称、传递。用 $a\preceq b$ 表示 $(a,b)\in R$。
 
@@ -402,7 +404,7 @@ $$
 
 > **非空有限Partial Order至少有一个极小元素；由对偶定义也至少有一个极大元素。** 无限 **Partial Order** 没有这一保证，例如整数上的 $\le$ 没有极小元素。 **Total Order** 最多有一个极小元素；若存在，它也是最小元素。
 
-### Paths and Cycles
+#### Paths and Cycles
 
 满足 $(a_i,a_{i+1})\in R$ 的节点序列 $(a_1,\ldots,a_n)$ 称为从 $a_1$ 到 $a_n$ 的 **路径（Path）** ，其中 $n\ge1$。
 
@@ -410,15 +412,17 @@ $$
 
 单节点序列 $(a)$ 也是路径，从 $a$ 到自身且不经过边。若 $a_1,\ldots,a_n$ 两两不同，且还有 $(a_n,a_1)\in R$，则构成 **环（Cycle）** 。
 
-## Finite and Infinite Sets
+## Cardinality, Proofs, and Closures
 
-### **Cardinality（基数）** and **Bijections**
+### Finite and Infinite Sets
+
+#### **Cardinality（基数）** and **Bijections**
 
 集合 $A,B$ **Equinumerous（等势）** ，表示存在 **Bijection** $f:A\to B$，记作 $|A|=|B|$。这里 $|A|$ 表示集合的 **Cardinality** 。
 
 有限集的 **Cardinality** 是元素个数；无限集也用 **Bijection** 比较大小。
 
-#### Example
+##### Example: Matching Multiples of 17 with Perfect Squares
 
 **17 的非负整数倍与完全平方数Equinumerous**
 
@@ -439,7 +443,7 @@ $$
 
 **证明可数无限，关键是给出无遗漏的一一编号；证明不可数，关键是说明任何声称完整的编号都会遗漏对象。**
 
-### **Dovetailing（交错枚举）**
+#### **Dovetailing（交错枚举）**
 
 **Dovetailing** : 将多个 **Countable Set** 合的枚举过程交错进行，
 
@@ -453,7 +457,7 @@ $$
 
 对于可数无限多个 **Countably Infinite Set**，需要每轮只处理有限多个位置，并让各位置最终都被访问。由此得到： **可数无限多个Countably Infinite Set的并仍然可数无限。**
 
-#### Example
+##### Example: 证明自然数对集合可数无限
 
 **证明自然数对集合可数无限**
 
@@ -497,9 +501,9 @@ $$
 
 </details>
 
-### Infinite Sets and Proper Subsets
+#### Infinite Sets and Proper Subsets
 
-#### Example
+##### Example: 实数集是否比开区间更大？
 
 **实数集是否比开区间更大？**
 
@@ -527,13 +531,13 @@ $$
 
 </details>
 
-#### Example
+##### Example: 希尔伯特旅馆
 
 **希尔伯特旅馆**
 
 旅馆有编号 $1,2,3,\ldots$ 的无限多个房间，且全部住满。新来一位客人时，让原来住在 $n$ 号房的客人移到 $n+1$ 号房，腾出 1 号房给新客人。
 
-### **Continuum Hypothesis（连续统假设）**
+#### **Continuum Hypothesis（连续统假设）**
 
 讨论自然数与实数之间是否存在中间大小的无限集合。记
 
@@ -545,9 +549,9 @@ $$
 
 $\mathfrak c=2^{\aleph_0}$，在 **Continuum Hypothesis** 成立时有 $\mathfrak c=\aleph_1$。
 
-## Proof Techniques
+### Proof Techniques
 
-### **Mathematical Induction（数学归纳法）**
+#### **Mathematical Induction（数学归纳法）**
 
 **Mathematical Induction** 将无限多个命题的证明组织为“起点成立 + 从已有情形推出下一情形”。
 
@@ -564,7 +568,7 @@ $$
 
 归纳假设不能包含尚待证明的 $P(n+1)$。题目从其他整数开始时，基础情形也相应调整。
 
-#### Example
+##### Example: 自然数求和
 
 **自然数求和**
 
@@ -591,7 +595,7 @@ $$
 
 </details>
 
-#### Example
+##### Example: Power Set的大小
 
 **Power Set的大小**
 
@@ -627,7 +631,7 @@ $$
 
 </details>
 
-### **Pigeonhole Principle（鸽巢原理）**
+#### **Pigeonhole Principle（鸽巢原理）**
 
 **Pigeonhole Principle** ：若 $A,B$ 为有限集，且 $|A|>|B|$，则不存在从 $A$ 到 $B$ 的 **Injection**。
 
@@ -654,7 +658,7 @@ $$
 
 </details>
 
-#### Example
+##### Example: 最短路径不需要重复节点
 
 **最短路径不需要重复节点**
 
@@ -679,7 +683,7 @@ $$
 
 </details>
 
-### **Diagonalization（对角化）**
+#### **Diagonalization（对角化）**
 
 **Diagonalization** 的核心构造是： **针对第 $i$ 个候选对象，在第 $i$ 个位置故意与它不同。** 这样得到的新对象不可能等于候选列表中的任何一个。
 
@@ -697,7 +701,7 @@ $$
 
 因为 $a\in D\iff a\notin R_a$，所以 **$D\ne R_a$ 对每个 $a\in A$ 都成立** 。这一理由不依赖 $A$ 是否有限。
 
-#### Example
+##### Example: 有限关系中的对角集合
 
 **有限关系中的对角集合**
 
@@ -715,7 +719,7 @@ $$
 因此 $D=\{a,d,f\}$。它与第 $a$ 行在元素 $a$ 上不同，与第 $b$ 行在元素 $b$ 上不同，以此类推。
 
 
-#### Theorem: Uncountability of the **Power Set** of N
+##### Theorem: Uncountability of the **Power Set** of N
 
 $2^{\mathbb N}$ 不可数。
 
@@ -734,7 +738,7 @@ $$
 
 </details>
 
-#### Example
+##### Example: 实数不可数
 
 **实数不可数**
 
@@ -762,9 +766,9 @@ $r$ 的第 $i$ 位与 $r_i$ 的第 $i$ 位不同，因此 $r$ 不等于列表中
 
 </details>
 
-## **Closures（闭包）**
+### **Closures（闭包）**
 
-### **Closure Properties（封闭性）**
+#### **Closure Properties（封闭性）**
 
 设 $D$ 是讨论对象的全集，$R\subseteq D^{n+1}$ 是一条具有 $n$ 个输入、一个输出位置的关系。若 $B\subseteq D$ 满足
 
@@ -788,7 +792,7 @@ $$
 
 * **Closure Property** 描述一个集合是否已经满足规则； **Closure** 描述从指定初始集合出发需要补全成什么。*
 
-### Existence and Uniqueness of **Closures**
+#### Existence and Uniqueness of **Closures**
 
 **存在且唯一**
 
@@ -812,7 +816,7 @@ $D$ 本身就是候选集合，所以 $\mathcal S$ 非空。
 
 </details>
 
-### Transitive and Reflexive Transitive **Closures**
+#### Transitive and Reflexive Transitive **Closures**
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260915125602.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
@@ -829,7 +833,7 @@ $$
 R\subseteq R^+,\qquad R^+\text{ 传递},\qquad
 R\subseteq Q\text{ 且 }Q\text{ 传递}\Rightarrow R^+\subseteq Q.
 $$
-#### Example
+##### Example: Computing the Transitive Closure of a Three-Element Relation
 
 若 $A=\{a,b,c\}$，$R=\{(a,b),(b,c)\}$，则
 
@@ -851,7 +855,7 @@ $S$ 满足所有条件且包含于每个候选关系，故 $S=R^*$。
 
 </details>
 
-### **Closure** Algorithms and Complexity
+#### **Closure** Algorithms and Complexity
 
 三个求有限关系 $R^*$ 的算法。令 $n=|A|$，把检查、插入一个 **Ordered Pair** 视为基本操作。
 
@@ -959,9 +963,11 @@ $$
 
 </details>
 
-## **Alphabets（字母表）**, **Strings（字符串）**, and Languages
+## Strings and Formal Languages
 
-### **Alphabets** and **Strings**
+### **Alphabets（字母表）**, **Strings（字符串）**, and Languages
+
+#### **Alphabets** and **Strings**
 
 **Alphabet** $\Sigma$ 是有限的符号集合，例如 $\{0,1\}$、$\{a,b,\ldots,z\}$。
 
@@ -980,7 +986,7 @@ $$
 
 **每个String都有限长，但允许的长度没有统一上限，因而String的全体可以无限。**
 
-### Concatenation, **Substrings（子串）**, **Prefixes（前缀）**, and **Suffixes（后缀）**
+#### Concatenation, **Substrings（子串）**, **Prefixes（前缀）**, and **Suffixes（后缀）**
 
 **String** 的 **连接（Concatenation）** $xy$ 或 $x\circ y$，表示先写 $x$，再写 $y$。例如：
 
@@ -1007,7 +1013,7 @@ $$
 
 **Substring对应连续的一段位置；同一Substring的多次出现允许重叠。** `ababab` 中，`ab` 出现 3 次，`abab` 出现 2 次。
 
-### **String** Powers and Reversal
+#### **String** Powers and Reversal
 
 **String** 的幂通过归纳定义：
 
@@ -1025,7 +1031,7 @@ $$
 
 例如 $\text{reverse}^R=\text{esrever}$。
 
-#### Example
+##### Example: 连接后的反转
 
 **连接后的反转**
 
@@ -1059,7 +1065,7 @@ $$
 
 </details>
 
-### Languages
+#### Languages
 
 **Alphabet** $\Sigma$ 上的 **语言（Language）** 是 $\Sigma^*$ 的任意子集：
 
@@ -1078,7 +1084,7 @@ $\varnothing$、$\Sigma$、$\Sigma^*$ 都是语言。有限语言可以逐项列
 
 **语言是否有限，看它有多少个String；String长度是否有限，看一个String有多少个符号。**
 
-### Enumerating **Strings**
+#### Enumerating **Strings**
 
 对 **非空有限Alphabet** $\Sigma\ne\varnothing$，$\Sigma^*$ 可数无限。
 
@@ -1092,7 +1098,7 @@ $$
 
 > 空 **Alphabet**，则 $\varnothing^*=\{e\}$，是有限集合。
 
-### Set Operations and Language Concatenation
+#### Set Operations and Language Concatenation
 
 语言可以使用并、交、差等集合运算。给定 **Alphabet** 后，补语言相对于 $\Sigma^*$：
 
@@ -1108,7 +1114,7 @@ $$
 
 注意：$xy$ 是 **String**，$L_1L_2$ 是语言。
 
-#### Example
+##### Example: 连接后恰好得到含奇数个 0 的串
 
 **连接后恰好得到含奇数个 0 的串**
 
@@ -1138,7 +1144,7 @@ $$
 
 </details>
 
-### Language Powers, **Kleene Star（克林星闭包）**, and **Positive Closure（正闭包）**
+#### Language Powers, **Kleene Star（克林星闭包）**, and **Positive Closure（正闭包）**
 
 语言的幂也按连接定义：
 
@@ -1182,7 +1188,7 @@ $$
 
 两个层次之间的联系：$L^+$ 是包含 $L$ 且对 **String** 连接封闭的最小语言；$L^*$ 还要求包含空串。将 **Alphabet** $\Sigma$ 看成由单符号串组成的语言，做 **Kleene Star** 恰好得到此前定义的所有 **String** $\Sigma^*$。
 
-#### Example
+##### Example: 0、1 数量不等的语言，其Kleene Star是什么？
 
 **0、1 数量不等的语言，其Kleene Star是什么？**
 
@@ -1205,7 +1211,7 @@ $$
 
 </details>
 
-### Empty Language, Empty **String**, and Singleton Language
+#### Empty Language, Empty **String**, and Singleton Language
 
 | 对象 | 类型 | 大小／长度 |
 | --- | --- | --- |
@@ -1224,9 +1230,9 @@ $$
 
 连接 $\varnothing$ 时无法从该集合选出任何一个串；连接 $\{e\}$ 时可以选出空串，且不改变另一部分。对已经允许任意有限次连接的 $L^*$ 再做 **Kleene Star**，也不会产生新串。
 
-## Finite Representations of Languages
+### Finite Representations of Languages
 
-### Limits of Finite Representations
+#### Limits of Finite Representations
 
 有限语言可以逐项列出；无限语言虽然不能全部列出，却可能由一个有限规则描述，例如 $\{a^nb^n:n\ge1\}$。
 
@@ -1257,7 +1263,7 @@ $D$ 是语言，却对每个 $i$ 都与 $L_i$ 在是否包含 $w_i$ 上不同，
 
 </details>
 
-### **Regular Expression（正则表达式）** Syntax and Semantics
+#### **Regular Expression（正则表达式）** Syntax and Semantics
 
 **Regular Expression** 使用基本符号以及并、连接、星运算，有限地描述语言。
 
@@ -1277,7 +1283,7 @@ $D$ 是语言，却对每个 $i$ 都与 $L_i$ 在是否包含 $w_i$ 上不同，
 
 为了减少括号，以下按 **星号先作用，其次连接，最后取并** 来理解省略括号的表达式。连接和并的结合律也允许省去部分括号。
 
-#### Examples
+##### Example: Reading the Languages Denoted by Regular Expressions
 
 | 表达式 | 表示的 **String** 集合 |
 | --- | --- |
@@ -1289,7 +1295,7 @@ $D$ 是语言，却对每个 $i$ 都与 $L_i$ 在是否包含 $w_i$ 上不同，
 
 例如，`ab` 属于 $a^*b^*$，却不属于 $a^*\cup b^*$。最后一行中的星号只作用于紧邻的最后一个 $a$；若要把整个块重复，需要括号。
 
-### Example
+##### Example: 恰有两三个 1，且前两个 1 不相邻
 
 **恰有两三个 1，且前两个 1 不相邻**
 
@@ -1331,11 +1337,11 @@ $$
 
 </details>
 
-### Example
+##### Example: 从表达式读出语言
 
 **从表达式读出语言**
 
-#### **Strings** Ending in a
+###### **Strings** Ending in a
 
 求 $\mathcal L((a\cup b)^*a)$。
 
@@ -1357,7 +1363,7 @@ $$
 
 </details>
 
-#### **Strings** Without ac
+###### **Strings** Without ac
 
 表达式
 
@@ -1378,7 +1384,7 @@ $$
 
 </details>
 
-#### **Strings** Without 111
+###### **Strings** Without 111
 
 
 $$
@@ -1387,7 +1393,7 @@ $$
 
 第一项处理完全没有 1 的串。第二项把 1 划成长度为 1 或 2 的连续块，相邻块之间至少一个 0，首尾允许任意多个 0，因此恰好排除三个连续的 1。
 
-### **Regular Expression** Identities
+#### **Regular Expression** Identities
 
 下表中的等号均指 **所表示的语言相等** ，不要求表达式的符号串相同。
 
@@ -1416,7 +1422,7 @@ $$
 
 </details>
 
-### **Regular Languages（正则语言）** and Expressive Limits
+#### **Regular Languages（正则语言）** and Expressive Limits
 
 能够被某个 **Regular Expression** 表示的语言称为 **Regular Language** ：
 
@@ -1436,7 +1442,7 @@ $$
 
 **Regular Expression** 的表达能力有限，例如 $\{0^n1^n:n\ge0\}$ 不能由 **Regular Expression** 描述。
 
-### Language Recognition and Generation
+#### Language Recognition and Generation
 
 语言的有限表示分为两种重要思路：
 
@@ -1445,7 +1451,7 @@ $$
 | 语言识别装置 | 给定一个 **String** $w$ | $w$ 是否属于 $L$？ |
 | 语言生成器 | 给定生成规则，并按规则选择 | 如何生成且只生成 $L$ 中的 **String**？ |
 
-#### Example
+##### Example: 检查是否出现 111
 
 **检查是否出现 111**
 
@@ -1462,7 +1468,7 @@ count ← 0
 
 `count` 记录的是 **当前末尾连续的 1 的数量** 。例如读 `11011` 时，读到中间的 0 会清零，因此不会误判为出现 `111`。
 
-#### Example
+##### Example: 避免三个连续的 b
 
 **避免三个连续的 b**
 

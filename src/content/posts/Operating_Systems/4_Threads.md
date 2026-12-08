@@ -7,9 +7,11 @@ category: 笔记
 draft: false
 ---
 
-## Overview
+## Thread Models and Design Issues
 
-### Thread Concept
+### Overview
+
+#### Thread Concept
 
 **线程（Thread）是 CPU 使用的基本单位，也是进程中的一条执行流。** 一个进程可以只有一个线程，也可以包含多个线程。
 
@@ -35,7 +37,7 @@ draft: false
 
 </details>
 
-### Example
+##### Example: A Responsive Web Browser
 
 **A Responsive Web Browser**
 
@@ -119,7 +121,7 @@ GetInputEvents() {
 
 三项工作分别保存自己的执行状态，由线程库和操作系统安排执行机会。在支持相应阻塞与调度的实现中，获取数据的线程等待 I/O 时，输入线程仍可以运行。
 
-### Benefits
+#### Benefits
 
 多线程的四项主要优势：
 
@@ -130,7 +132,7 @@ GetInputEvents() {
 
 **线程创建、调度、同步都存在开销；线程数量增加不保证程序按比例加速。**
 
-### Threads and Processes
+#### Threads and Processes
 
 理解二者时，分别关注 **资源组织** 与 **执行状态** ：
 
@@ -150,7 +152,7 @@ GetInputEvents() {
 
 </details>
 
-### Concurrency and Parallelism
+#### Concurrency and Parallelism
 
 **并发（Concurrency）** ：多项工作在一段时间内都能推进，例如单核 CPU 交替运行多个线程。
 
@@ -187,9 +189,9 @@ $$
 
 </details>
 
-## Multithreading Models
+### Multithreading Models
 
-### User Threads and Kernel Threads
+#### User Threads and Kernel Threads
 
 **User Thread（用户线程）** 由用户空间的线程库提供和管理。纯用户级实现可以在用户空间保存线程状态、选择下一条用户执行流，无需让内核逐一管理这些 **User Thread**。
 
@@ -197,7 +199,7 @@ $$
 
 **线程 Application Programming Interface（应用程序编程接口，API） 规定怎样使用线程；映射模型规定用户执行流怎样对应内核调度实体。**
 
-### Many-to-One
+#### Many-to-One
 
 **多个User Thread映射到一个Kernel Thread。**
 
@@ -207,7 +209,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260927232830.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### One-to-One
+#### One-to-One
 
 **每个User Thread对应一个Kernel Thread。**
 
@@ -217,7 +219,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260927232908.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Many-to-Many
+#### Many-to-Many
 
 **多个User Thread复用多个Kernel Thread。** 设 **User Thread** 数为 $U$、 **Kernel Thread** 数为 $K$，模型通常满足 $K\le U$。
 
@@ -231,7 +233,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260927232959.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Two-level Model
+#### Two-level Model
 
 **双层模型在多对多的基础上，允许某些User Thread绑定到特定Kernel Thread。**
 
@@ -241,7 +243,7 @@ $$
 
 **绑定Kernel Thread与绑定物理 CPU 是不同操作。** 有了固定映射，也仍需要内核调度；是否满足实时期限还取决于调度策略、负载等条件。
 
-### Model Comparison
+#### Model Comparison
 
 | 模型 | 映射关系 | 一个内核执行实体阻塞的影响 | 多核利用与主要代价 |
 | --- | --- | --- | --- |
@@ -250,7 +252,7 @@ $$
 | 多对多 | $U\to K$ | 其他可用 **Kernel Thread** 仍可执行 | 支持并行；需要两层调度协调 |
 | 双层模型 | 多对多 + 特定绑定 | 取决于可用执行实体及绑定关系 | 更灵活；管理更复杂 |
 
-### Example
+##### Example: Available Parallelism
 
 **Available Parallelism**
 
@@ -274,9 +276,9 @@ $$
 
 </details>
 
-## Threading Issues
+### Threading Issues
 
-### Semantics of fork() and exec()
+#### Semantics of fork() and exec()
 
 多线程进程调用 `fork()` 时，需要考虑： **子进程中保留多少条执行流？**
 
@@ -316,7 +318,7 @@ $$
 
 </details>
 
-### **Thread Cancellation（线程取消）**
+#### **Thread Cancellation（线程取消）**
 
 **Thread Cancellation** 是在目标线程自然完成之前，请求终止它。例如，多个线程同时搜索，找到结果后取消剩余搜索；用户停止网页加载，取消还在工作的下载线程。
 
@@ -354,7 +356,7 @@ while (true) {
 
 需要确认结束时，可再等待 `pthread_join()`。取消被禁用时，请求可以保持待处理状态。
 
-### Signal Handling
+#### Signal Handling
 
 **信号（Signal）** 用于通知进程某个事件已经发生，基本过程是： **产生信号 → 交付给目标 → 按相应方式处理** 。
 
@@ -381,7 +383,7 @@ while (true) {
 
 **信号的默认动作可能终止整个进程，这与“每个线程各处理一次信号”是两回事。**
 
-### Thread Pools
+#### Thread Pools
 
 如果每收到一个请求就创建一个线程，请求很多时，会反复付出创建开销，还可能耗尽内存和调度资源。
 
@@ -409,7 +411,7 @@ while (true) {
 
 </details>
 
-### **Thread-Specific Data（线程特定数据）**
+#### **Thread-Specific Data（线程特定数据）**
 
 共享地址空间便于协作，但有些状态需要每个线程单独保存，例如各线程的统计计数、错误信息或当前处理任务的上下文。
 
@@ -439,7 +441,7 @@ void record_one_task() {
 
 </details>
 
-### **Scheduler Activations（调度器激活）**
+#### **Scheduler Activations（调度器激活）**
 
 多对多与双层模型有两层调度： **User Thread** 库安排 **User Thread**，内核安排 **Kernel Thread**。
 
@@ -479,9 +481,11 @@ void record_one_task() {
 
 </details>
 
-## Pthreads
+## Thread Libraries and OS Implementations
 
-### **API** and Implementation
+### Pthreads
+
+#### **API** and Implementation
 
 **Pthreads 是 POSIX 规定的线程创建、管理与同步 API。** 
 
@@ -496,7 +500,7 @@ void record_one_task() {
 
 </details>
 
-### Example
+##### Example: Summation in a Worker Thread
 
 **Summation in a Worker Thread**
 
@@ -569,7 +573,7 @@ sum = 15
 
 </details>
 
-### Thread Attributes
+#### Thread Attributes
 
 原程序使用 `pthread_attr_t` 显式保存属性：
 
@@ -585,7 +589,7 @@ pthread_attr_destroy(&attr);
 
 销毁属性对象不等于销毁线程；线程创建时已经使用相应属性完成设置。
 
-### Joining and Termination
+#### Joining and Termination
 
 **`pthread_join(tid, ...)` 等待指定的可连接线程结束。** 若目标已结束，可以立即返回；若尚未结束，等待的是调用者。线程创建后，主线程与工作线程谁先执行没有一般保证。
 
@@ -621,7 +625,7 @@ for (int i = 0; i < n; ++i)
 
 </details>
 
-### Example
+##### Example: Threads and Process Address Spaces
 
 **Threads and Process Address Spaces**
 
@@ -668,9 +672,9 @@ PARENT: value = 0
 
 </details>
 
-## Windows XP Threads
+### Windows XP Threads
 
-### Mapping and Thread Context
+#### Mapping and Thread Context
 
 Windows XP 采用 **一对一映射** 。线程包含线程 ID、 **PC** 与寄存器状态、用户栈、内核栈，以及私有数据存储区。
 
@@ -680,7 +684,7 @@ Windows XP 采用 **一对一映射** 。线程包含线程 ID、 **PC** 与寄�
 
 这些寄存器、栈与私有数据等构成线程的 **上下文（Context）** 。同一线程在 **User Mode** 与 **Kernel Mode** 之间切换，不代表又创建了一条线程。
 
-### Thread Data Structures
+#### Thread Data Structures
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20260927234141.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
@@ -690,7 +694,7 @@ Windows XP 采用 **一对一映射** 。线程包含线程 ID、 **PC** 与寄�
 | **KTHREAD** ： **Kernel Thread** Block | 内核空间 | 调度与同步信息、内核栈相关信息，以及与 TEB 的关联 |
 | **TEB** ：Thread Environment Block | 用户空间 | 线程标识、用户栈相关信息、 **TLS** |
 
-### Example
+##### Example: Thread Creation with the Windows API
 
 **Thread Creation with the Windows API**
 
@@ -728,16 +732,16 @@ CloseHandle(handle);
 
 </details>
 
-## Linux Threads
+### Linux Threads
 
-### Tasks and Resource Sharing
+#### Tasks and Resource Sharing
 
 Linux 内核用统一的 **任务（Task）** 结构描述可调度的执行实体，每个任务有自己的 `task_struct`，通过关联的数据结构记录地址空间、打开的文件、信号处理等信息。
 
 - 创建独立进程时，新任务具有相应的独立地址空间及资源状态。
 - 创建同一进程内的线程时，各任务共享地址空间及多项进程资源，但各自保留执行状态并参与调度。
 
-### The clone() **System Call**
+#### The clone() **System Call**
 
 `clone()` 可以创建新任务，并通过标志指定它与调用者共享哪些资源。
 
@@ -754,15 +758,15 @@ Linux 内核用统一的 **任务（Task）** 结构描述可调度的执行实�
 
 **这些标志用于说明资源共享机制，单凭这四项还不能完整描述一个 POSIX 线程。** 例如，`CLONE_THREAD` 用于让新任务加入同一个线程组；即使共享信号处理方式，各线程仍有自己的信号掩码。
 
-### Relationship with Pthreads
+#### Relationship with Pthreads
 
 应用使用 `pthread_create()`，线程库完成属性、栈及运行时状态的管理，再利用 Linux 的 `clone` 相关机制建立内核任务。
 
 因此， **`pthread_create()` 是应用可见的线程 API，`clone()` 是底层提供任务创建与资源共享能力的机制** 。Linux/glibc 的 NPTL 采用一对一模型；无需由应用直接拼装全部 `clone` 标志来使用普通 POSIX 线程。
 
-## Java Threads
+### Java Threads
 
-### JVM and Thread Creation
+#### JVM and Thread Creation
 
 Java 线程由 **Java 虚拟机（JVM）** 提供创建与管理接口，具体怎样映射到宿主系统的线程，由 JVM 实现决定。
 
@@ -800,7 +804,7 @@ worker.start();
 
 `Runnable` 是接口，要求提供 `public void run()`。它把“要执行的任务”放在任务对象中，任务类仍可继承其他类；实际线程由传入该对象的 `Thread` 创建。
 
-### start(), run(), and join()
+#### start(), run(), and join()
 
 - **`start()`** ：启动新线程，使它有机会执行 `run()`；具体何时获得 CPU 由调度决定。
 - **直接调用 `run()`** ：按照普通方法调用，在当前线程上执行相应代码。
@@ -845,7 +849,7 @@ public class SumDemo {
 
 </details>
 
-### Java Thread States
+#### Java Thread States
 
 使用 **new、runnable、blocked、dead 四种状态** 构成简化模型：
 
@@ -876,7 +880,7 @@ Java 的 **`Thread.State` 定义六种状态** ，阅读真实代码与调试输
 
 </details>
 
-### Thread Interruption
+#### Thread Interruption
 
 用 `interrupt()` 说明 Java 中的协作式停止：它可以设置目标线程的中断状态，目标在线程循环中检查并决定如何清理、退出。
 

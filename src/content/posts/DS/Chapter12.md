@@ -7,7 +7,9 @@ category: 笔记
 draft: false
 ---
 
-## Physical **Storage Media（存储介质）**
+## Storage Hierarchies and Interfaces
+
+### Physical **Storage Media（存储介质）**
 
 数据库系统管理的是数据，但数据最终一定存放在某种 **Storage Media** 上。
 
@@ -19,7 +21,7 @@ draft: false
 - 数据丢失后能不能恢复
 - 系统需要多少 buffer / cache
 
-### 评价 **Storage Media** 的三个维度
+#### 评价 **Storage Media** 的三个维度
 
 通常从三个方面评价 **Storage Media**：
 
@@ -31,9 +33,9 @@ draft: false
 
 这就是存储层次存在的原因。
 
-### Volatile vs Non-volatile
+#### Volatile vs Non-volatile
 
-#### **Volatile storage（易失存储）**
+##### **Volatile storage（易失存储）**
 
 **Volatile Storage** 的特点是：
 
@@ -49,7 +51,7 @@ draft: false
 - 数据库必须保证持久性
 - 所以关键数据最终要写入 **non-volatile storage（非易失存储）**
 
-#### **Non-volatile storage**
+##### **Non-volatile storage**
 
 **Non-Volatile Storage** 的特点是：
 
@@ -59,7 +61,7 @@ draft: false
 
 数据库的持久数据主要依赖 **Non-Volatile Storage**。
 
-### 常见 **Storage Media**
+#### 常见 **Storage Media**
 
 | **Storage Media** | 特点 | 数据库中的作用 |
 |---|---|---|
@@ -71,7 +73,7 @@ draft: false
 | Magnetic Tape | 非易失、顺序访问、便宜 | 长期归档、备份、大规模冷数据 |
 
 
-## Storage Hierarchy
+### Storage Hierarchy
 
 存储层次从上到下大致是：
 
@@ -106,7 +108,7 @@ magnetic tape
 
 这说明：磁盘访问和内存访问之间的差距达到多个数量级。
 
-### Primary Storage
+#### Primary Storage
 
 **Primary storage（一级存储）** 包括：
 
@@ -122,7 +124,7 @@ magnetic tape
 
 数据库系统会尽量把热点数据放在内存 buffer 中，减少访问磁盘的次数。
 
-### Secondary Storage
+#### Secondary Storage
 
 **Secondary storage（二级存储 / online storage）** 包括：
 
@@ -138,7 +140,7 @@ magnetic tape
 
 数据库系统讨论的很多 I/O 代价，默认就是 secondary storage 上的 block access 代价。
 
-### Tertiary Storage
+#### Tertiary Storage
 
 **Tertiary storage（三级存储 / offline storage）** 包括：
 
@@ -154,7 +156,7 @@ magnetic tape
 
 例如磁带是典型的 sequential-access storage，访问某个位置前往往要从头顺序移动，延迟可以达到几十秒甚至更长。
 
-### 层次结构的本质
+#### 层次结构的本质
 
 存储层次本质上是在做 trade-off：
 
@@ -163,11 +165,11 @@ magnetic tape
 - 数据库通过 buffer、prefetch、索引、文件组织等机制，把慢设备的访问次数降下来
 
 
-## Storage Interfaces
+### Storage Interfaces
 
 存储设备要通过接口连接到计算机系统。接口会影响最大传输率、延迟和并发能力。
 
-### Disk Interface Standards
+#### Disk Interface Standards
 
 常见接口标准：
 
@@ -183,9 +185,9 @@ magnetic tape
 - SSD 上，设备本身很快，接口就更容易成为瓶颈
 - NVMe 的意义在于更适合高并发、低延迟 SSD 访问
 
-### SAN 与 NAS
+#### SAN 与 NAS
 
-#### SAN
+##### SAN
 
 **SAN（Storage Area Network）** 的特点是：
 
@@ -195,7 +197,7 @@ magnetic tape
 
 适合数据库底层存储。
 
-#### NAS
+##### NAS
 
 **NAS（Network Attached Storage）** 的特点是：
 
@@ -209,7 +211,9 @@ magnetic tape
 - NAS 更接近 file system interface
 
 
-## Magnetic Disks
+## Magnetic Disks and Performance
+
+### Magnetic Disks
 
 磁盘是传统数据库系统中最重要的二级存储。
 
@@ -219,7 +223,7 @@ magnetic tape
 
 所以磁盘随机访问很慢。
 
-### 磁盘基本结构
+#### 磁盘基本结构
 
 一个磁盘通常由以下部分组成：
 
@@ -238,9 +242,9 @@ magnetic tape
 3. 等目标 sector 转到磁头下方
 4. 磁头完成读 / 写
 
-### Track / Sector / Cylinder
+#### Track / Sector / Cylinder
 
-#### Track
+##### Track
 
 **Track（磁道）** 是盘片表面的同心圆。
 
@@ -248,7 +252,7 @@ magnetic tape
 
 - 每个 platter 上有 `50K ~ 100K` 条 tracks
 
-#### Sector
+##### Sector
 
 **Sector（扇区）** 是 track 上的更小单位。
 
@@ -262,7 +266,7 @@ magnetic tape
 
 外圈 track 更长，所以能容纳更多 sectors。
 
-#### Cylinder
+##### Cylinder
 
 **Cylinder（柱面）** 是所有盘片上第 `i` 条 track 的集合。
 
@@ -274,7 +278,7 @@ magnetic tape
 cylinder i = all ith tracks of all platters
 ```
 
-### Disk Controller
+#### Disk Controller
 
 **Disk controller（磁盘控制器）** 是计算机系统和磁盘硬件之间的接口。
 
@@ -298,7 +302,7 @@ cylinder i = all ith tracks of all platters
 这说明磁盘暴露给操作系统的是抽象后的逻辑块地址，很多物理细节被 controller 隐藏了。
 
 
-## Performance Measures of Disks
+### Performance Measures of Disks
 
 磁盘性能通常看这些指标：
 
@@ -314,7 +318,7 @@ cylinder i = all ith tracks of all platters
 - 顺序读写能有多快
 - 设备多久可能失效
 
-### Access Time
+#### Access Time
 
 **Access time（访问时间）** 指的是：
 
@@ -328,7 +332,7 @@ access time = seek time + rotational latency
 
 数据真正开始传输之后，还要再考虑 transfer time。
 
-### Seek Time
+#### Seek Time
 
 **Seek time（寻道时间）** 是磁臂移动到目标 track 所需的时间。
 
@@ -340,7 +344,7 @@ access time = seek time + rotational latency
 
 这部分是磁盘随机访问慢的主要来源之一。
 
-### Rotational Latency
+#### Rotational Latency
 
 **Rotational latency（旋转延迟）** 是等待目标 sector 转到磁头下方的时间。
 
@@ -353,7 +357,7 @@ access time = seek time + rotational latency
 
 所以一次随机读写经常要花数毫秒到十几毫秒。
 
-### Data-transfer Rate
+#### Data-transfer Rate
 
 **Data-transfer rate（数据传输率）** 是数据真正开始传输后，单位时间能读 / 写多少数据。
 
@@ -370,7 +374,7 @@ access time = seek time + rotational latency
 
 随机访问慢主要慢在前者。
 
-### **Disk Block**
+#### **Disk Block**
 
 **Disk Block** 是数据库和操作系统进行存储分配、数据传输的逻辑单位。
 
@@ -388,9 +392,9 @@ block size 有权衡：
 - sector：磁盘物理读写的最小单位
 - block / page：数据库或文件系统视角下的数据传输与管理单位
 
-### Sequential Access vs Random Access
+#### Sequential Access vs Random Access
 
-#### Sequential Access
+##### Sequential Access
 
 **Sequential access pattern（顺序访问模式）** ：
 
@@ -406,7 +410,7 @@ block size 有权衡：
 - 大文件读取
 - 批处理分析
 
-#### Random Access
+##### Random Access
 
 **Random access pattern（随机访问模式）** ：
 
@@ -424,7 +428,7 @@ block size 有权衡：
 
 > 对 HDD 来说，顺序访问和随机访问的性能差距非常大。
 
-### IOPS
+#### IOPS
 
 **IOPS（I/O operations per second）** 表示每秒能支持多少次随机 block I/O。
 
@@ -445,7 +449,7 @@ block size 有权衡：
 - sequential scan
 - prefetch
 
-### MTTF
+#### MTTF
 
 **MTTF（Mean Time To Failure，平均故障时间）** 表示设备平均能连续运行多久而不发生故障。
 
@@ -464,7 +468,9 @@ block size 有权衡：
 - 需要 RAID / replication / backup 等机制保证可靠性
 
 
-## Flash Storage and SSD
+## Solid-State Storage
+
+### Flash Storage and SSD
 
 Flash storage 和 magnetic disk 的核心差异是：
 
@@ -472,7 +478,7 @@ Flash storage 和 magnetic disk 的核心差异是：
 
 但 flash 的写入和擦除机制更复杂。
 
-### NAND Flash
+#### NAND Flash
 
 Flash memory 主要有两类：
 
@@ -489,7 +495,7 @@ NAND flash 的特点：
 - 一个 page 写入后不能直接覆盖
 - 重写前必须先 erase
 
-### SSD
+#### SSD
 
 **SSD（Solid State Disk）** 内部使用多个 flash storage devices，但对外提供类似磁盘的 block-oriented interface。
 
@@ -515,7 +521,7 @@ HDD 与 SSD 对比：
 - SSD 对随机读尤其友好
 - SSD 写入受 erase 和 wear 限制影响
 
-### Flash 的写入问题
+#### Flash 的写入问题
 
 Flash 写入的难点来自两个限制：
 
@@ -531,7 +537,7 @@ Flash 写入的难点来自两个限制：
 
 所以不能把 flash 当成普通磁盘简单地原地覆盖。
 
-### Flash Translation Layer
+#### Flash Translation Layer
 
 **FTL（Flash Translation Layer）** 的作用是：
 
@@ -552,7 +558,7 @@ Flash 写入的难点来自两个限制：
 - 上层以为自己在原地更新
 - 底层实际是在重映射
 
-### **Wear Leveling**
+#### **Wear Leveling**
 
 **Wear Leveling** 的目标是：
 
@@ -572,7 +578,7 @@ Flash 写入的难点来自两个限制：
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202604281427792.png" alt="Wear Leveling" style="width: 520px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
 
-## Storage Class Memory and NVM
+### Storage Class Memory and NVM
 
 **Storage Class Memory（SCM）** 指介于 main memory 和 SSD 之间的一类 **Non-Volatile Storage**。
 
@@ -610,11 +616,13 @@ NVM 对数据库很重要，因为它会模糊传统界限：
 - recovery、buffer manager、logging 的设计都可能受到影响
 
 
-## RAID
+## Redundancy and Disk Access
+
+### RAID
 
 RAID 在计组已经学过。
 
-### 为什么需要 RAID
+#### 为什么需要 RAID
 
 当系统只有一块磁盘时，磁盘失败就可能导致数据丢失。
 
@@ -636,7 +644,7 @@ Example：
 1. 通过多磁盘并行提高性能
 2. 通过冗余信息提高可靠性
 
-### Mirroring
+#### Mirroring
 
 **Mirroring（镜像）** 是最简单的冗余方式。
 
@@ -666,13 +674,13 @@ Example：
 
 这说明 mirroring 能显著降低数据丢失概率。
 
-### Striping
+#### Striping
 
 **Striping（条带化）** 是把数据分散到多个磁盘上。
 
 目标是利用并行性。
 
-#### Bit-level striping
+##### Bit-level striping
 
 把每个 byte 的不同 bit 放到不同磁盘上。
 
@@ -686,7 +694,7 @@ Example：
 - 小访问并发能力差
 - 实际系统很少使用
 
-#### Block-level striping
+##### Block-level striping
 
 把不同 blocks 分配到不同磁盘上。
 
@@ -708,7 +716,7 @@ physical block = floor(i / n)
 - 小 block 读取时只占用一块磁盘，其余磁盘还能处理其他请求
 - 实际系统中更常用
 
-### Parity
+#### Parity
 
 **Parity（奇偶校验）** 用较少的冗余空间提供故障恢复能力。
 
@@ -735,7 +743,7 @@ B2 = P XOR B1 XOR B3 XOR ... XOR Bn
 - 写入某个 block 后，对应 parity 也要更新
 - 小随机写会带来额外读写开销
 
-### 常见 RAID Levels
+#### 常见 RAID Levels
 
 | RAID Level | 核心机制 | 冗余 | 特点 | 适用场景 |
 |---|---|---|---|---|
@@ -746,7 +754,7 @@ B2 = P XOR B1 XOR B3 XOR ... XOR Bn
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202604281358170.png" alt="RAID Levels" style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### RAID 0
+##### RAID 0
 
 RAID 0 只有 striping，没有冗余。
 
@@ -757,7 +765,7 @@ RAID 0 只有 striping，没有冗余。
 
 所以 RAID 0 不适合存关键数据。
 
-#### RAID 1
+##### RAID 1
 
 RAID 1 使用 mirroring。
 
@@ -769,7 +777,7 @@ RAID 1 使用 mirroring。
 
 在数据库中，RAID 1 常用于 log files，因为日志写入对可靠性和写延迟很敏感。
 
-#### RAID 5
+##### RAID 5
 
 RAID 5 使用 distributed parity。
 
@@ -796,7 +804,7 @@ RAID 5 small random write = 2 reads + 2 writes
 
 所以 RAID 5 更适合读多写少、顺序写较多的场景。
 
-#### RAID 6
+##### RAID 6
 
 RAID 6 使用 P + Q redundancy，可以容忍两块磁盘失败。
 
@@ -806,9 +814,9 @@ RAID 6 使用 P + Q redundancy，可以容忍两块磁盘失败。
 - 重建时间很长的系统
 - 不能接受单盘故障期间再出现 latent sector failure 的场景
 
-### RAID 的工程问题
+#### RAID 的工程问题
 
-#### Rebuild
+##### Rebuild
 
 当一块盘坏了，需要用剩余磁盘重建数据。
 
@@ -819,7 +827,7 @@ RAID 6 使用 P + Q redundancy，可以容忍两块磁盘失败。
 
 rebuild 时间越长，系统处于降级状态的时间越长，风险越高。
 
-#### Software RAID vs Hardware RAID
+##### Software RAID vs Hardware RAID
 
 **Software RAID** ：
 
@@ -833,7 +841,7 @@ rebuild 时间越长，系统处于降级状态的时间越长，风险越高。
 - 常有 non-volatile RAM 记录未完成写入
 - 可以更好处理断电、重建、重排写入等问题
 
-#### Scrubbing
+##### Scrubbing
 
 **Scrubbing** 是 RAID controller 在空闲时主动读取所有 sectors，检查是否有 latent failure / bit rot。
 
@@ -843,7 +851,7 @@ rebuild 时间越长，系统处于降级状态的时间越长，风险越高。
 - 写回到正常 sector
 - 必要时触发 **Bad-Sector Remapping**
 
-#### Hot Swapping
+##### Hot Swapping
 
 **Hot swapping（热插拔）** 指：
 
@@ -854,13 +862,13 @@ rebuild 时间越长，系统处于降级状态的时间越长，风险越高。
 这可以降低 mean time to repair，从而降低数据丢失概率。
 
 
-## Optimization of Disk-Block Access
+### Optimization of Disk-Block Access
 
 磁盘优化的核心目标是：
 
 > 尽量减少随机 I/O，尽量把访问变成顺序 I/O，尽量减少磁臂移动和等待时间。
 
-### Buffering
+#### Buffering
 
 **Buffering** 指把读入的 **disk blocks** 暂存在内存 buffer 中。
 
@@ -872,7 +880,7 @@ rebuild 时间越长，系统处于降级状态的时间越长，风险越高。
 
 数据库系统通常有自己的 buffer pool，因为数据库比操作系统更清楚哪些 pages 重要。
 
-### Read-ahead / Prefetch
+#### Read-ahead / Prefetch
 
 **Read-ahead（预读）/ Prefetch（预取）** 指：
 
@@ -896,7 +904,7 @@ rebuild 时间越长，系统处于降级状态的时间越长，风险越高。
 
 这可以降低每个 block 分摊到的 seek / rotational latency。
 
-### Disk-arm Scheduling
+#### Disk-arm Scheduling
 
 **Disk-arm scheduling** 的目标是重排多个磁盘请求，让磁臂移动距离更小。
 
@@ -913,13 +921,13 @@ rebuild 时间越长，系统处于降级状态的时间越长，风险越高。
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202604281402233.png" alt="Elevator Algorithm" style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### File Organization
+#### File Organization
 
 文件组织的目标是让数据布局符合访问模式。
 
 如果一个文件经常被顺序访问，就应该尽可能让它的 blocks 连续存放。
 
-#### Extent
+##### Extent
 
 **Extent（盘区）** 是连续 blocks 的一组分配单位。
 
@@ -931,7 +939,7 @@ rebuild 时间越长，系统处于降级状态的时间越长，风险越高。
 - 每个 extent 只需要较少 seek
 - 比完全随机分配 blocks 高效很多
 
-#### Fragmentation
+##### Fragmentation
 
 **Fragmentation（碎片化）** 指文件 blocks 分散在磁盘不同位置。
 
@@ -951,7 +959,7 @@ rebuild 时间越长，系统处于降级状态的时间越长，风险越高。
 - defragmentation（碎片整理）
 - backup + restore，使文件重新连续布局
 
-### Non-volatile Write Buffers
+#### Non-volatile Write Buffers
 
 **Non-volatile write buffer（非易失性写缓存）** 用来加速磁盘写入。
 
@@ -979,7 +987,7 @@ rebuild 时间越长，系统处于降级状态的时间越长，风险越高。
 - 普通易失内存不能随意用来确认持久写入
 - 数据库 recovery 依赖写入顺序和持久性保证
 
-### **Log Disk（日志磁盘）**
+#### **Log Disk（日志磁盘）**
 
 **Log Disk** 是专门用于写 block updates sequential log 的磁盘。
 

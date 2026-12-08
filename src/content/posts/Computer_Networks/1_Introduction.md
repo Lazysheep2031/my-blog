@@ -88,7 +88,7 @@ $$
 
 移动设备还支持定位和移动业务：GPS 用于定位；地理标记把拍摄位置附在照片、视频上；移动商务通过手机完成交易； **Near Field Communication（近场通信，NFC）** 让设备与附近读卡器交互，课上用手机靠近读卡设备完成支付来说明。
 
-##### Example
+##### Example: Wireless Sensors in a Parking Service
 
 **停车服务** ：
 
@@ -176,7 +176,7 @@ $$
 
 $1\,\text{Mbps}=10^6\,\text{bit/s}$，$1\,\text{Gbps}=10^9\,\text{bit/s}$，$1\,\text{ms}=10^{-3}\,\text{s}$。速率与时间互为倒数。
 
-##### Example
+##### Example: Bits Affected by a 10 ms Noise Burst
 
 **持续 10 ms 的噪声最多影响多少比特？**
 
@@ -271,7 +271,7 @@ $1\,\text{Mbps}=10^6\,\text{bit/s}$，$1\,\text{Gbps}=10^9\,\text{bit/s}$，$1\,
 
 **互联网（Internet）是网络的网络，并向分布式应用提供通信服务。**
 
-### Examples of Networks
+### Networks in Practice
 
 #### The Internet
 
@@ -611,7 +611,7 @@ Wi-Fi 到 **AP** 的一段是无线链路，后续路径可以由有线网络继
 
 可靠传递需要付出代价，例如确认、检测和重传带来的开销与等待。文件传输通常要求内容完整正确；实时语音则可能更难容忍等待过久。
 
-##### Example
+##### Example: Message Boundaries in Messages and Byte Streams
 
 **消息流与字节流的边界**
 

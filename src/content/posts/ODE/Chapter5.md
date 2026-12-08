@@ -7,9 +7,11 @@ category: 笔记
 draft: false
 ---
 
-## **Homogeneous（齐次）** and **Nonhomogeneous Systems（非齐次系统）**
+## Linear Systems and Elimination
 
-### **Homogeneous Systems（齐次系统）**
+### **Homogeneous（齐次）** and **Nonhomogeneous Systems（非齐次系统）**
+
+#### **Homogeneous Systems（齐次系统）**
 $\mathbf{x}'=A\mathbf{x}$
 
 1. 小系统时可以先用 **elimination** ；
@@ -17,7 +19,7 @@ $\mathbf{x}'=A\mathbf{x}$
 3. 遇到 **Repeated Root（重根）** 时要区分 **complete** 与 **defective** ；
 4. 最后用 **matrix exponential（矩阵指数）** 统一表达。
 
-### **Nonhomogeneous Systems**
+#### **Nonhomogeneous Systems**
 $\mathbf{x}'=A\mathbf{x}+\mathbf{f}(t)$
 
 $$
@@ -30,13 +32,13 @@ $$
 - $\mathbf{x}_p$ 用 **Method of Undetermined Coefficients（待定系数法）** 或 **Variation of Parameters（参数变易法）** 求。
 
 
-## The Method of Elimination
+### The Method of Elimination
 
 对小型系统，尤其是 2 个或 3 个未知函数的一阶线性系统，可以把其中一个变量消掉，得到一个单独的高阶方程，再用 Chapter2 的方法去解。
 
 > **system of first-order ODEs $\rightarrow$ single higher-order linear ODE**
 
-### Standard Workflow
+#### Standard Workflow
 
 对一个二元系统
 
@@ -54,7 +56,7 @@ $$
 5. 解这个二阶方程；
 6. 再回代求另一个变量。
 
-### Example
+#### Example: Solving a Linear System by Elimination
 
 **Example 1**
 
@@ -194,7 +196,9 @@ $$
 
 
 
-## The **Eigenvalue Method** for **Homogeneous Systems**
+## Eigenvalues and Matrix Exponentials
+
+### The **Eigenvalue Method** for **Homogeneous Systems**
 
 对常系数 **Homogeneous System**
 
@@ -222,9 +226,9 @@ $$
 
 > **求矩阵 $A$ 的 eigenvalues（特征值） 和 eigenvectors（特征向量）**
 
-### Example 
+#### Eigenvalue Cases for Homogeneous Systems
 
-#### Case 1: Distinct **Real Eigenvalues（实特征值）**
+##### Case 1: Distinct **Real Eigenvalues（实特征值）**
 
 若 $A$ 有 $n$ 个不同 **Real Eigenvalue** $\lambda_1,\dots,\lambda_n$，对应 **Linearly Independent（线性无关）**  **Eigenvector** $\mathbf{v}_1,\dots,\mathbf{v}_n$，则 **general solution（通解）** 为
 
@@ -412,7 +416,7 @@ $$
 </details>
 
 
-#### Case 2: **Complex Eigenvalues（复特征值）**
+##### Case 2: **Complex Eigenvalues（复特征值）**
 
 若 $A$ 有 **Complex Eigenvalue**
 
@@ -608,7 +612,7 @@ $$
 
 
 
-#### Case 3: **Repeated Eigenvalues（重特征值）**
+##### Case 3: **Repeated Eigenvalues（重特征值）**
 
 若 **Eigenvalue** $\lambda_0$ 重数为 $k$，则会出现
 
@@ -629,16 +633,16 @@ $$
 这一部分内容在后面会讲。
 
 
-## Multiple **Eigenvalue** Solutions
+### Multiple **Eigenvalue** Solutions
 
-### Complete vs. Defective
+#### Complete vs. Defective
 
 设 **Eigenvalue** $\lambda$ 的 **Algebraic Multiplicity（代数重数）** 为 $k$。
 
 - 若它能给出 $k$ 个 **Linearly Independent**  **Eigenvector**，称为 **complete** ；
 - 若它给不出这么多 **Eigenvector**，则称为 **defective** 。
 
-### Example
+#### Example: Complete and Defective Repeated Eigenvalues
 **Example 1：Repeated Root但 complete**
 
 考虑矩阵
@@ -896,7 +900,7 @@ $$
 </details>
 
 
-### Jordan Chain Formulas
+#### Jordan Chain Formulas
 
 如果某个 **Eigenvalue** $\lambda$ 只有 1 个普通 **Eigenvector**，但 **Algebraic Multiplicity** 为 3，那么需要一条长度为 3 的链：
 
@@ -934,7 +938,7 @@ $$
 
 这样的项。
 
-#### Example
+##### Example: A Triple Eigenvalue in a Four-Dimensional System
 四维系统中的 **Triple Root（三重根）**
 
 考虑四维系统
@@ -1129,9 +1133,9 @@ $$
 
 
 
-## **Matrix Exponentials** and Linear Systems
+### **Matrix Exponentials** and Linear Systems
 
-### Fundamental matrix
+#### Fundamental matrix
 
 对 **Homogeneous System**
 
@@ -1159,7 +1163,7 @@ $$
 \mathbf{x}(t)=\Phi(t)\Phi(0)^{-1}\mathbf{x}_0.
 $$
 
-### **Matrix Exponentials**
+#### **Matrix Exponentials**
 
 **Matrix Exponential** 定义为
 
@@ -1203,7 +1207,7 @@ $$
 - **Complex Eigenvalue**：$e^{At}$ 里出现 $e^{\alpha t}\cos \beta t,\ e^{\alpha t}\sin \beta t$；
 - defective **Repeated Root**：$e^{At}$ 里自然出现 $t e^{\lambda t},\ \frac{t^2}{2}e^{\lambda t}$ 等项。
 
-### Three Approaches to Computing $e^{At}$
+#### Three Approaches to Computing $e^{At}$
 
 **方法 1：$A$ Diagonalizable（可对角化）**
 
@@ -1268,7 +1272,7 @@ $$
 
 即可。
 
-### Example
+#### Example: Computing the Exponential of a Nilpotent Matrix
 **Example 1:nilpotent matrix（幂零矩阵）**
 
 若
@@ -1475,7 +1479,9 @@ $$
 </details>
 
 
-## **Nonhomogeneous（非齐次）** Linear Systems
+## Nonhomogeneous Systems and Method Selection
+
+### **Nonhomogeneous（非齐次）** Linear Systems
 
 $x=x_c+x_p$
 
@@ -1497,12 +1503,12 @@ $$
 - $\mathbf{x}_p(t)$：任取一个 **particular solution**。
 
 
-### **Undetermined Coefficients**
+#### **Undetermined Coefficients**
 
 当右端 $\mathbf{f}(t)$ 是多项式、指数、三角函数及它们组合时，可以像第二章一样猜一个同型 **Particular Solution**，只不过“待定系数”现在是 **向量** 。
 
 
-#### Example
+##### Example: Finding a Particular Solution by Undetermined Coefficients
 
 求 **Particular Solution**：
 
@@ -1568,7 +1574,7 @@ $$
 </details>
 
 
-### **Variation of Parameters**
+#### **Variation of Parameters**
 
 对 **Nonhomogeneous System**
 
@@ -1611,7 +1617,7 @@ $$
 $$
 
 
-#### Example
+##### Example: Solving a System by Variation of Parameters
 
 **Example 1**
 
@@ -1888,7 +1894,7 @@ $$
 
 </details>
 
-## Summary of Methods
+### Summary of Methods
 
 | 目标 | 场景 | 推荐方法 | 核心公式 |
 |---|---|---|---|

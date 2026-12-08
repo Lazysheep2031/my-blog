@@ -70,7 +70,7 @@ $$
 
 同一通信中的分组可以经过不同路径；转发表保持不变时，也可以连续经过同一路径。
 
-##### Example
+##### Example: Routing in a Datagram Network
 
 **Routing in a Datagram Network**
 
@@ -119,7 +119,7 @@ $$
 
 标识只需在相应的链路或接口范围内区分连接，经过路由器时可以更换。
 
-##### Example
+##### Example: Two Connections on the Same Route
 
 **Two Connections on the Same Route**
 
@@ -250,7 +250,7 @@ $$
 
 与之对应， **Source Tree（源树）** 固定一个出发点，表示从该点到其他节点的路径。
 
-###### Example
+###### Example: A Sink Tree for E
 
 **A Sink Tree for E**
 
@@ -370,7 +370,7 @@ $$
 
 </details>
 
-###### Example
+###### Example: Shortest Paths from A
 
 **Shortest Paths from A**
 
@@ -495,7 +495,7 @@ $$
 
 如果链路代价随流量变化，选路会改变流量，变化后的流量又会改变下一轮选路，可能形成 **Routing Oscillation**。
 
-###### Example
+###### Example: Clockwise and Counterclockwise Routes
 
 **Clockwise and Counterclockwise Routes**
 
@@ -580,7 +580,7 @@ $$
 
 这个式子把一条路径分成两部分：**先走到某个邻居，再从该邻居走到目的地。** 枚举所有可能的第一跳，取总成本最小者。
 
-###### Example
+###### Example: The Least-Cost Path from u to z
 
 **The Least-Cost Path from u to z**
 
@@ -687,7 +687,7 @@ $$
 
 没有新变化需要传播时，算法进入 **Quiescent State（静止状态）**。节点仍然保留对后续事件的响应能力。
 
-###### Example
+###### Example: A Three-Node Network
 
 **A Three-Node Network**
 
@@ -791,7 +791,7 @@ $$
 
 **DV** 的一个重要问题是 **坏消息可能传播很慢**。邻居通告一个距离时，通常不附带完整路径，接收方无法直接知道自己是否位于这条路径上。
 
-###### Example
+###### Example: A Chain of Five Routers
 
 **A Chain of Five Routers**
 
@@ -887,7 +887,7 @@ $$
 
 **Hierarchical Routing** 把网络划分成区域：本区域内部保留详细路由；对外部区域只保留汇总后的到达方式。进一步扩大时，还可以把区域组成更高层的簇。
 
-##### Example
+##### Example: Five Regions
 
 **Five Regions**
 
@@ -1008,7 +1008,7 @@ $$
 
 好处是可以复用单播路由信息，无须为每个广播分组保存已经见过的序号记录。判据基于接口方向，不能简单用“第一个到达的副本”代替。
 
-###### Example
+###### Example: A Broadcast from A
 
 **A Broadcast from A**
 
@@ -1071,7 +1071,7 @@ $$
 
 希望加入的节点向中心发送单播 `Tree-Join` 消息，沿已有单播路由前进。消息到达中心，或到达已经属于树的节点时，便把此次经过的路径接到树上，称为 **嫁接（Grafting）**。
 
-###### Example
+###### Example: Building a Tree Rooted at E
 
 **Building a Tree Rooted at E**
 
@@ -1175,7 +1175,7 @@ IGMP 消息封装在 IP 数据报中，对应的 IP Protocol 值为 **2**。在�
 
 任播适合“获得所需服务即可，不要求由某一台特定机器提供”的情形，例如时间服务、**Domain Name System（域名系统，DNS）** 和内容分发。
 
-##### Example
+##### Example: Multiple Destinations Named 1
 
 **Multiple Destinations Named 1**
 
@@ -1422,7 +1422,7 @@ $$
 
 先减首部，再向下取到 8 的倍数。第 $i$ 片的偏移为它前面所有 **数据字节数之和除以 8**；每片总长度则是本片数据长度加本片首部。
 
-###### Example
+###### Example: Fragmenting a 4000-Byte Datagram
 
 **Fragmenting a 4000-Byte Datagram**
 
@@ -1485,7 +1485,7 @@ $$
 
 IPv4 路径 **MTU** 发现利用 DF：源端发送禁止分片的数据报；某台路由器发现它超过输出链路的 **MTU**，就丢弃并返回 **ICMP** 差错，源端再调整发送大小。
 
-###### Example
+###### Example: From 1400 Bytes to 900 Bytes
 
 **From 1400 Bytes to 900 Bytes**
 
@@ -1522,7 +1522,7 @@ IP 地址具有层次结构：高位是 **网络前缀**，低位是 **主机部
 
 点分十进制把 32 bit 分成四个 8-bit 组，每组写成 $0\sim255$ 的十进制数。十六进制则用两个数字表示一个字节。
 
-##### Example
+##### Example: Converting 128.208.2.151
 
 **Converting 128.208.2.151**
 
@@ -1566,7 +1566,7 @@ $$
 
 例如，`/24` 的掩码为 `255.255.255.0`。前缀越长，地址块越小，表示的范围越具体；前缀越短，覆盖的地址越多。
 
-##### Example
+##### Example: The Prefix 128.13.0.0/16
 
 **The Prefix 128.13.0.0/16**
 
@@ -1605,7 +1605,7 @@ $$
 
 同一个岛上的接口共享相应的网络前缀。路由器连接这些不同的岛，并在它们之间转发分组。
 
-##### Example
+##### Example: Counting Six Subnets
 
 **Counting Six Subnets**
 
@@ -1660,7 +1660,7 @@ $$
 
 内部子网不必一样大。每个子网都需要满足地址块大小与边界对齐要求，且分配范围不能重叠。
 
-###### Example
+###### Example: Three Departments in 128.208.0.0/16
 
 **Three Departments in 128.208.0.0/16**
 
@@ -1767,7 +1767,7 @@ A、B、C 的类别标志也属于前缀，因此剩余的网络编号位分别�
 
 **Route Aggregation** 让远端路由器用一个汇总表项表示多个朝同一方向转发的网络，减少路由表项和通告量。靠近目的地的路由器仍保留区分各子网的详细表项。
 
-##### Example
+##### Example: Cambridge, Edinburgh, and Oxford
 
 **Cambridge, Edinburgh, and Oxford**
 
@@ -1821,7 +1821,7 @@ London 要区分三个大学，保留三个具体前缀；New York 到这些地�
 
 检查顺序是：**先确认匹配，再在匹配项中比较长度。** 一个很长但不匹配的前缀不能被选中。
 
-###### Example
+###### Example: London or San Francisco?
 
 **London or San Francisco?**
 
@@ -1847,7 +1847,7 @@ London 要区分三个大学，保留三个具体前缀；New York 到这些地�
 
 </details>
 
-##### Example
+##### Example: Allocating Addresses to Four Organizations
 
 **Allocating Addresses to Four Organizations**
 
@@ -1961,7 +1961,7 @@ $$
 
 外部服务器把回复送到公网地址和端口， **NAT** 查表后恢复内部目的端点。 **NAT** 常与防火墙集成；防火墙负责允许或拒绝流量，地址转换负责改写与映射。
 
-##### Example
+##### Example: A Web Request through NAT
 
 **A Web Request through NAT**
 
@@ -1995,7 +1995,7 @@ $$
 
 </details>
 
-##### Example
+##### Example: Three Internal Endpoints, One Public Address
 
 **Three Internal Endpoints, One Public Address**
 
@@ -2056,7 +2056,7 @@ $$
 
 **DHCP** 使用 UDP：**服务器端口为 67，客户端端口为 68。**
 
-###### Example
+###### Example: Leasing 223.1.2.4
 
 **Leasing 223.1.2.4**
 
@@ -2090,7 +2090,7 @@ $$
 
 本地广播不能直接穿过普通路由器到达另一个子网。 **DHCP** 服务器位于远端时，需要 **DHCP 中继代理（DHCP Relay Agent）**：接收本地请求，携带客户端所属网络的信息转交给服务器，再把服务器的回答送回客户端网络。
 
-###### Example
+###### Example: A DHCP Server in Another Subnet
 
 **A DHCP Server in Another Subnet**
 
@@ -2186,7 +2186,7 @@ $$
 
 可使用两种压缩：省略一组内部的 **前导 0**；用 `::` 代替连续的全零组。一个地址最多使用一次 `::`，才能唯一确定需要补回多少组。
 
-##### Example
+##### Example: Compressing and Expanding an IPv6 Address
 
 **Compressing and Expanding an IPv6 Address**
 
@@ -2280,7 +2280,7 @@ IPv6 报文 → IPv6 协议栈与转发处理
 
 双栈提供两种处理能力；在 IPv4、IPv6 报文格式之间互相转换，还需要额外的转换机制。
 
-###### Example
+###### Example: What Happens to the Flow Label?
 
 **What Happens to the Flow Label?**
 
@@ -2310,7 +2310,7 @@ A 发出的 IPv6 报文包含 Flow Label = X。IPv4 首部没有对应的 Flow L
 
 入口封装，出口解封装。中间节点按外层地址转发，内层 IPv6 地址与协议特有信息可以保留下来。
 
-###### Example
+###### Example: An IPv6 Tunnel from B to E
 
 **An IPv6 Tunnel from B to E**
 
@@ -2342,7 +2342,7 @@ C、D 只需识别外层 IPv4 首部，把分组送到 E，无须理解里面的
 
 </details>
 
-###### Example
+###### Example: Paris to London
 
 **Paris to London**
 
@@ -2428,7 +2428,7 @@ $$
 
 收到正确应答说明这次探测成功往返；没有收到应答，也可能与报文丢失或过滤有关。
 
-###### Example
+###### Example: Interpreting ICMP Echo Requests and Replies
 
 1. **Matching an Echo Request and Reply**
 
@@ -2560,7 +2560,7 @@ TTL = 4：探测报文到达目的主机
 | UDP traceroute | UDP 数据报 | **ICMP** `(11,0)` | **ICMP** `(3,3)` |
 | Windows tracert | **ICMP** Echo Request `(8,0)` | **ICMP** `(11,0)` | **ICMP** Echo Reply `(0,0)` |
 
-###### Example
+###### Example: Reading Traceroute Results
 
 1. **Reading a Tracert Result**
 
@@ -2767,7 +2767,7 @@ $$
 
 **ARP** 直接封装在以太网帧中，EtherType 为 `0x0806`；其外面没有 IPv4 首部。
 
-###### Example
+###### Example: Resolving Host Addresses on an Ethernet LAN
 
 1. **Two Hosts on the CS Network**
 
@@ -2850,7 +2850,7 @@ $$
 - **更新邻居缓存**：地址配置变化后，及时通告新的映射。
 - **主备切换**：备用设备接管相同 IP 后，通告新的 MAC，使后续帧转向接管设备。
 
-###### Example
+###### Example: A Gratuitous ARP Reply
 
 **A Gratuitous ARP Reply**
 
@@ -2893,7 +2893,7 @@ Sender IP 与 Target IP 相同，表示这次通告针对发送者自己的地�
 
 路由器直接管理自身各接口的地址。分组在其内部从输入接口转到输出接口，由路由表和转发逻辑完成；准备从以太网接口发出时，才需要取得相 **Adjacency** 收方的 MAC。
 
-###### Example
+###### Example: Resolving Addresses across a Default Gateway
 
 1. **From the CS Network to the EE Network**
 
@@ -2984,7 +2984,7 @@ $$
 
 **Proxy ARP** 由路由器代替远端主机回应 **ARP** 查询，向请求方提供自己在本地链路上的 MAC。请求方随后把帧交给该路由器，路由器再按目的 IP 转发。
 
-###### Example
+###### Example: Answering for Host 4
 
 **Answering for Host 4**
 
@@ -3071,7 +3071,7 @@ $$
 
 **RIP** 的更新依赖邻居逐步传播，因此仍需处理距离向量算法中的无穷计数与收敛问题。**RIP 服务于网络层路由，协议处理可以由应用进程实现，通过 UDP 交换报文。** 得到的路由用于指导 IP 分组转发。
 
-##### Example
+##### Example: Computing RIP Hop Counts and Updating Routes
 
 1. **Counting Hops to Six Subnets**
 
@@ -3155,7 +3155,7 @@ $$
 
 如果到同一目的地存在多条最短路径，**OSPF** 可以保留这些路径并分担流量，这称为 **Equal-Cost Multipath（等价多路径，ECMP）**。比较的是完整路径的总代价。
 
-###### Example
+###### Example: OSPF Link Costs and Equal-Cost Paths
 
 1. **Representing an AS as a Directed Graph**
 
@@ -3239,7 +3239,7 @@ $$
 
 **Stub Area（末梢区域）** 可以通过配置阻止 **AS** 外部 **LSA** 进入，访问 **AS** 外部目的地时使用 **ABR** 提供的默认路由，从而减小区域内的数据库。
 
-###### Example
+###### Example: Routing between Area 2 and Area 1
 
 **Routing between Area 2 and Area 1**
 
@@ -3300,7 +3300,7 @@ Area 2 被配置为 **Stub Area**。它访问 **AS** 外部网络时，可以把
 
 只有一个对外出口的 **Stub Network（末端网络）**，通常设置默认路由即可。连接多个 ISP 的 **多宿主网络（Multihoming）** 则可以利用 **BGP** 宣告自己的前缀、选择出口，并在一条外部链路故障时使用其他链路。
 
-##### Example
+##### Example: Routing Policy Constraints
 
 **Routing Policy Constraints**
 
@@ -3330,7 +3330,7 @@ Area 2 被配置为 **Stub Area**。它访问 **AS** 外部网络时，可以把
 
 域内的 **OSPF** 等协议负责计算到下一跳、出口路由器的内部路径。**iBGP 分发外部可达信息，IGP 提供内部可达性。**
 
-##### Example
+##### Example: Sharing an External Prefix
 
 **Sharing an External Prefix**
 
@@ -3361,7 +3361,7 @@ Area 2 被配置为 **Stub Area**。它访问 **AS** 外部网络时，可以把
 
 **路由通告由目的网络向外传播；数据分组沿学到的路由走向目的网络。**
 
-##### Example
+##### Example: Propagating a Route to Prefix C
 
 **Propagating a Route to Prefix C**
 
@@ -3399,7 +3399,7 @@ AS3 发出通告时，路径为 `AS3`。AS2 向 AS1 转发通告时，在前面�
 
 两种关系决定了通告哪些路由、允许转发哪些流量。一个网络愿意交换对方发给自己的流量，并不自动承担对方去往第三方的中转。
 
-##### Example
+##### Example: Four Autonomous Systems
 
 **Four Autonomous Systems**
 
@@ -3437,7 +3437,7 @@ AS_PATH 较短表示经过的 **AS** 较少。不同 **AS** 的内部规模差�
 
 当其他优先条件相同时，可以选择 **域内代价最低的出口**，尽快把流量交给下一个 **AS**。这称为 **Hot-Potato Routing**，也叫就近出口。
 
-##### Example
+##### Example: Choosing the Nearest Exit
 
 **Choosing the Nearest Exit**
 
@@ -3570,7 +3570,7 @@ $$
 
 多个流如果要经过同一段路径，并接受相同的转发处理，可以在这一段使用同一套标签映射。它们仍携带各自的 IP 首部，离开公共路径后，可以按最终目的地址继续分流。
 
-##### Example
+##### Example: Forwarding and Aggregating IP Packets
 
 **Forwarding and Aggregating IP Packets**
 
@@ -3597,7 +3597,7 @@ $$
 
 栈底是最靠近 IP 首部的标签，其 **S = 1**；其他标签的 **S = 0**。S 表明弹出当前栈项后，下面是否还有标签。
 
-##### Example
+##### Example: Sharing a Path with an Outer Label
 
 **Sharing a Path with an Outer Label**
 
@@ -3637,7 +3637,7 @@ $$
 
 不同链路可以采用不同的帧格式、最大分组大小和转发方式。只要共同承载 IP 分组，端点就可以通过统一的网络层服务通信。
 
-#### Example
+#### Example: From Wi-Fi through MPLS to Ethernet
 
 **From Wi-Fi through MPLS to Ethernet**
 

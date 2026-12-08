@@ -7,9 +7,11 @@ category: 笔记
 draft: false
 ---
 
-## Why Complex Data Types
+## Complex Types and Object-Relational Databases
 
-### 为什么 **Relational Model（关系模型）** 会遇到限制
+### Why Complex Data Types
+
+#### 为什么 **Relational Model（关系模型）** 会遇到限制
 
 **Relational Model** 很强，但它有一个默认前提：
 
@@ -29,7 +31,7 @@ draft: false
 
 所以， **严格的原子属性 + 固定 schema** 在这些场景里会显得过于僵硬。
 
-### 三条典型路线
+#### 三条典型路线
 
 1. **OODB（Object-Oriented Database）**
    - 直接做原生支持对象的数据库
@@ -49,7 +51,7 @@ draft: false
 - **ORDB** ：关系数据库扩展出对象能力
 - **ORM** ：数据库不一定变，程序员看到的是对象接口
 
-### 图书例子理解“复杂类型”
+#### Example: 用图书记录表示复杂类型
 
 每本书有：
 
@@ -70,7 +72,7 @@ books(title, author-set, publisher(name, branch), keyword-set)
 - `publisher` 是复合结构
 - `keyword-set` 也是集合
 
-#### Non-1NF relation
+##### Non-1NF relation
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202604211351314.png" alt="Non-1NF relation" style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
@@ -85,7 +87,7 @@ books(title, author-set, publisher(name, branch), keyword-set)
 
 但从经典 **Relational Model** 看，它违反了原子性要求。
 
-#### **1NF** 版本为什么 awkward
+##### **1NF** 版本为什么 awkward
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202604211351334.png" alt="1NF version" style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
@@ -107,7 +109,7 @@ flat-books(title, author, pub-name, pub-branch, keyword)
 
 这是为了满足 **1NF** 而牺牲语义直观性
 
-#### 用 4NF 分解来缓解
+##### 用 4NF 分解来缓解
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202604211351360.png" alt="4NF decomposition" style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
@@ -138,9 +140,9 @@ flat-books(title, author, pub-name, pub-branch, keyword)
 :::
 
 
-## Object-Based Databases / Object-Relational Ideas
+### Object-Based Databases / Object-Relational Ideas
 
-### SQL 对复杂类型的扩展方向
+#### SQL 对复杂类型的扩展方向
 
 SQL 扩展方向包括：
 
@@ -163,7 +165,7 @@ SQL 扩展方向包括：
 - 各家产品语法差异也很大
 
 
-### Collection Types
+#### Collection Types
 
 Collection type 就是“一个属性里放多个值”。
 
@@ -174,7 +176,7 @@ Collection type 就是“一个属性里放多个值”。
 - `array`
 - `table type`
 
-#### Example：array + **multiset（多重集）**
+##### Example: array + **multiset（多重集）**
 
 ```sql
 create type Publisher as
@@ -200,7 +202,7 @@ create table books of Book;
 
 和前面的 nested relation 类似，只不过这里作者是数组而不是集合。
 
-#### set / **multiset** / array 的区别
+##### set / **multiset** / array 的区别
 
 - **set** ：无重复、通常无顺序
 - **multiset** ：允许重复、通常不强调顺序
@@ -211,13 +213,13 @@ create table books of Book;
 - 作者署名顺序重要时，`array` 很自然
 - 关键词顺序通常不重要，`set` / `multiset` 更自然
 
-### Structured Types
+#### Structured Types
 
 Structured type 本质上就是“属性里再嵌一个 record”。
 
 例如：
 
-#### **User-defined type（用户自定义类型）**
+##### **User-defined type（用户自定义类型）**
 ```sql
 create type Person as
 (
@@ -236,7 +238,7 @@ create table people of Person;
 - 结构表达更自然
 - 程序语言对象和数据库类型更接近
 
-#### Table Types
+##### Table Types
 
 
 ```sql
@@ -259,7 +261,7 @@ create table users (
 
 这其实已经非常接近“对象里带一个子集合”。
 
-### Inheritance
+#### Inheritance
 
 对象世界里，一个类型可以继承另一个类型。
 
@@ -286,7 +288,7 @@ create type Teacher under Person
 
 - `degree`
 
-#### **Table Inheritance（表继承）**
+##### **Table Inheritance（表继承）**
 
 **Table Inheritance** 语法（PostgreSQL / Oracle 风格略有不同）：
 
@@ -317,7 +319,7 @@ create table teachers of Teacher under people;
 
 的场景。
 
-### Object Identity / References
+#### Object Identity / References
 
 关系数据库里通常靠 **Primary Key（主键）** 关联。
 
@@ -347,7 +349,7 @@ create table departments of Department;
 - `Department.head` 存的是一个指向 `Person` 对象的引用
 - `scope people` 表示这个引用的作用域来自表 `people`
 
-#### **Path Expression（路径表达式）**
+##### **Path Expression（路径表达式）**
 
 引用的价值在于能直接沿对象路径访问：
 
@@ -362,7 +364,7 @@ from departments;
 
 不过底层实现还是数据库系统负责。
 
-### **Large Objects**
+#### **Large Objects**
 
 复杂应用里还有一类常见数据：
 
@@ -380,7 +382,7 @@ from departments;
 
 但也属于“复杂数据类型”的重要一支。
 
-### ORM（Object-Relational Mapping）
+#### ORM（Object-Relational Mapping）
 
 ORM 是目前最常见的一条路。
 
@@ -401,7 +403,7 @@ ORM 的能力：
 - **Hibernate** （Java）
 - **Django ORM** （Python）
 
-#### Hibernate Example
+##### Example: Hibernate
 
 ```java
 @Entity
@@ -438,7 +440,7 @@ Student stud1 = session.get(Student.class, "12328");
 List students = session.createQuery("from Student as s order by s.ID asc").list();
 ```
 
-#### ORM 的优点与代价
+##### ORM 的优点与代价
 
 优点：
 
@@ -462,7 +464,9 @@ List students = session.createQuery("from Student as s order by s.ID asc").list(
 :::
 
 
-## Semi-Structured Data
+## Semi-Structured, Textual, and Spatial Data
+
+### Semi-Structured Data
 
 半结构化数据最重要的特点是：
 
@@ -480,11 +484,11 @@ List students = session.createQuery("from Student as s order by s.ID asc").list(
 
 在这些场景下， **Relational Model** 里“每个元组必须有同样列”的限制会比较重。
 
-### Flexible Schema
+#### Flexible Schema
 
 两种“弱化固定 schema”的方式。
 
-#### Wide column representation
+##### Wide column representation
 
 允许不同 tuple 拥有不同属性集。
 
@@ -498,7 +502,7 @@ List students = session.createQuery("from Student as s order by s.ID asc").list(
 - 属性种类很多
 - 某条记录只会用到其中一小部分
 
-#### Sparse column representation
+##### Sparse column representation
 
 schema 仍然是固定的大集合，但每条记录只存其中一部分。
 
@@ -509,7 +513,7 @@ schema 仍然是固定的大集合，但每条记录只存其中一部分。
 
 这两种方法本质上都在缓解传统 **Relational Model** “列太刚性”的问题。
 
-### Multivalued / Nested Data Types
+#### Multivalued / Nested Data Types
 
 半结构化数据还常支持：
 
@@ -519,7 +523,7 @@ schema 仍然是固定的大集合，但每条记录只存其中一部分。
 - `array`
 - 嵌套对象
 
-#### map（key-value map）
+##### map（key-value map）
 
 例如：
 
@@ -535,7 +539,7 @@ schema 仍然是固定的大集合，但每条记录只存其中一部分。
 
 这类结构很适合“属性名本身也比较动态”的场景。
 
-#### array
+##### array
 
 例如监测数据：
 
@@ -551,7 +555,7 @@ schema 仍然是固定的大集合，但每条记录只存其中一部分。
 
 当时间点是规则采样、索引天然有序时，数组表示会更自然，也更高效。
 
-#### array database
+##### array database
 
 有些数据库专门为数组做优化，称为 **array database** 。
 
@@ -567,9 +571,9 @@ schema 仍然是固定的大集合，但每条记录只存其中一部分。
 - `PostGIS`
 - `SciDB`
 
-### XML
+#### XML
 
-#### XML 的基本思想
+##### XML 的基本思想
 
 XML（Extensible Markup Language）用 **tag** 来标记数据。
 
@@ -590,7 +594,7 @@ XML 的关键特点：
 - 可层次化嵌套
 - 适合表达树形结构
 
-#### purchase order 例子
+##### Example: purchase order
 
 ```xml
 <purchase_order>
@@ -655,7 +659,7 @@ PurchaseOrder
 - `itemlist` 是“多值属性”，在 XML 里天然对应多个 `<item>` 子节点。
 - 如果用纯 **1NF** 平铺成关系表，通常要拆多张表（订单头、订单行、客户、供应商）再 join；但 XML 可以把它作为一份完整业务文档一起传输。
 
-#### XPath / **path expressions**
+##### XPath / **path expressions**
 
 ```xml
 <bookstore>
@@ -746,11 +750,11 @@ PurchaseOrder
 
 这和后来 JSON 的 **Path Expression** 思路是相通的。
 
-#### Tree model of XML documents
+##### Tree model of XML documents
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202604211423730.png" alt="Tree model of XML documents" style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### DTD
+##### DTD
 
 DTD（Document Type Definition）：
 
@@ -802,7 +806,7 @@ DTD 的作用是：
 
 **给“灵活的 XML”再补一层结构规则。**
 
-#### XQuery
+##### XQuery
 
 **XQuery** 用来查询嵌套 XML 结构。
 
@@ -841,9 +845,9 @@ DTD 的作用是：
 - 做条件过滤（where）
 - 构造新的 XML 结果（return）
 
-### JSON
+#### JSON
 
-#### JSON 的基本结构
+##### JSON 的基本结构
 
 JSON（JavaScript Object Notation）是今天最常见的轻量级数据交换格式。
 
@@ -878,7 +882,7 @@ JSON 支持：
 - **array** ：本质是从 offset 到 value 的映射
 
 
-#### SQL 对 JSON 的支持
+##### SQL 对 JSON 的支持
 
 现代数据库通常会扩展：
 
@@ -922,9 +926,9 @@ JSON 比较 verbose。
 
 - **BSON（Binary JSON）**
 
-### RDF 与 Knowledge Graph
+#### RDF 与 Knowledge Graph
 
-#### RDF
+##### RDF
 
 RDF（Resource Description Framework）是知识表示里非常重要的一种形式。
 
@@ -942,7 +946,7 @@ RDF（Resource Description Framework）是知识表示里非常重要的一种�
 (Washington-DC, population, 6200000)
 ```
 
-#### RDF 和 E-R 的关系
+##### RDF 和 E-R 的关系
 
 RDF 的思想和 E-R 模型很像：
 
@@ -959,7 +963,7 @@ RDF 的思想和 E-R 模型很像：
 
 **图化、极简化、更加灵活的 E-R 表达。**
 
-#### Graph view 与 **triple** view
+##### Graph view 与 **triple** view
 
 1. **Graph view**
    - 实体和值是节点
@@ -978,7 +982,7 @@ RDF 的思想和 E-R 模型很像：
 - **triple** 方便存储与查询
 
 
-### SPARQL
+#### SPARQL
 
 SPARQL 是 RDF 的查询语言。
 
@@ -1008,7 +1012,7 @@ where {
 
 在图上找一条满足模式的路径
 
-### RDF 如何表示 n-ary relationship
+#### RDF 如何表示 n-ary relationship
 
 RDF **Triple** 只能直接表示二元关系。
 
@@ -1016,7 +1020,7 @@ RDF **Triple** 只能直接表示二元关系。
 
 两种办法。
 
-#### 引入人工实体
+##### 引入人工实体
 
 例如：
 
@@ -1035,7 +1039,7 @@ RDF **Triple** 只能直接表示二元关系。
 
 本质上和 E-R 里“把 n 元联系变成一个 **Entity Set（实体集）** ”是同一个思路。
 
-#### 使用 quads
+##### 使用 quads
 
 例如：
 
@@ -1048,9 +1052,9 @@ RDF **Triple** 只能直接表示二元关系。
 这里 `c1` 就是上下文实体。
 
 
-## Textual Data
+### Textual Data
 
-### Information Retrieval 的基本目标
+#### Information Retrieval 的基本目标
 
 文本数据和普通结构化数据不一样。
 
@@ -1063,7 +1067,7 @@ RDF **Triple** 只能直接表示二元关系。
 - 传统关系查询追求 **精确匹配**
 - 文本检索追求 **Relevance Ranking（相关性排序）**
 
-#### 简单 keyword query
+##### 简单 keyword query
 
 最简单模型：
 
@@ -1082,13 +1086,13 @@ RDF **Triple** 只能直接表示二元关系。
 - 哪些文档更相关
 - 谁排前面
 
-### TF / IDF / relevance
+#### TF / IDF / relevance
 
-#### Term
+##### Term
 
 **Term** 就是出现在文档 / 查询中的关键词。
 
-#### Term Frequency（TF）
+##### Term Frequency（TF）
 
 $$
 TF(d,t) = \, \log\left(1 + \frac{n(d,t)}{n(d)}\right)
@@ -1101,7 +1105,7 @@ $$
 - 某词在文档里出现越频繁
 - 这个词越可能是该文档的重要主题
 
-#### Inverse Document Frequency（IDF）
+##### Inverse Document Frequency（IDF）
 
 $$
 IDF(t) = \frac{1}{n(t)}
@@ -1114,7 +1118,7 @@ $$
 - 它对区分文档没什么帮助
 - 越稀有的词，区分能力越强
 
-#### Relevance
+##### Relevance
 
 $$
 r(d,Q) = \sum_{t \in Q} TF(d,t) \cdot IDF(t)
@@ -1127,7 +1131,7 @@ $$
 - 但在整个文档集合里又不太常见
 - 这种词最有区分力
 
-#### Stop words 与 proximity
+##### Stop words 与 proximity
 
 - **stop words** 常被忽略
 - 词语之间的 **proximity（接近程度）** 也会影响相关性
@@ -1137,7 +1141,7 @@ $$
 - 查询 `database system`
 - 两词紧挨着出现，通常比相距很远更相关
 
-### PageRank
+#### PageRank
 
 仅靠文本内容还不够。
 
@@ -1173,15 +1177,15 @@ $$
 
 所以现实中的 **relevance ranking** 通常是多信号融合的。
 
-### Precision / Recall
+#### Precision / Recall
 
 检索系统常用两个指标衡量效果：
 
-#### Precision
+##### Precision
 
 返回结果里，有多少比例是真的 relevant。
 
-#### Recall
+##### Recall
 
 所有 relevant 结果里，有多少被系统找回来了。
 
@@ -1195,7 +1199,7 @@ $$
 >
 >意思是只看前 10 个答案时的表现。
 
-### Structured Data 上的 Keyword Query
+#### Structured Data 上的 Keyword Query
 
 关键词检索不只可以用于纯文本，也可以用于：
 
@@ -1207,7 +1211,7 @@ $$
 - 用户不知道 schema
 - 或者根本没有预定义 schema
 
-#### Example
+##### Example: Keyword Search in the University Database
 
 在 university 数据库中查询：
 
@@ -1229,13 +1233,13 @@ Zhang Katz
 **在结构化图上做关键词驱动的连接搜索。**
 
 
-## Spatial Data
+### Spatial Data
 
-### Geographic Data vs Geometric Data
+#### Geographic Data vs Geometric Data
 
 空间数据库管理的是与位置有关的数据。
 
-#### Geographic data
+##### Geographic data
 
 地理数据，关注真实地球上的位置。
 
@@ -1255,7 +1259,7 @@ Zhang Katz
 
 - **GIS（Geographic Information System）**
 
-#### Geometric data
+##### Geometric data
 
 几何数据，更偏人工设计对象。
 
@@ -1270,18 +1274,18 @@ Zhang Katz
 - `(X, Y)`
 - `(X, Y, Z)`
 
-### 基本空间对象表示
+#### 基本空间对象表示
 
-#### line segment
+##### line segment
 
 线段可由两个端点坐标表示。
 
-#### polyline / linestring
+##### polyline / linestring
 
 由一串相连的线段组成。
 
 
-#### polygon
+##### polygon
 
 多边形由按顺序排列的一串顶点表示。
 
@@ -1292,7 +1296,7 @@ Zhang Katz
 
 还可以把 polygon 分解成若干三角形，也就是 **triangulation（三角剖分）** 。
 
-#### 3D object
+##### 3D object
 
 三维空间里：
 
@@ -1302,7 +1306,7 @@ Zhang Katz
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/202604231049753.png" alt="3D object representation" style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### 数据库中的空间类型与操作
+#### 数据库中的空间类型与操作
 
 很多数据库已经原生支持：
 
@@ -1336,11 +1340,11 @@ POLYGON((1 1, 2 3, 4 4, 1 1))
 - `SQL Server`
 - `PostGIS`
 
-### 设计型空间数据库（CAD）
+#### 设计型空间数据库（CAD）
 
 对设计型数据库来说，几何对象本身就是主要数据。
 
-#### 简单对象
+##### 简单对象
 
 - 点
 - 线
@@ -1348,7 +1352,7 @@ POLYGON((1 1, 2 3, 4 4, 1 1))
 - 矩形
 - 多边形
 
-#### 复杂二维对象
+##### 复杂二维对象
 
 由简单对象通过以下运算构成：
 
@@ -1356,7 +1360,7 @@ POLYGON((1 1, 2 3, 4 4, 1 1))
 - intersection
 - difference
 
-#### 复杂三维对象
+##### 复杂三维对象
 
 由更简单的三维几何体构成：
 
@@ -1372,11 +1376,11 @@ POLYGON((1 1, 2 3, 4 4, 1 1))
 
 组合出来。
 
-#### wireframe model
+##### wireframe model
 
 三维表面还可用更简单对象集合来表示，称为 **wireframe model** 。
 
-#### 非空间属性
+##### 非空间属性
 
 设计数据库通常还会存：
 
@@ -1386,7 +1390,7 @@ POLYGON((1 1, 2 3, 4 4, 1 1))
 
 所以它不是“只有几何”，而是“几何 + 工程语义”。
 
-#### **Spatial Integrity Constraint（空间完整性约束）**
+##### **Spatial Integrity Constraint（空间完整性约束）**
 
 空间对象之间常有特殊约束：
 
@@ -1397,9 +1401,9 @@ POLYGON((1 1, 2 3, 4 4, 1 1))
 
 它们是 **spatial integrity constraints** 。
 
-### Raster Data vs Vector Data
+#### Raster Data vs Vector Data
 
-#### Raster data
+##### Raster data
 
 栅格数据，本质上是位图 / 像素图。
 
@@ -1414,7 +1418,7 @@ POLYGON((1 1, 2 3, 4 4, 1 1))
 - 每个像素 / 单元格存一个值
 - 适合连续场信息
 
-#### Vector data
+##### Vector data
 
 矢量数据由基本几何对象组成：
 
@@ -1435,9 +1439,9 @@ POLYGON((1 1, 2 3, 4 4, 1 1))
 - **Raster** ：像“很多格子”
 - **Vector** ：像“几何对象集合”
 
-### 常见空间查询
+#### 常见空间查询
 
-#### Region query
+##### Region query
 
 问某个区域里有哪些对象。
 
@@ -1446,7 +1450,7 @@ POLYGON((1 1, 2 3, 4 4, 1 1))
 - 找出某区域内的学校
 - 找出某行政区覆盖的道路
 
-#### Nearness query
+##### Nearness query
 
 问某位置附近有哪些对象。
 
@@ -1454,7 +1458,7 @@ POLYGON((1 1, 2 3, 4 4, 1 1))
 
 - 离某点最近的餐馆
 
-#### Nearest neighbor query
+##### Nearest neighbor query
 
 在满足条件的对象里找最近那个。
 
@@ -1462,7 +1466,7 @@ POLYGON((1 1, 2 3, 4 4, 1 1))
 
 - 最近的、且价格低于 10 美元、并且有素食选项的餐馆
 
-#### Spatial graph query
+##### Spatial graph query
 
 空间图查询，基于道路网、铁路网等图结构。
 
@@ -1470,7 +1474,7 @@ POLYGON((1 1, 2 3, 4 4, 1 1))
 
 - 求两地间最短路径
 
-#### Spatial join
+##### Spatial join
 
 两张空间关系按空间条件连接。
 

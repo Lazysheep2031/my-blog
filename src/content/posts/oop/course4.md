@@ -7,7 +7,9 @@ category: 笔记
 draft: false
 ---
 
-## Memory Model
+## 内存模型与编译单元
+
+### Memory Model
 
 一个 C++ 程序运行时，通常可以粗略分成下面几块区域：
 
@@ -17,7 +19,7 @@ draft: false
 4. **堆（heap）** ：放运行时动态申请出来的对象，也就是 `new` / `malloc` 得到的内存。
 
 
-### 不同变量通常放在哪里
+#### 不同变量通常放在哪里
 
 ```cpp
 int i;          // global vars.
@@ -103,7 +105,7 @@ int main() {
 +------------------+
 ```
 
-### 局部变量
+#### 局部变量
 
 局部变量最核心的性质是 **automatic storage duration（自动存储期）** 。
 
@@ -127,14 +129,14 @@ int foo(int x) {
 
 这也是为什么递归函数可以有很多层“自己的局部变量”，因为每一层调用都有自己的栈帧。
 
-### 全局变量与静态变量
+#### 全局变量与静态变量
 定义在函数外部的变量，以及用 `static` 声明出来的静态变量，具有更长的生命周期。它们通常在程序开始时就存在，到程序结束时才销毁。
 > **persistent storage：状态可以在整个程序运行期间持续保存。**
 
 
-## **Translation Unit（编译单元）**、声明、定义与 linkage
+### **Translation Unit（编译单元）**、声明、定义与 linkage
 
-### **Translation Unit**
+#### **Translation Unit**
 
 一个 `.cpp` 文件连同它 `#include` 展开的头文件内容，构成一个 **Translation Unit** 。
 
@@ -153,7 +155,7 @@ int foo(int x) {
 
 > **跨 `.cpp` 文件共享。**
 
-### 全局变量/函数：definition 与 declaration
+#### 全局变量/函数：definition 与 declaration
 
 **Example**
 
@@ -186,7 +188,7 @@ int global_f(int);     // function declaration
 
 > 告诉当前 **Translation Unit**：有这么个名字、这么个类型/签名，真正的定义在别处。
 
-### `extern`
+#### `extern`
 
 `extern` 的用途就是：
 
@@ -248,9 +250,9 @@ double pi() { return 3.14159; }
 同一个具有 external linkage 的名字，不能在多个 `.cpp` 里重复定义，否则通常会在链接阶段报错。
 :::
 
-### `static`：两种常见含义
+#### `static`：两种常见含义
 
-#### 文件作用域的 `static`
+##### 文件作用域的 `static`
 
 ```cpp
 // a.cpp - x and f can only be used in this src file
@@ -270,7 +272,7 @@ static int f(int);
 - 普通全局变量默认更像“公开名字”
 - `static` 全局变量更像“本文件私有名字”
 
-#### 局部 `static`
+##### 局部 `static`
 
 ```cpp
 void foo(int i) {
@@ -313,7 +315,9 @@ static int x = 10;
 :::
 
 
-## Singleton Pattern：受控的全局唯一对象
+## 对象生命周期与动态分配
+
+### Singleton Pattern：受控的全局唯一对象
 
 > 全局状态并不是完全不用，但更推荐用“受控的唯一实例”，而不是随意暴露全局变量。
 
@@ -355,9 +359,9 @@ private:
 但也要注意：它本质上仍然是一种全局状态管理手段，不能滥用。
 
 
-## **Dynamic Memory（动态内存）** Allocation
+### **Dynamic Memory（动态内存）** Allocation
 
-### 为什么需要 **Dynamic Memory**
+#### 为什么需要 **Dynamic Memory**
 
 有些对象在编译时无法确定大小，或者生命周期不适合跟随当前函数作用域，此时就需要在运行时动态申请内存。
 
@@ -369,7 +373,7 @@ private:
 
 这时就会用到 **dynamic storage duration（动态存储期）** 。
 
-### `new/delete` 与 `malloc/free` 的区别
+#### `new/delete` 与 `malloc/free` 的区别
 
 **Example**
 
@@ -388,7 +392,7 @@ delete p2;
 
 两套机制都能“拿到堆上的一块内存”，但它们关注的层次不同。
 
-#### `malloc/free`
+##### `malloc/free`
 
 更像是在做：
 
@@ -397,7 +401,7 @@ delete p2;
 
 它们不知道“对象的构造与析构”。
 
-#### `new/delete`
+##### `new/delete`
 
 更像是在做：
 
@@ -408,7 +412,7 @@ delete p2;
 
 特别是当类型有 **Constructor** / **Destructor（析构函数）** 时，`new/delete` 会自动触发正确的构造与析构，而 `malloc/free` 不会。
 
-### 数组版本：`new[]` 与 `delete[]`
+#### 数组版本：`new[]` 与 `delete[]`
 
 ```cpp
 p = new T;       // allocate a single object
@@ -458,7 +462,7 @@ size_t *pc = (size_t*) pa;
 - 为什么 `delete[]` 和 `delete` 不一样
 - 为什么数组释放必须使用 `delete[]`
 
-### **Dynamic Memory** 的几个基本原则
+#### **Dynamic Memory** 的几个基本原则
 
 1. **Never mix-use `new/delete` and `malloc/free`**
 2. **Never forget to delete**
@@ -473,9 +477,11 @@ size_t *pc = (size_t*) pa;
 - 重复释放同一块内存，会导致未定义行为
 
 
-## Pointer：地址、值、解引用
+## 指针、引用与常量
 
-### 指针变量本身也有地址
+### Pointer：地址、值、解引用
+
+#### 指针变量本身也有地址
 
 > 指针能绑定任意合法地址：全局对象地址、局部对象地址、动态分配对象地址。
 
@@ -494,7 +500,7 @@ void f() {
 - 它自己也占内存
 - 它自己也有地址
 
-### `p`、`*p`、`&p`、`&x`
+#### `p`、`*p`、`&p`、`&x`
 
 这是指针部分最容易混淆的地方。
 
@@ -521,7 +527,7 @@ p   = &x
 &p  = p 的地址
 ```
 
-### 常见用途
+#### 常见用途
 
 ```cpp
 Node *p1 = new Node;                // 访问匿名动态对象
@@ -533,7 +539,7 @@ void swap(int *p1, int *p2);        // 外部参数，允许函数修改外部�
 2. **间接访问对象，避免拷贝大对象**
 3. **让函数有能力修改外部对象**
 
-### 基本操作符：`&`、`*`、`->`
+#### 基本操作符：`&`、`*`、`->`
 
 
 ```cpp
@@ -551,9 +557,9 @@ ps->length();     // 等价写法
 `->` 本质上只是把“先解引用、再取成员”这个常见组合写得更紧凑。
 
 
-## Reference：更干净的间接访问
+### Reference：更干净的间接访问
 
-### 引用的本质
+#### 引用的本质
 
 > Reference is a new data type in C++: an alias to an already-existing object.
 
@@ -567,9 +573,9 @@ char* p = &c;   // 指针
 char& r = c;    // 引用
 ```
 
-### 引用与指针的关键区别
+#### 引用与指针的关键区别
 
-#### 引用必须初始化
+##### 引用必须初始化
 
 ```cpp
 int x = 3;
@@ -578,7 +584,7 @@ int& y = x;
 
 引用一创建就必须绑定到某个对象上，不能先空着。
 
-#### 引用不能重新绑定
+##### 引用不能重新绑定
 
 ```cpp
 int x, y;
@@ -592,7 +598,7 @@ r = y;      // 不是改绑，而是把 y 的值赋给 x
 - 指针更像“装地址的变量”
 - 引用更像“对象的另一个名字”
 
-#### 引用不能是 null
+##### 引用不能是 null
 
 
 **Pointers**
@@ -610,7 +616,7 @@ r = y;      // 不是改绑，而是把 y 的值赋给 x
 - can't be rebound
 - can't be null
 
-#### 引用常用于更干净的参数传递
+##### 引用常用于更干净的参数传递
 
 ```cpp
 int swap(int& a, int& b) {
@@ -628,7 +634,7 @@ void swap(int *p1, int *p2);
 
 引用版通常更简洁、更自然，因为调用时不需要手动写取地址。
 
-### 生命周期问题
+#### 生命周期问题
 
 ```cpp
 int* foo() {
@@ -655,7 +661,7 @@ int& bar() {
 
 > **引用虽然看起来更“安全”，但它同样受绑定对象生命周期的约束。**
 
-### 引用的限制
+#### 引用的限制
 
 1. **non-const reference has to bind an lvalue**
 
@@ -680,9 +686,9 @@ void f(int*& p); // ok
 > 引用不是一个可自由操作、可嵌套储存的“普通对象”，它更像一种语言层面的别名机制。
 
 
-## Constant
+### Constant
 
-### `const` 的基本含义
+#### `const` 的基本含义
 
 > `const` is a type qualifier.
 > **`const` 不是单独的数据类型，而是一种类型限定。**
@@ -702,7 +708,7 @@ const int z = y; // ok
 
 > `const` 的核心不是“宇宙中绝对不可改”，而是“不能通过这个 `const` 视角去改”。
 
-### 非局部 `const` 的一个特点
+#### 非局部 `const` 的一个特点
 
 > Non-local constants: internal linkage by default
 
@@ -717,7 +723,7 @@ const int MY_CONSTANT = 42;
 
 这也是为什么 C++ 里的非局部 `const` 和普通全局变量的 linkage 行为不完全一样。
 
-### **Compile-Time Constant（编译期常量）** 与 **Run-Time Constant（运行期常量）**
+#### **Compile-Time Constant（编译期常量）** 与 **Run-Time Constant（运行期常量）**
 
 **Contrast**
 
@@ -742,9 +748,9 @@ double classAverage[size2]; // error, but ok in C99
 
 这和以后会学到的 `constexpr` 是不同概念。
 
-### 指针里的 `const`：谁不能改
+#### 指针里的 `const`：谁不能改
 
-#### `int * const p`
+##### `int * const p`
 
 ```cpp
 int a[] = {53, 54, 55};
@@ -762,7 +768,7 @@ int * const p = a;
 // p++;   // ERROR
 ```
 
-#### `const int *p`
+##### `const int *p`
 
 ```cpp
 const int *p = a;
@@ -787,7 +793,7 @@ p++;        // OK
 - `int * const p`：`p` 不能改
 - `const int * const p`：两者都不能改
 
-### 交叉绑定规则
+#### 交叉绑定规则
 
 
 ```cpp
@@ -821,7 +827,7 @@ cip = &i;    // ok
 
 > **从 non-const 绑到 const 视角是安全收紧；反过来是不安全放宽。**
 
-### **String Literal（字符串字面量）**
+#### **String Literal（字符串字面量）**
 
 ```cpp
 char* s = "Hello, world!";
@@ -842,7 +848,7 @@ const char* s = "Hello, world!";
 - 指针版更像“指向字面量所在位置”
 - 数组版更像“把内容复制到自己的数组里”
 
-### 大对象参数为什么常写成 `const T&`
+#### 大对象参数为什么常写成 `const T&`
 
 > Passing LARGE objects by pointers or references
 > Pass-by-value is expensive

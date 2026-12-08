@@ -7,9 +7,11 @@ category: 笔记
 draft: false
 ---
 
-## 为什么使用 streams
+## 流的模型与接口
 
-### 优点
+### 为什么使用 streams
+
+#### 优点
 
 C++ stream 相比 C 风格 `printf` / `scanf` 的优势：
 
@@ -32,7 +34,7 @@ C++ stream 相比 C 风格 `printf` / `scanf` 的优势：
 
    输入输出设备被统一抽象成 stream object，例如 `cin`、`cout`、`ifstream`、`ostringstream`。
 
-### 缺点
+#### 缺点
 
 stream 也有代价：
 
@@ -53,7 +55,7 @@ cin.tie(nullptr);
 ```
 
 
-## 什么是 stream
+### 什么是 stream
 
 stream 是对输入输出设备的统一逻辑接口。
 
@@ -79,7 +81,7 @@ stream 的特点：
 - 文件流可以支持一定程度的 random access。
 
 
-## Stream 命名习惯
+### Stream 命名习惯
 
 | 类型 | 输入 | 输出 | 头文件 |
 |---|---|---|---|
@@ -100,9 +102,9 @@ stream 的特点：
 :::
 
 
-## Stream operations
+### Stream operations
 
-### Extractor
+#### Extractor
 
 extractor 从 stream 中读取值。
 
@@ -120,7 +122,7 @@ cin >> x;
 
 含义：从 `cin` 中提取一个值，写入变量 `x`。
 
-### Inserter
+#### Inserter
 
 inserter 把值插入到 stream 中。
 
@@ -138,7 +140,7 @@ cout << x;
 
 含义：把 `x` 的文本表示写入 `cout`。
 
-### Manipulator
+#### Manipulator
 
 manipulator 修改 stream 的状态。
 
@@ -152,7 +154,9 @@ cout << setw(20) << "OK!";
 `hex`、`setw(20)` 不直接输出普通数据，而是改变后续输入输出的格式。
 
 
-## Text stream 与 binary stream
+## 标准流与输入输出
+
+### Text stream 与 binary stream
 
 stream 可以分成两类。
 
@@ -171,7 +175,7 @@ Binary stream：
 本节课主要讲 text stream。
 
 
-## 预定义 streams
+### 预定义 streams
 
 C++ 标准库预定义了几个常用 stream：
 
@@ -187,9 +191,9 @@ C++ 标准库预定义了几个常用 stream：
 `clog` 也用于错误和调试信息，但它是 buffered。
 
 
-## 输入：extractors
+### 输入：extractors
 
-### `operator>>` 的基本用法
+#### `operator>>` 的基本用法
 
 ```cpp
 #include <iostream>
@@ -228,7 +232,7 @@ cin >> x;
 
 如果输入前面有空格或换行，`>>` 会先跳过，再读取整数。
 
-### 自定义 extractor
+#### 自定义 extractor
 
 自定义输入运算符必须是两个参数的 free function：
 
@@ -259,7 +263,7 @@ cin >> a >> b >> c;
 
 每一步都必须返回同一个 stream，下一步才能继续读取。
 
-### 其他输入函数
+#### 其他输入函数
 
 `get()`：读取下一个字符。
 
@@ -290,9 +294,9 @@ char peek();        // 查看下一个字符，但不消耗它
 ```
 
 
-## 输出：inserters
+### 输出：inserters
 
-### `operator<<` 的基本用法
+#### `operator<<` 的基本用法
 
 ```cpp
 #include <iostream>
@@ -322,7 +326,7 @@ int main() {
 | `char[]`, `char*` | string | `%s` |
 | `void*` | pointer | `%p` |
 
-### 自定义 inserter
+#### 自定义 inserter
 
 自定义输出运算符也必须是两个参数的 free function：
 
@@ -351,7 +355,7 @@ cout << a << b << c;
 ((cout << a) << b) << c;
 ```
 
-### 其他输出函数
+#### 其他输出函数
 
 `put(char)`：输出单个字符。
 
@@ -379,9 +383,11 @@ cout << "hello\n";
 ```
 
 
-## Formatting：manipulators
+## 格式控制与自定义类型
 
-### 常见 manipulators
+### Formatting：manipulators
+
+#### 常见 manipulators
 
 需要包含：
 
@@ -434,7 +440,7 @@ cin >> hex >> n;
 
 这里 `hex` 会让后续输入按十六进制解释。
 
-### 自定义 manipulator
+#### 自定义 manipulator
 
 可以自己定义不带参数的 output manipulator。
 
@@ -466,7 +472,7 @@ int main() {
 
 带参数的 manipulator 写法更复杂，本节没有展开。
 
-### Stream flags
+#### Stream flags
 
 stream 内部有 flags，用来控制格式。
 
@@ -498,9 +504,9 @@ cout.unsetf(flags);
 ```
 
 
-## Example：给 Point 重载输入输出
+### Example: 给 Point 重载输入输出
 
-### 为什么 `<<` / `>>` 要写成 free function
+#### 为什么 `<<` / `>>` 要写成 free function
 
 希望写出：
 
@@ -535,7 +541,7 @@ istream& operator>>(istream& in, Point& p);
 
 如果需要访问 private fields，可以声明为 `friend`。
 
-### Hidden friend 写法
+#### Hidden friend 写法
 
 把 friend 函数直接写在 class 内部。
 
@@ -554,7 +560,7 @@ friend ostream& operator<<(ostream& out, const Point& p) {
 - 不需要把函数定义散落在外部命名空间里；
 - 对与该类型相关的运算符尤其常用。
 
-### 完整 Point 示例
+#### Example: 完整 Point
 
 ```cpp
 #include <iostream>
@@ -595,7 +601,7 @@ int main() {
 - 为了支持 `Point b; cin >> b;`，`Point` 需要 **default constructor（默认构造函数）**，这里通过 **Default Argument（默认参数）** 实现。
 
 
-## Example：组合类型 LineSegment 的输出
+### Example: 组合类型 LineSegment 的输出
 
 组合类型：线段由两个点组成。
 

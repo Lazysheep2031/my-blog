@@ -7,9 +7,11 @@ category: 笔记
 draft: false
 ---
 
-## Background
+## Address Spaces and Demand Paging
 
-### Virtual Memory
+### Background
+
+#### Virtual Memory
 
 **虚拟内存（Virtual Memory）** 将进程看到的 **Logical Address（逻辑地址）** 空间与实际物理内存分开。程序运行时，只需要把当前用到的部分放入主存，其余部分可以留在磁盘上。
 
@@ -24,7 +26,7 @@ draft: false
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261106213454.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### **Virtual Address Space（虚拟地址空间）**
+#### **Virtual Address Space（虚拟地址空间）**
 
 **Virtual Address Space** 是进程可以使用的虚拟地址范围。每个进程维护自己的映射，同一个虚拟地址在不同进程中可以对应不同的物理位置。
 
@@ -38,7 +40,7 @@ draft: false
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261106213514.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Example
+##### Example: Laying Out a 32-Bit Virtual Address Space
 
 **32 位地址空间怎样容纳程序、共享库和运行时数据？**
 
@@ -58,9 +60,9 @@ draft: false
 
 </details>
 
-## **Demand Paging**
+### **Demand Paging**
 
-### Basic Idea
+#### Basic Idea
 
 **Demand Paging** 在页面被访问且尚未驻留时，才把它装入主存。负责按页调入、调出的部分称为 **Pager（调页程序）**。
 
@@ -76,7 +78,7 @@ draft: false
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261106213602.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### **Valid-Invalid Bit（有效—无效位）**
+#### **Valid-Invalid Bit（有效—无效位）**
 
 页表项中设置有效位，用于判断页面是否已驻留：
 
@@ -91,7 +93,7 @@ draft: false
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261106213621.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### **Page Fault** Handling
+#### **Page Fault** Handling
 
 **Page Fault** 表示当前访问无法由现有的驻留映射完成。处理合法的未驻留页面时，主要步骤如下。
 
@@ -105,7 +107,7 @@ draft: false
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261106213647.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Instruction Restart
+#### Instruction Restart
 
 一次指令执行可能涉及取指、读取操作数和写入结果，因此 **同一条指令可能先后触发多个缺页**。
 
@@ -113,7 +115,7 @@ draft: false
 
 这也解释了每个进程为什么需要一定数量的页框：当前指令涉及的必要页面必须能够共同驻留，否则可能刚调入一个页面，又把另一个马上要用的页面换出去。
 
-### Performance of **Demand Paging**
+#### Performance of **Demand Paging**
 
 设正常内存访问时间为 $t_m$，缺页率为 $p$，一次发生缺页的访问总耗时为 $t_f$，则 **Effective Access Time（有效访问时间，EAT）** 为：
 
@@ -125,7 +127,7 @@ $$
 
 内存访问通常以纳秒计，磁盘缺页服务可能以毫秒计。因此，**很低的缺页率也可能显著拉长平均访问时间**。
 
-### Example
+##### Example: Calculating Effective Access Time with Page Faults
 
 **内存访问时间为 200 ns，平均缺页服务时间为 8 ms。若每 1,000 次访问发生一次缺页，EAT是多少？**
 
@@ -165,9 +167,9 @@ $$
 
 </details>
 
-## **Copy-on-Write（写时复制，COW）**
+### **Copy-on-Write（写时复制，COW）**
 
-### Process Creation
+#### Process Creation
 
 `fork()` 创建子进程时，子进程需要获得父进程地址空间的内容。立即复制全部页面会带来较大的时间和空间开销；如果子进程随后执行 `exec()`，很多复制工作还会被丢弃。
 
@@ -182,7 +184,7 @@ $$
 
 系统可以维护预先清零的空闲页池，快速满足新页面分配。清零也避免新进程读到前一个使用者留下的数据。
 
-### Example
+##### Example: Copy-on-Write When One Process Modifies Page C
 
 1. **两个进程共享 A、B、C 三页，Process 1 修改 Page C。**
 
@@ -225,9 +227,11 @@ $$
 
 </details>
 
-## **Page Replacement**
+## Replacement, Frame Allocation, and Thrashing
 
-### Basic **Page Replacement**
+### **Page Replacement**
+
+#### Basic **Page Replacement**
 
 发生缺页时，如果没有空闲页框，就需要选择一个已驻留的页面换出。这个过程称为 **Page Replacement**，被选择的页面称为牺牲页。
 
@@ -247,7 +251,7 @@ $$
   <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261106213858.png"  style="width: calc((100% - 16px) / 2); min-width: 0; height: auto; display: block; margin: 0;" />
 </div>
 
-#### Example
+##### Example: Servicing a Page Fault with No Free Frames
 
 **User 1 执行 `load M`，但物理内存已经装满。**
 
@@ -262,7 +266,7 @@ $$
 
 </details>
 
-### **Reference String（页面引用串）**
+#### **Reference String（页面引用串）**
 
 比较置换算法时，用 **Reference String** 表示访问页面的先后顺序。
 
@@ -276,13 +280,13 @@ $$
 
 页面已在内存时是命中，不需要置换；命中是否更新算法的记录，取决于具体算法。
 
-### FIFO **Page Replacement**
+#### FIFO **Page Replacement**
 
 **先进先出（First-In, First-Out，FIFO）** 淘汰最早装入内存的页面。
 
 可以用队列维护装入顺序：新页进入队尾，置换时删除队首。**命中不会改变 FIFO 顺序**，频繁使用的页面仍可能因为装入较早而被淘汰。
 
-#### Example
+##### Example: Comparing FIFO with Three and Four Frames
 
 **对引用串 `1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5`，比较 3 个和 4 个页框的 FIFO 缺页次数。**
 
@@ -314,13 +318,13 @@ $$
 
 </details>
 
-### **Optimal Page Replacement（最佳置换，OPT）**
+#### **Optimal Page Replacement（最佳置换，OPT）**
 
 **OPT** 淘汰未来最长时间内不会再被访问的页面；以后都不再访问的页面优先淘汰。
 
 在给定引用串和页框数时， **OPT** 能达到最少的缺页次数。它需要提前知道未来访问，通常用作比较其他算法的理论基准。
 
-#### Example
+##### Example: Applying OPT with Four Frames
 
 **仍使用上述引用串，给定 4 个页框，OPT 会怎样置换？**
 
@@ -349,7 +353,7 @@ $$
 
 </details>
 
-### **Least Recently Used（最近最少使用，LRU）** **Page Replacement**
+#### **Least Recently Used（最近最少使用，LRU）** **Page Replacement**
 
 **LRU** 淘汰距离上次访问时间最久的页面。
 
@@ -359,7 +363,7 @@ $$
 - **LRU** 比较页面何时最后一次被访问。
 - **OPT** 比较页面何时下一次被访问。
 
-#### Example
+##### Example: Counting LRU Page Faults with Four Frames
 
 **对同一引用串分配 4 个页框，LRU 的缺页次数是多少？**
 
@@ -382,7 +386,7 @@ $$
 
 </details>
 
-### **LRU** Implementation
+#### **LRU** Implementation
 
 **时间戳实现：** 每个页面记录最近一次访问时的时钟值；访问时更新，置换时选择时间戳最小的页面。
 
@@ -392,7 +396,7 @@ $$
 
 这里的“栈”允许把中间节点移到栈顶。若能直接找到页面对应的链表节点，移动节点和取出表尾都可以很快完成，但每次内存访问仍然需要维护顺序。
 
-#### Example
+##### Example: Updating an LRU Stack on a Reference to Page 7
 
 1. **引用串为 `4, 7, 0, 7, 1, 0, 1, 2, 1, 2, 7, 1, 2`，观察倒数第三次访问 7 前后的 LRU 栈。**
 
@@ -459,11 +463,11 @@ $$
 
 </details>
 
-### **LRU** Approximation Algorithms
+#### **LRU** Approximation Algorithms
 
 精确维护每次访问的先后顺序开销较高，因此可以用少量状态近似判断页面是否近期使用过。
 
-#### **Reference Bit（引用位）**
+##### **Reference Bit（引用位）**
 
 为每页维护一个 **Reference Bit** $R$。页面被读或写时，硬件把 $R$ 设为 1；系统在适当时机清零。
 
@@ -471,7 +475,7 @@ $$
 
 一个位只能区分“访问过”和“没访问过”，无法比较两个 $R=1$ 页面谁更早使用。
 
-#### Additional-Reference-Bits Algorithm
+##### Additional-Reference-Bits Algorithm
 
 可以给每页保留多个历史位，例如一个 8 位寄存器。每隔一段时间：
 
@@ -491,7 +495,7 @@ $$
 
 因此可优先淘汰 `00000000`，其次是 `00000001`。同一区间内的访问次序仍被合并，所以它只是 **LRU** 的近似。
 
-#### **Second-Chance Algorithm（第二次机会算法）**
+##### **Second-Chance Algorithm（第二次机会算法）**
 
 **Second-Chance Algorithm** 在 FIFO 的基础上增加 **Reference Bit**，用来保护近期使用过的页面。常见实现称为 **Clock Algorithm（时钟算法）**。
 
@@ -508,7 +512,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261106214208.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-#### Enhanced **Second-Chance Algorithm**
+##### Enhanced **Second-Chance Algorithm**
 
 把 **Reference Bit** $R$ 与 **Dirty Bit** $M$ 结合，可以同时考虑近期使用情况和写回代价。页面按以下顺序分组：
 
@@ -519,7 +523,7 @@ $$
 
 通过循环扫描，优先从级别最低的非空类别中选择。 **Reference Bit** 描述“用没用过”， **Dirty Bit** 描述“换出时需不需要保存修改”。
 
-### Counting Algorithms
+#### Counting Algorithms
 
 计数型算法记录页面被访问的次数。
 
@@ -531,7 +535,7 @@ $$
 
 **LRU** 记录的是 **最近访问时间**， **LFU**、 **MFU** 记录的是 **访问频率**。计数也需要持续维护，不能只看缺页次数而忽略算法自身的执行开销。
 
-### Page Buffering
+#### Page Buffering
 
 除了改善牺牲页选择，还可以缩短缺页处理中的等待：
 
@@ -541,15 +545,15 @@ $$
 
 这些方法与置换算法配合使用，减少等待磁盘 I/O 的时间。
 
-## Allocation of Frames
+### Allocation of Frames
 
-### Minimum Number of Frames
+#### Minimum Number of Frames
 
 **Page Replacement** 决定 **换出哪一页**，页框分配决定 **每个进程可以保有多少页框**。
 
 每个进程需要一个最小页框数，主要由指令系统决定。至少要能容纳一条指令完成执行所需要的页面。
 
-#### Example
+##### Example: Frames Required by the IBM 370 MOVE Instruction
 
 **IBM 370 的存储器到存储器 MOVE 指令，为什么可能需要 6 个页框？**
 
@@ -570,7 +574,7 @@ $$
 
 </details>
 
-### Fixed Allocation
+#### Fixed Allocation
 
 **Equal Allocation（平均分配）** 将可分配页框平均分给各进程。实现简单，但没有考虑进程大小和实际需求的差异。
 
@@ -582,7 +586,7 @@ $$
 
 实际分配时取整数，并满足最小页框数和总量限制。
 
-#### Example
+##### Example: Equal and Proportional Frame Allocation
 
 **Equal Allocation与按大小比例分配。**
 
@@ -614,7 +618,7 @@ $$
 
 </details>
 
-### **Priority Allocation（优先级分配）**
+#### **Priority Allocation（优先级分配）**
 
 **Priority Allocation** 按优先级确定页框份额，也可以综合优先级和进程大小。
 
@@ -622,7 +626,7 @@ $$
 
 长期偏向高优先级进程，会使低优先级进程缺乏内存、难以取得进展，因此仍需要保留基本份额或调整优先级。
 
-### Global and **Local Replacement（局部置换）**
+#### Global and **Local Replacement（局部置换）**
 
 **Global Replacement（全局置换）** 从系统允许参与置换的页框中选择牺牲页，可以回收其他进程占用的页框。
 
@@ -634,9 +638,9 @@ $$
 
 例如，大型游戏不断申请新页面时， **Global Replacement** 可能逐步回收后台文档程序的页面； **Local Replacement** 则把游戏的置换范围限制在它自己的份额内。
 
-## **Thrashing（颠簸／抖动）**
+### **Thrashing（颠簸／抖动）**
 
-### Cause of **Thrashing**
+#### Cause of **Thrashing**
 
 **Thrashing** 指进程把大量时间花在页面调入、调出上，真正执行的时间很少。
 
@@ -655,7 +659,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261106214242.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Locality Model
+#### Locality Model
 
 一个 **局部性集合（Locality）** 包括某一执行阶段经常共同使用的页面，例如当前函数的代码、局部变量和相关全局数据。
 
@@ -663,7 +667,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261106214301.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Example
+##### Example: Locality When Control Moves between Functions
 
 **从函数 A 进入函数 B，活跃的数据会怎样变化？**
 
@@ -703,7 +707,7 @@ A 的循环主要使用循环代码、`i` 和 `array`；进入 B 后，访问集
 
 </details>
 
-### Working-Set Model
+#### Working-Set Model
 
 **Working Set（工作集）** 用最近的一段访问历史估计当前局部性。
 
@@ -733,7 +737,7 @@ $$
 
 若 $D>m$，其中 $m$ 为可用页框数，则当前进程的 **Working Set** 无法同时驻留，需要暂停部分进程。若有足够余量，可以恢复进程或增加并发。
 
-### Example
+##### Example: Finding the Working Set with a Ten-Reference Window
 
 **窗口长度 $\Delta=10$，在两个时刻计算Working Set。**
 
@@ -766,11 +770,11 @@ $$
 
 </details>
 
-### Keeping Track of the **Working Set**
+#### Keeping Track of the **Working Set**
 
 精确记录每次引用并维护滑动窗口代价较高，可以用 **定时采样和Reference Bit** 近似跟踪。
 
-#### Example
+##### Example: Approximating a Working Set with Sampled Reference Bits
 
 **目标窗口为该进程最近 10,000 次页面引用，每隔 5,000 次引用采样一次，为每页保留两位历史。**
 
@@ -787,7 +791,7 @@ $$
 
 </details>
 
-### **Page-Fault Frequency（缺页频率，PFF）**
+#### **Page-Fault Frequency（缺页频率，PFF）**
 
 **PFF** 直接根据缺页情况调整页框数，为每个进程设置可接受的上限和下限：
 
@@ -801,9 +805,11 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261106214407.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-## Memory-Mapped Files
+## Mappings, Kernel Allocation, and Performance
 
-### File Access Through Memory
+### Memory-Mapped Files
+
+#### File Access Through Memory
 
 **Memory-Mapped File（内存映射文件）** 把文件的一段内容映射到进程的 **Virtual Address Space**，程序随后可以通过普通内存读写访问它。
 
@@ -816,7 +822,7 @@ $$
 
 **内存中的修改与磁盘中的持久化之间仍有写回过程。** 每次内存写入不要求立即产生一次磁盘写入。
 
-### Shared and Private Mappings
+#### Shared and Private Mappings
 
 **共享映射** 允许多个进程映射同一份文件内容，相关虚拟页可以指向相同物理页。一个进程的修改可以被其他共享映射者看到，访问共享数据仍需要同步。
 
@@ -826,7 +832,7 @@ $$
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261106214423.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-### Example
+##### Example: Sharing Memory through Windows File Mappings
 
 **Windows 中的两个进程如何通过文件映射Shared Memory（共享内存）？**
 
@@ -845,9 +851,9 @@ $$
 
 </details>
 
-## Allocating Kernel Memory
+### Allocating Kernel Memory
 
-### Kernel Allocation Requirements
+#### Kernel Allocation Requirements
 
 内核经常分配进程描述符、文件对象、锁等数据结构。它们大小不同，许多对象还小于一页；直接按整页分配会浪费空间。
 
@@ -855,7 +861,7 @@ $$
 
 这里的驻留要求与地址映射分开：内核仍可以使用虚拟地址和分页映射，同时保证必要的物理页留在内存中。
 
-### **Buddy System（伙伴系统）**
+#### **Buddy System（伙伴系统）**
 
 **Buddy System** 按 $2^k$ 大小的块管理物理连续内存。
 
@@ -865,7 +871,7 @@ $$
 
 这种组织便于拆分和合并，但向上取整会产生 **Internal Fragmentation（内部碎片）**。
 
-#### Example
+##### Example: Allocating 21 KiB from a 256 KiB Buddy Block
 
 **有一块 256 KiB 的连续空间，请求 21 KiB，如何分配？**
 
@@ -893,7 +899,7 @@ $$
 
 </details>
 
-### Slab Allocation
+#### Slab Allocation
 
 **Slab 分配** 根据内核对象的类型组织内存，适合反复创建和释放同类对象。
 
@@ -907,7 +913,7 @@ Slab 可以处于三种状态：**全满、部分使用、全空**。分配时�
 
 按对象大小划分槽位，能减少小对象与整页大小不匹配造成的浪费。 **Buddy System** 提供连续页块，slab 再把页块细分成对象，二者可以配合使用。
 
-#### Example
+##### Example: Organizing 3 KiB and 7 KiB Objects in Slabs
 
 **3 KiB 对象和 7 KiB 对象如何组织？**
 
@@ -924,9 +930,9 @@ Slab 可以处于三种状态：**全满、部分使用、全空**。分配时�
 
 </details>
 
-## Other Considerations
+### Other Considerations
 
-### **Prepaging（预调页）**
+#### **Prepaging（预调页）**
 
 **Prepaging** 提前装入预计即将访问的页面，减少进程启动、恢复运行或 **Sequential Access** 时的缺页。
 
@@ -944,7 +950,7 @@ $$
 
 是否划算，要比较节省的缺页处理时间与额外调页、占用内存的成本。$\alpha$ 越接近 0，浪费越大；越接近 1，越有利。
 
-### Page Size
+#### Page Size
 
 页大小需要在多个因素之间取舍。
 
@@ -957,7 +963,7 @@ $$
 
 选择大页还会扩大 **TLB** 的覆盖范围，因此页大小同时影响内存利用率、调页代价和地址转换开销。
 
-### **TLB** Reach
+#### **TLB** Reach
 
 **TLB 覆盖范围（TLB Reach）** 表示 **TLB** 当前能够缓存多少地址空间的页映射：
 
@@ -969,7 +975,7 @@ $$
 
 **TLB miss 与缺页分属不同层次：** 前者表示地址转换 **Cache Miss（缓存未命中）**；后者表示当前页映射无法直接完成访问。目标页已驻留时， **TLB** miss 可以通过查页表解决。
 
-#### Example
+##### Example: Comparing TLB Reach with 4 KiB and 4 MiB Pages
 
 **TLB 有 1,024 项，使用 4 KiB 页或 4 MiB 页时，覆盖范围分别是多少？**
 
@@ -994,11 +1000,11 @@ $$
 
 </details>
 
-### Program Structure
+#### Program Structure
 
 程序的访问顺序会直接影响缺页次数。连续访问同一页中的数据，通常能更充分地利用已装入页面。
 
-#### Example
+##### Example: Page Faults in Row-Major and Column-Major Traversal
 
 **二维数组 `int data[128][128]` 按行存放，每行恰好占一页。数组初始不在主存，只有 1 个数据页框，程序指令驻留在其他页框。比较两种初始化方式。**
 
@@ -1041,11 +1047,11 @@ $$
 
 </details>
 
-### I/O Interlock
+#### I/O Interlock
 
 **I/O 锁定（I/O Interlock）** 在 I/O 操作期间把有关页框固定在内存中，暂时禁止 **Page Replacement** 算法回收它们。操作完成后再解除锁定。
 
-#### Example
+##### Example: Pinning a Buffer during Disk I/O
 
 **磁盘正在把数据写入进程的缓冲区，该页框却被置换，会发生什么？**
 
@@ -1060,9 +1066,11 @@ $$
 
 </details>
 
-## Operating-System Examples
+## Implementations and Exercises
 
-### Windows XP
+### Virtual Memory in Operating Systems
+
+#### Windows XP
 
 Windows XP 的 **Demand Paging** 结合 **Clustering（聚簇调入）**：发生缺页时，把目标页面附近的一组页面一起调入，利用空间局部性。
 
@@ -1074,7 +1082,7 @@ Windows XP 的 **Demand Paging** 结合 **Clustering（聚簇调入）**：发�
 
 通过这种方式，进程平时可以保有较多页面，内存紧张时再交还一部分。
 
-### Solaris
+#### Solaris
 
 Solaris 维护空闲页链表，为缺页进程提供页框。`pageout` 进程通过改进的 **Clock** 算法扫描页面，并回收近期未使用的页面。
 
@@ -1090,9 +1098,9 @@ Solaris 维护空闲页链表，为缺页进程提供页框。`pageout` 进程�
 
 <img src="https://lazysheep-tuchuang-1345706147.cos.ap-shanghai.myqcloud.com/blog/20261106214603.png"  style="width: 420px; max-width: 100%; height: auto; display: block; margin: 0 auto;" />
 
-## Exercises
+### Exercises
 
-### Example
+#### Address Translation, Page Tables, and Replacement Exercises
 
 1. **段页式地址转换。**
 

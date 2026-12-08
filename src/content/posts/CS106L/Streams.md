@@ -11,7 +11,6 @@ draft: true
 
 ## 目录
 
-- [目录](#目录)
 - [String Stream](#string-stream)
   - [ostringstream](#ostringstream)
   - [istringstream](#istringstream)
@@ -24,13 +23,7 @@ draft: true
   - [STL 会出现长类型](#stl-会出现长类型)
   - [`using`](#using)
   - [`auto`](#auto)
-    - [`auto` 的定义](#auto-的定义)
-    - [`auto` 的收益](#auto的收益)
   - [返回多个值](#返回多个值)
-    - [引用参数输出多个结果](#引用参数输出多个结果)
-    - [返回 `std::pair`](#返回stdpair)
-    - [`std::make_pair`](#stdmake_pair)
-    - [**Structured Binding**](#structured-binding)
 
 ## String Stream
 
